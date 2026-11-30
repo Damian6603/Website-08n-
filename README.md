@@ -132,16 +132,17 @@ Der Bildstreifen im Einstieg der Startseite nimmt pro hervorgehobenem Projekt da
 
 Der Werdegang auf der Über-Seite steht in src/config/about.ts unter `background.stations`.
 
-### Der Korrekturstift
+### Skizzenblock
 
-Durch die ganze Seite zieht sich ein oranger Korrekturstift, abgeleitet aus dem Namen (08/15 → nö):
+Die Seite ist ein Schreibtisch (`--color-desk`), die Inhalte liegen auf gepunkteten Blättern (Klasse `sheet dotted`, Varianten `sheet--dark` und `sheet--stone`). Abstand und Stärke der Punkte: `--dot-gap` und `--dot` in src/styles/global.css.
 
-- Am linken Rand zeichnet sich beim Scrollen eine Markerlinie weiter (ab 1024 px Breite). Datei: src/components/marker/MarkerTrail.astro
-- `Circle`, `Underline` und `Strike` (src/components/marker/) kringeln, unterstreichen oder streichen Text, sobald er ins Bild kommt. In Abschnittsköpfen genügt `mark="Wort"` und optional `markType="circle"`.
-- Der Abschnitt „08/15? Nö.“ auf der Startseite streicht Floskeln durch und sagt, was es stattdessen gibt. Texte: src/config/noes.ts
-- „Gerade“ im Einstieg: `person.now` in src/config/site.ts.
+- Startseite: Stapel aus sechs Blättern (`.stack`). Jedes Blatt bleibt beim Scrollen liegen, das nächste gleitet darüber; hohe Blätter laufen erst ganz durch. Script: src/components/marker/MarkerTrail.astro
+- Unterseiten: ein Blatt für den ganzen Inhalt (BaseLayout, `sheet={false}` schaltet das ab).
+- Stiftmarkierungen in Tintenfarbe: `Circle`, `Underline`, `Strike` (src/components/marker/). In Abschnittsköpfen genügt `mark="Wort"`, optional `markType="circle"`.
+- „08/15? Nö.“: src/config/noes.ts. „Gerade“ im Einstieg: `person.now` in src/config/site.ts.
+- Pakete: src/config/packages.ts (Seite /pakete, jedes Paket als A4-Blatt; leerer Preis = „Preis auf Anfrage“).
 
-Bei „Bewegung reduzieren“ ist alles sofort fertig gezeichnet, ohne JavaScript ebenfalls.
+Bei „Bewegung reduzieren“ bleibt nichts kleben und alles ist sofort gezeichnet.
 
 **Die vier vorhandenen Projekte (Projekt A bis D) sind Platzhalter.** Sie zeigen, was das System kann, und werden durch echte Arbeiten ersetzt oder gelöscht.
 

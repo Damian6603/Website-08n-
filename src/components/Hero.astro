@@ -22,7 +22,7 @@ const parts =
 const firstName = person.name.split(' ')[0];
 ---
 
-<section class="hero wrap" aria-labelledby="hero-title">
+<div class="hero wrap">
   <div class="layout">
     <h1 id="hero-title" class="title">
       {
@@ -63,12 +63,13 @@ const firstName = person.name.split(' ')[0];
               loading="eager"
               fetchpriority="high"
             />
-            <span class="sticker" aria-hidden="true">Das<br />bin ich</span>
+            <span class="tape tape--a" aria-hidden="true"></span>
+            <span class="tape tape--b" aria-hidden="true"></span>
+            <span class="caption meta">
+              {person.name}
+              {person.place && <span> · {person.place}</span>}
+            </span>
           </div>
-          <figcaption class="meta meta--soft">
-            {person.name}
-            {person.place && <span> · {person.place}</span>}
-          </figcaption>
         </figure>
       )
     }
@@ -95,7 +96,7 @@ const firstName = person.name.split(' ')[0];
       </div>
     )
   }
-</section>
+</div>
 
 <style>
   .hero {
@@ -202,9 +203,19 @@ const firstName = person.name.split(' ')[0];
   .frame {
     position: relative;
     aspect-ratio: 4 / 5;
-    background: var(--color-stone);
+    padding: clamp(0.5rem, 0.3rem + 0.6vw, 0.875rem);
+    padding-bottom: clamp(2rem, 1.2rem + 2vw, 3.25rem);
+    background: #fbfaf7;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 18px 36px -18px rgb(0 0 0 / 0.45);
+    transform: rotate(-2.2deg);
   }
-  .frame :global(picture),
+  .frame :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
   .frame :global(img) {
     width: 100%;
     height: 100%;
@@ -212,27 +223,31 @@ const firstName = person.name.split(' ')[0];
   .frame :global(img) {
     object-fit: cover;
   }
-  .sticker {
+  .tape {
     position: absolute;
-    right: -1.1rem;
-    top: 1.25rem;
-    display: grid;
-    place-items: center;
-    width: clamp(4.25rem, 3rem + 3vw, 6rem);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--color-accent);
-    color: #171717;
-    font-size: clamp(0.875rem, 0.7rem + 0.45vw, 1.125rem);
-    font-weight: 750;
-    line-height: 1;
-    text-align: center;
-    letter-spacing: -0.02em;
-    transform: rotate(12deg);
-    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5);
+    width: 34%;
+    height: 1.6rem;
+    background: rgb(232 226 210 / 0.78);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+    mix-blend-mode: multiply;
   }
-  figcaption {
-    margin-top: var(--space-3);
+  .tape--a {
+    top: -0.7rem;
+    left: -6%;
+    transform: rotate(-28deg);
+  }
+  .tape--b {
+    top: -0.6rem;
+    right: -7%;
+    transform: rotate(24deg);
+  }
+  .caption {
+    position: absolute;
+    left: clamp(0.5rem, 0.3rem + 0.6vw, 0.875rem);
+    bottom: clamp(0.6rem, 0.4rem + 0.6vw, 1.1rem);
+    color: #5c5c57;
+    font-size: clamp(0.6875rem, 0.6rem + 0.25vw, 0.875rem);
+    white-space: nowrap;
   }
 
   /* ---- Text und Buttons ------------------------------------------------------ */
@@ -302,9 +317,6 @@ const firstName = person.name.split(' ')[0];
         'title title title title title title title title title title title title'
         'photo photo photo photo photo side  side  side  side  side  side  side';
       grid-template-rows: auto auto;
-    }
-    .sticker {
-      right: -0.75rem;
     }
     .now ul {
       display: grid;

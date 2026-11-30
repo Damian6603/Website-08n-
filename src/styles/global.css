@@ -429,3 +429,105 @@ a:hover {
 .btn:hover .arrow {
   transform: translateX(0.25em);
 }
+
+/* ---- Skizzenblock: gepunktete Blätter -------------------------------------- */
+/* Die Seite ist ein Schreibtisch, die Abschnitte sind gepunktete A4-Blätter. */
+:root {
+  --color-desk: #e4e0d6;
+  --dot: rgb(23 23 23 / 0.2);
+  --dot-gap: 22px;
+  --pen: var(--color-ink);
+  --sheet-inset: clamp(0.375rem, 0.1rem + 1.2vw, 1.25rem);
+  --sheet-radius: 6px;
+}
+
+.dotted {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle at center, var(--dot) 1px, transparent 1.4px);
+  background-size: var(--dot-gap) var(--dot-gap);
+  background-position: calc(var(--dot-gap) / 2) calc(var(--dot-gap) / 2);
+}
+
+body.desk {
+  background: var(--color-desk);
+}
+
+.sheet {
+  position: relative;
+  margin-inline: var(--sheet-inset);
+  padding-block: var(--space-section);
+  border-radius: var(--sheet-radius);
+  color: var(--color-ink);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.06),
+    0 -10px 30px -18px rgb(0 0 0 / 0.35);
+  transform-origin: 50% 0;
+}
+.sheet + .sheet {
+  margin-top: var(--sheet-inset);
+}
+.sheet--dark {
+  --color-paper: var(--color-night);
+  --color-ink: #f5f3ee;
+  --color-ink-soft: var(--color-night-soft);
+  --color-line: var(--color-night-line);
+  --rule: 1px solid #f5f3ee;
+  --rule-soft: 1px solid var(--color-night-line);
+  --dot: rgb(245 243 238 / 0.14);
+  --pen: #f5f3ee;
+  --color-placeholder: #262624;
+}
+.sheet--stone {
+  --color-paper: var(--color-stone);
+  --dot: rgb(23 23 23 / 0.16);
+}
+
+/* Blattnummer oben rechts, wie auf dem Block */
+.sheet-no {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--color-ink-soft);
+}
+
+/* Stapel: Blätter gleiten beim Scrollen übereinander (Position per Script) */
+@media (prefers-reduced-motion: no-preference) {
+  .stack > .sheet {
+    position: sticky;
+    top: var(--stick, 4.75rem);
+  }
+}
+
+/* Inhalte tauchen beim Scrollen auf (wo der Browser es kann) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Unterseiten: ein Blatt für den ganzen Inhalt */
+.page-sheet {
+  margin-top: var(--sheet-inset);
+  padding-block: 0 var(--space-section);
+  overflow: hidden;
+}
+main > .sheet:last-child,
+main > .stack:last-child {
+  margin-bottom: var(--sheet-inset);
+}

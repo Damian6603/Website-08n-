@@ -24,6 +24,8 @@ interface Props {
   noindex?: boolean;
   /** Strukturierte Daten (JSON-LD). */
   schema?: Record<string, unknown>;
+  /** Inhalt auf ein gepunktetes Blatt legen. Die Startseite baut ihre Blätter selbst. */
+  sheet?: boolean;
 }
 
 const {
@@ -33,6 +35,7 @@ const {
   type = 'website',
   noindex = false,
   schema,
+  sheet = true,
 } = Astro.props;
 
 const fullTitle = title ? seo.titleTemplate.replace('%s', title) : `${brand.name} · ${brand.descriptor}`;
@@ -75,11 +78,19 @@ const baseSchema = {
 
     <script type="application/ld+json" set:html={JSON.stringify(schema ?? baseSchema)} />
   </head>
-  <body>
+  <body class="desk">
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
     <Header />
     <main id="inhalt" tabindex="-1">
-      <slot />
+      {
+        sheet ? (
+          <div class="sheet dotted page-sheet">
+            <slot />
+          </div>
+        ) : (
+          <slot />
+        )
+      }
     </main>
     <Footer />
     <MarkerTrail />

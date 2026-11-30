@@ -10,22 +10,22 @@
 <style>
   .mk-strike {
     text-decoration: none;
-    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+    background-image: linear-gradient(var(--pen, var(--color-ink)), var(--pen, var(--color-ink)));
     background-repeat: no-repeat;
     background-position: 0 58%;
-    background-size: 100% 0.12em;
+    background-size: 100% 0.09em;
   }
   :global(.js) .mk-strike {
-    background-size: 0% 0.12em;
+    background-size: 0% 0.09em;
     transition: background-size 0.7s cubic-bezier(0.6, 0, 0.3, 1) 0.1s;
   }
   :global(.js) .mk-strike:global(.is-drawn) {
-    background-size: 100% 0.12em;
+    background-size: 100% 0.09em;
   }
   @media (prefers-reduced-motion: reduce) {
     :global(.js) .mk-strike {
       transition: none;
-      background-size: 100% 0.12em;
+      background-size: 100% 0.09em;
     }
   }
 </style>

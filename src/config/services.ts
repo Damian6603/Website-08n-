@@ -114,4 +114,11 @@ export const engagementModels = [
     text: 'Für alle, die regelmäßig gestalterische Unterstützung brauchen. Wir legen einen Rahmen fest, und ich arbeite mich einmal richtig ein, statt jedes Mal neu anzufangen.',
     cta: 'Zusammenarbeit anfragen',
   },
+  {
+    topic: 'projekt',
+    label: 'Pakete',
+    text: 'Feste Pakete mit klarem Umfang und Zeitraum, zum Beispiel drei Monate Social Media. Du weißt vorher genau, was du bekommst.',
+    cta: 'Pakete ansehen',
+    href: '/pakete',
+  },
 ];

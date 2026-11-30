@@ -112,6 +112,7 @@ export const social: { label: string; url: string }[] = [
 export const navigation: { label: string; href: string }[] = [
   { label: 'Arbeiten', href: '/arbeiten' },
   { label: 'Leistungen', href: '/leistungen' },
+  { label: 'Pakete', href: '/pakete' },
   { label: 'Über', href: '/ueber' },
   { label: 'Kontakt', href: '/kontakt' },
 ];

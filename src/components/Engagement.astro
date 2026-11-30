@@ -1,77 +1,70 @@
 ---
-/** Zwei Wege der Zusammenarbeit, jeweils mit direktem Weg zur Anfrage. */
+/** Wege der Zusammenarbeit, jeweils mit direktem nächsten Schritt. */
 import { engagementModels } from '@/config/services';
 ---
 
-<div class="engagement grid">
-  <p class="intro h3">Ein einzelnes Projekt oder eine längere Zusammenarbeit. Beides ist möglich.</p>
-  {
-    engagementModels.map((model) => (
-      <div class="model">
-        <h3 class="meta label">{model.label}</h3>
-        <p>{model.text}</p>
-        <a class="cta" href={`/kontakt?anliegen=${model.topic}#formular`}>
-          {model.cta}<span aria-hidden="true"> →</span>
-        </a>
-      </div>
-    ))
-  }
+<div class="engagement">
+  <p class="intro h3">Ein einzelnes Projekt, eine längere Zusammenarbeit oder ein festes Paket.</p>
+  <div class="models">
+    {
+      engagementModels.map((model) => (
+        <div class="model">
+          <h3 class="label">{model.label}</h3>
+          <p>{model.text}</p>
+          <a class="cta" href={'href' in model && model.href ? model.href : `/kontakt?anliegen=${model.topic}#formular`}>
+            {model.cta}
+            <span aria-hidden="true"> →</span>
+          </a>
+        </div>
+      ))
+    }
+  </div>
 </div>
 
 <style>
   .engagement {
-    row-gap: var(--space-7);
+    display: grid;
+    gap: var(--space-7);
   }
   .intro {
-    grid-column: 2 / span 6;
     font-weight: 400;
+    max-width: 22em;
+  }
+  .models {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
   }
   .model {
     display: grid;
     gap: var(--space-3);
     align-content: start;
-    grid-column: span 3;
-    max-width: 24em;
-  }
-  .model:nth-of-type(1) {
-    grid-column: 7 / span 3;
-  }
-  .model:nth-of-type(2) {
-    grid-column: 10 / span 3;
+    grid-template-rows: auto 1fr auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--sheet-radius);
+    padding: var(--space-5);
   }
   .label {
-    font-weight: 500;
-    border-top: var(--rule);
-    padding-top: var(--space-3);
+    font-size: var(--fs-lead);
+    font-weight: 550;
+    letter-spacing: -0.015em;
+  }
+  .model p {
+    color: var(--color-ink-soft);
   }
   .cta {
     justify-self: start;
-    font-weight: 500;
+    font-weight: 550;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
     margin-top: var(--space-2);
   }
-
-  @media (max-width: 79.99em) {
-    .intro {
-      grid-column: 2 / span 10;
-    }
-    .model:nth-of-type(1) {
-      grid-column: 2 / span 5;
-    }
-    .model:nth-of-type(2) {
-      grid-column: 7 / span 5;
-    }
+  .cta span {
+    color: var(--color-accent);
   }
-
-  @media (max-width: 47.99em) {
-    .engagement {
-      row-gap: var(--space-6);
-    }
-    .intro,
-    .model:nth-of-type(1),
-    .model:nth-of-type(2) {
-      grid-column: 1 / -1;
+  @media (max-width: 63.99em) {
+    .models {
+      grid-template-columns: 1fr;
     }
   }
 </style>

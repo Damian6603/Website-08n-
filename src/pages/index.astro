@@ -1,4 +1,8 @@
 ---
+/**
+ * Startseite als Stapel gepunkteter Blätter. Jedes Blatt bleibt beim Scrollen
+ * liegen, das nächste gleitet darüber (siehe components/marker/MarkerTrail.astro).
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/Hero.astro';
 import SectionHead from '@/components/SectionHead.astro';
@@ -10,81 +14,106 @@ import ContactBlock from '@/components/ContactBlock.astro';
 import NoList from '@/components/NoList.astro';
 import { noes } from '@/config/noes';
 import { getFeaturedProjects, getProjects } from '@/lib/projects';
+import { pad } from '@/lib/projects';
 
 const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
+const SHEETS = 6;
+const no = (n: number) => `Blatt ${pad(n)} / ${pad(SHEETS)}`;
 ---
 
-<BaseLayout>
-  <Hero />
+<BaseLayout sheet={false}>
+  <div class="stack">
+    <section class="sheet dotted hero-sheet" aria-labelledby="hero-title">
+      <span class="sheet-no" aria-hidden="true">{no(1)}</span>
+      <Hero />
+    </section>
 
-  <section class="band noes-band" id="anders" aria-labelledby="h-anders">
-    <div class="wrap">
-      <SectionHead number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
-      <div class="after-head">
-        <NoList />
+    <section class="sheet dotted" id="anders" aria-labelledby="h-anders">
+      <span class="sheet-no" aria-hidden="true">{no(2)}</span>
+      <div class="wrap">
+        <div class="reveal">
+          <SectionHead number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
+        </div>
+        <div class="after-head">
+          <NoList />
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="band band--dark" id="leistungen" aria-labelledby="h-leistungen">
-    <div class="wrap">
-      <SectionHead
-        number="02"
-        label="Leistungen"
-        title="Was ich für dich mache"
-        mark="dich"
-        id="h-leistungen"
-        link={{ href: '/leistungen', label: 'Alle Leistungen' }}
-      />
-      <div class="after-head">
-        <ServiceList />
+    <section class="sheet dotted sheet--dark" id="leistungen" aria-labelledby="h-leistungen">
+      <span class="sheet-no" aria-hidden="true">{no(3)}</span>
+      <div class="wrap">
+        <div class="reveal">
+          <SectionHead
+            number="02"
+            label="Leistungen"
+            title="Was ich für dich mache"
+            mark="dich"
+            id="h-leistungen"
+            link={{ href: '/leistungen', label: 'Alle Leistungen' }}
+          />
+        </div>
+        <div class="after-head reveal">
+          <ServiceList />
+        </div>
+        <div class="after-block reveal">
+          <Engagement />
+        </div>
       </div>
-      <div class="after-block">
-        <Engagement />
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="band works" id="arbeiten" aria-labelledby="h-arbeiten">
-    <div class="wrap">
-      <SectionHead
-        number="03"
-        label="Arbeiten"
-        title="Ein paar Arbeiten"
-        mark="Arbeiten"
-        id="h-arbeiten"
-        link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
-      />
-      <div class="after-head">
-        <ProjectCards projects={projects.slice(0, 3)} columns={3} />
+    <section class="sheet dotted" id="arbeiten" aria-labelledby="h-arbeiten">
+      <span class="sheet-no" aria-hidden="true">{no(4)}</span>
+      <div class="wrap">
+        <div class="reveal">
+          <SectionHead
+            number="03"
+            label="Arbeiten"
+            title="Ein paar Arbeiten"
+            mark="Arbeiten"
+            id="h-arbeiten"
+            link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
+          />
+        </div>
+        <div class="after-head reveal">
+          <ProjectCards projects={projects.slice(0, 3)} columns={3} />
+        </div>
+        <p class="all reveal">
+          <a href="/arbeiten" class="btn">Alle {total} Projekte ansehen <span class="arrow" aria-hidden="true">→</span></a>
+        </p>
       </div>
-      <p class="all">
-        <a href="/arbeiten" class="btn">Alle {total} Projekte ansehen <span class="arrow" aria-hidden="true">→</span></a>
-      </p>
-    </div>
-  </section>
+    </section>
 
-  <section class="band band--stone" id="ueber" aria-labelledby="h-ueber">
-    <div class="wrap">
-      <SectionHead number="04" label="Über mich" id="h-ueber" />
-      <div class="after-head">
-        <AboutTeaser portrait={false} />
+    <section class="sheet dotted sheet--stone" id="ueber" aria-labelledby="h-ueber">
+      <span class="sheet-no" aria-hidden="true">{no(5)}</span>
+      <div class="wrap">
+        <SectionHead number="04" label="Über mich" id="h-ueber" />
+        <div class="after-head reveal">
+          <AboutTeaser portrait={false} />
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="band contact" id="kontakt" aria-labelledby="h-kontakt">
-    <div class="wrap">
-      <SectionHead number="05" label="Kontakt" id="h-kontakt" />
-      <div class="after-head">
-        <ContactBlock />
+    <section class="sheet dotted" id="kontakt" aria-labelledby="h-kontakt">
+      <span class="sheet-no" aria-hidden="true">{no(6)}</span>
+      <div class="wrap">
+        <SectionHead number="05" label="Kontakt" id="h-kontakt" />
+        <div class="after-head">
+          <ContactBlock />
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
+  .stack {
+    padding-top: var(--sheet-inset);
+  }
+  .hero-sheet {
+    padding-block: 0 var(--space-7);
+  }
   .after-head {
     margin-top: var(--space-block);
   }
@@ -93,8 +122,5 @@ const total = (await getProjects()).length;
   }
   .all {
     margin-top: var(--space-block);
-  }
-  .contact {
-    padding-bottom: 0;
   }
 </style>

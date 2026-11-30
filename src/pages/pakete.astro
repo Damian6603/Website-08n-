@@ -1,0 +1,164 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Underline from '@/components/marker/Underline.astro';
+import { packages, packagesPage } from '@/config/packages';
+import { pad } from '@/lib/projects';
+---
+
+<BaseLayout title={packagesPage.title} description={packagesPage.intro}>
+  <PageHeader label="Pakete" title={packagesPage.title} intro={packagesPage.intro} />
+
+  <section class="wrap" aria-label="Pakete">
+    <ol class="papers" role="list">
+      {
+        packages.map((p, i) => (
+          <li class="paper dotted" id={p.slug} style={`--tilt:${i % 2 ? 1.2 : -1.2}deg`}>
+            <div class="paper-top">
+              <span class="meta">Paket {pad(i + 1)}</span>
+              <span class="meta">{p.duration}</span>
+            </div>
+            <h2 class="paper-title">
+              <Underline>{p.title}</Underline>
+              <span class="duration">{p.duration}</span>
+            </h2>
+            {p.placeholder && <p class="placeholder-note">Platzhalter: Inhalte folgen aus dem A4-Angebot</p>}
+            <p class="for">{p.forWhom}</p>
+            <div class="block">
+              <h3 class="meta label">Das ist drin</h3>
+              <ul role="list" class="includes">
+                {p.includes.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+            {p.steps && (
+              <div class="block">
+                <h3 class="meta label">So läuft es ab</h3>
+                <ol role="list" class="steps">
+                  {p.steps.map((step, n) => (
+                    <li>
+                      <span class="meta">{pad(n + 1)}</span> {step}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            <div class="paper-foot">
+              <p class="price">{p.price || 'Preis auf Anfrage'}</p>
+              <a class="btn btn--accent" href={`/kontakt?anliegen=zusammenarbeit#formular`}>
+                Paket anfragen <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+      <li class="paper paper--blank" style="--tilt:1deg">
+        <div class="paper-top">
+          <span class="meta">Leeres Blatt</span>
+        </div>
+        <h2 class="paper-title">Dein Paket ist nicht dabei?</h2>
+        <p class="for">
+          Erzähl mir, was du brauchst. Ich stelle dir einen Rahmen zusammen, der zu deinem Vorhaben und deinem Budget passt.
+        </p>
+        <div class="paper-foot">
+          <a class="btn" href="/kontakt#formular">Schreib mir <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </li>
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .papers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+    align-items: start;
+  }
+  .paper {
+    --dot-gap: 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    aspect-ratio: 210 / 297;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    background-color: #fbfaf7;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 22px 44px -24px rgb(0 0 0 / 0.45);
+    transform: rotate(var(--tilt));
+    transition: transform var(--duration) var(--ease);
+  }
+  .paper:hover {
+    transform: rotate(0deg) translateY(-0.4rem);
+  }
+  .paper--blank {
+    background: transparent;
+    box-shadow: none;
+    border: 1.5px dashed var(--color-grey);
+  }
+  .paper-top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-ink-soft);
+    border-bottom: var(--rule);
+    padding-bottom: var(--space-3);
+  }
+  .paper-title {
+    font-size: clamp(2rem, 1.3rem + 1.8vw, 3.25rem);
+    font-weight: 550;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .duration {
+    display: block;
+    margin-top: 0.15em;
+    font-weight: 300;
+  }
+  .for {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+  }
+  .label {
+    color: var(--color-ink-soft);
+    margin-bottom: var(--space-2);
+  }
+  .includes li,
+  .steps li {
+    padding-block: var(--space-2);
+    border-bottom: var(--rule-soft);
+  }
+  .includes li::before {
+    content: '+ ';
+    font-family: var(--font-mono);
+    color: var(--color-accent);
+  }
+  .steps .meta {
+    color: var(--color-ink-soft);
+    margin-right: 0.5em;
+  }
+  .paper-foot {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: var(--rule);
+  }
+  .price {
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  @media (max-width: 47.99em) {
+    .paper {
+      aspect-ratio: auto;
+      min-height: 0;
+    }
+  }
+</style>
