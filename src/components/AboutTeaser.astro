@@ -6,16 +6,27 @@ import { pad } from '@/lib/projects';
 interface Props {
   /** Auf der Startseite mit Link zur Über-Seite. */
   showLink?: boolean;
+  /** Porträt zeigen. Auf der Startseite steht es schon im Einstieg,
+   *  dort erscheint stattdessen das Zitat. */
+  portrait?: boolean;
 }
-const { showLink = true } = Astro.props;
+const { showLink = true, portrait = true } = Astro.props;
 ---
 
 <div class="about grid">
-  <div class="portrait">
-    <Media src={about.portrait} alt={about.portraitAlt} ratio="4/5" sizes="(min-width: 48em) 36vw, 80vw" />
-  </div>
+  {
+    portrait ? (
+      <div class="portrait">
+        <Media src={about.portrait} alt={about.portraitAlt} ratio="4/5" sizes="(min-width: 48em) 36vw, 80vw" />
+      </div>
+    ) : (
+      <blockquote class="portrait quote">
+        <p>„{about.quote}“</p>
+      </blockquote>
+    )
+  }
   <div class="text">
-    <h3 class="h2 heading">{about.heading}</h3>
+    <h3 class="h2 heading">{portrait ? about.heading : 'So arbeite ich.'}</h3>
     <p class="lead">{about.lead}</p>
     <div class="prose">
       {about.body.map((p) => <p>{p}</p>)}
@@ -59,6 +70,15 @@ const { showLink = true } = Astro.props;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
     margin-top: var(--space-2);
+  }
+  .quote p {
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    border-left: 3px solid var(--color-accent);
+    padding-left: var(--space-5);
   }
   .principles {
     grid-column: 1 / -1;

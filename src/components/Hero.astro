@@ -1,18 +1,13 @@
 ---
 /**
- * Einstieg der Startseite: Headline, kurzer Text, zwei klare Wege
- * (Arbeiten ansehen, Projekt anfragen) und direkt darunter ein Streifen
- * mit echten Bildern aus den Projekten.
+ * Einstieg der Startseite. Persönlich statt Portfolio-Wand: Porträt,
+ * die Headline mit Korrekturzeichen, ein paar Sätze in eigenen Worten,
+ * zwei klare Wege und darunter, woran gerade gearbeitet wird.
+ * Texte: src/config/site.ts (brand.heroLines, brand.heroIntro, person.now)
  */
 import { Picture } from 'astro:assets';
-import { brand } from '@/config/site';
-import { services } from '@/config/services';
-import { type Project, projectUrl } from '@/lib/projects';
-
-interface Props {
-  projects: Project[];
-}
-const { projects } = Astro.props;
+import { brand, person } from '@/config/site';
+import { about } from '@/config/about';
 
 const lines = brand.heroLines;
 
@@ -24,24 +19,11 @@ const parts =
   correction && cut >= 0
     ? { before: lastLine.slice(0, cut), mark: correction.mark, after: lastLine.slice(cut + correction.mark.length) }
     : null;
-
-// Bildstreifen: pro Projekt das erste Bild aus den Inhaltsblöcken (sonst Titelbild)
-type Media = Project['data']['cover'];
-function pick(p: Project): Media {
-  for (const b of p.data.blocks) {
-    if (b.type === 'image' && b.media.src) return b.media;
-    if ((b.type === 'pair' || b.type === 'gallery') && b.items[0]?.src) return b.items[0];
-  }
-  return p.data.cover;
-}
-const strip = projects
-  .map((p) => ({ project: p, media: pick(p) }))
-  .filter((s) => s.media.src)
-  .slice(0, 6);
+const firstName = person.name.split(' ')[0];
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap top">
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="layout">
     <h1 id="hero-title" class="title">
       {
         lines.map((line, i) => (
@@ -68,37 +50,46 @@ const strip = projects
       }
     </h1>
 
+    {
+      about.portrait && (
+        <figure class="photo rise" style="--i:1">
+          <div class="frame">
+            <Picture
+              src={about.portrait}
+              alt={about.portraitAlt}
+              widths={[400, 640, 855].filter((w) => w <= about.portrait!.width)}
+              sizes="(min-width: 64em) 28vw, (min-width: 48em) 40vw, 64vw"
+              formats={['avif', 'webp']}
+              loading="eager"
+              fetchpriority="high"
+            />
+            <span class="sticker" aria-hidden="true">Das<br />bin ich</span>
+          </div>
+          <figcaption class="meta meta--soft">
+            {person.name}
+            {person.place && <span> · {person.place}</span>}
+          </figcaption>
+        </figure>
+      )
+    }
+
     <div class="side rise" style="--i:2">
+      <p class="hello">Hi, ich bin {firstName}.</p>
       <p class="intro">{brand.heroIntro}</p>
       <div class="actions">
-        <a class="btn" href="#arbeiten">Arbeiten ansehen <span class="arrow" aria-hidden="true">↓</span></a>
-        <a class="btn btn--ghost" href="/kontakt">Projekt anfragen</a>
+        <a class="btn" href="#arbeiten">Meine Arbeiten <span class="arrow" aria-hidden="true">↓</span></a>
+        <a class="btn btn--ghost" href="/ueber">Mehr über mich</a>
       </div>
-      <ul class="disciplines" role="list" aria-label="Leistungen">
-        {services.map((s) => <li><a href={`/leistungen#${s.slug}`}>{s.title}</a></li>)}
-      </ul>
     </div>
   </div>
 
   {
-    strip.length > 0 && (
-      <div class="strip" aria-label="Einblicke in Projekte">
+    person.now.length > 0 && (
+      <div class="now">
+        <p class="now-label">Gerade</p>
         <ul role="list">
-          {strip.map(({ project, media }, i) => (
-            <li style={project.data.color ? `--project:${project.data.color}` : undefined}>
-              <a href={projectUrl(project)}>
-                <Picture
-                  src={media.src!}
-                  alt={media.alt}
-                  widths={[480, 768].filter((w) => w <= media.src!.width).concat(media.src!.width < 480 ? [media.src!.width] : [])}
-                  sizes="(min-width: 48em) 22vw, 70vw"
-                  formats={['avif', 'webp']}
-                  loading={i < 3 ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-                <span class="strip-label">{project.data.title}</span>
-              </a>
-            </li>
+          {person.now.map((item) => (
+            <li>{item}</li>
           ))}
         </ul>
       </div>
@@ -108,25 +99,30 @@ const strip = projects
 
 <style>
   .hero {
-    padding-top: clamp(2.5rem, 1rem + 4vw, 5.5rem);
+    padding-top: clamp(2rem, 1rem + 3.5vw, 5rem);
   }
 
-  .top {
+  .layout {
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-template-areas:
+      'photo photo photo photo . title title title title title title title'
+      'photo photo photo photo . side  side  side  side  side  side  .';
+    grid-template-rows: auto 1fr;
     column-gap: var(--gutter);
-    row-gap: var(--space-7);
-    align-items: end;
+    row-gap: var(--space-6);
   }
 
   /* ---- Headline ------------------------------------------------------------- */
   .title {
-    grid-column: 1 / span 7;
-    font-size: clamp(3.5rem, 1.2rem + 8.4vw, 11rem);
+    grid-area: title;
+    align-self: end;
+    font-size: clamp(3.25rem, 1rem + 7.2vw, 9.5rem);
     font-weight: 500;
     line-height: 0.9;
     letter-spacing: var(--track-display);
     margin-left: -0.05em;
+    padding-top: 0.35em;
   }
   .line {
     display: block;
@@ -197,145 +193,138 @@ const strip = projects
     }
   }
 
-  /* ---- Text, Buttons, Leistungen -------------------------------------------- */
-  .side {
-    grid-column: 8 / -1;
+  /* ---- Porträt ------------------------------------------------------------- */
+  .photo {
+    grid-area: photo;
+    margin: 0;
+    align-self: start;
+  }
+  .frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--color-stone);
+  }
+  .frame :global(picture),
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .frame :global(img) {
+    object-fit: cover;
+  }
+  .sticker {
+    position: absolute;
+    right: -1.1rem;
+    top: 1.25rem;
     display: grid;
-    gap: var(--space-5);
-    padding-bottom: 0.4em;
+    place-items: center;
+    width: clamp(4.25rem, 3rem + 3vw, 6rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: #171717;
+    font-size: clamp(0.875rem, 0.7rem + 0.45vw, 1.125rem);
+    font-weight: 750;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: -0.02em;
+    transform: rotate(12deg);
+    box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5);
+  }
+  figcaption {
+    margin-top: var(--space-3);
+  }
+
+  /* ---- Text und Buttons ------------------------------------------------------ */
+  .side {
+    grid-area: side;
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .hello {
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
   .intro {
     font-size: var(--fs-lead);
     line-height: var(--lh-snug);
     letter-spacing: -0.015em;
-    max-width: 22em;
+    max-width: 24em;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-  }
-  .disciplines {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-  }
-  .disciplines a {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    padding: 0.35em 0.8em;
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-    text-decoration: none;
-    color: var(--color-ink-soft);
-    transition:
-      border-color var(--duration-fast) var(--ease),
-      color var(--duration-fast) var(--ease);
-  }
-  .disciplines a:hover {
-    border-color: var(--color-ink);
-    color: var(--color-ink);
+    margin-top: var(--space-3);
   }
 
-  /* ---- Bildstreifen ------------------------------------------------------------ */
-  .strip {
+  /* ---- Gerade ----------------------------------------------------------------- */
+  .now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
     margin-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
-    padding-inline: var(--margin);
-    overflow-x: auto;
-    scrollbar-width: none;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--margin);
+    padding-block: var(--space-4);
+    border-top: var(--rule);
+    border-bottom: var(--rule);
   }
-  .strip::-webkit-scrollbar {
-    display: none;
+  .now-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
   }
-  .strip ul {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: var(--gutter);
-    max-width: calc(var(--max-width) - 2 * var(--margin));
-    margin-inline: auto;
+  .now-label::before {
+    content: '';
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--color-accent);
   }
-  .strip li {
-    scroll-snap-align: start;
+  .now ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
   }
-  .strip a {
-    position: relative;
-    display: block;
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    background: var(--project, var(--color-stone));
-    text-decoration: none;
-  }
-  .strip :global(picture),
-  .strip :global(img) {
-    width: 100%;
-    height: 100%;
-  }
-  .strip :global(img) {
-    object-fit: cover;
-    transition: transform var(--duration-slow) var(--ease);
-  }
-  .strip-label {
-    position: absolute;
-    left: var(--space-3);
-    bottom: var(--space-3);
-    padding: 0.35em 0.7em;
-    font-size: var(--fs-small);
-    font-weight: 550;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    border-radius: 999px;
-    transform: translateY(0.4rem);
-    opacity: 0;
-    transition:
-      opacity var(--duration-fast) var(--ease),
-      transform var(--duration) var(--ease);
-  }
-  .strip a:hover :global(img) {
-    transform: scale(1.05);
-  }
-  .strip a:hover .strip-label,
-  .strip a:focus-visible .strip-label {
-    opacity: 1;
-    transform: none;
-  }
-  @media (hover: none) {
-    .strip-label {
-      opacity: 1;
-      transform: none;
-    }
+  .now li + li::before {
+    content: '/';
+    margin-right: var(--space-5);
+    color: var(--color-ink-soft);
   }
 
   @media (max-width: 63.99em) {
-    .title,
-    .side {
-      grid-column: 1 / -1;
+    .layout {
+      grid-template-areas:
+        'title title title title title title title title title title title title'
+        'photo photo photo photo photo side  side  side  side  side  side  side';
+      grid-template-rows: auto auto;
     }
-    .strip ul {
-      grid-auto-columns: 30%;
+    .sticker {
+      right: -0.75rem;
+    }
+    .now ul {
+      display: grid;
+      gap: var(--space-2);
+    }
+    .now li + li::before {
+      content: none;
     }
   }
 
   @media (max-width: 47.99em) {
-    .hero {
-      padding-top: var(--space-6);
+    .layout {
+      grid-template-areas:
+        'title title title title title title'
+        'photo photo photo photo .     .'
+        'side  side  side  side  side  side';
     }
     .title {
-      font-size: clamp(3rem, 17vw, 5.5rem);
-    }
-    .top {
-      row-gap: var(--space-6);
-    }
-    .disciplines {
-      display: none;
-    }
-    .strip ul {
-      grid-auto-columns: 62%;
-      max-width: none;
+      font-size: clamp(3rem, 16vw, 5rem);
+      padding-top: 0;
     }
   }
 </style>

@@ -14,11 +14,11 @@ export const about = {
 
   heading: 'Hallo, ich bin Damian.',
 
-  lead: `Ich bin staatlich geprüfter Grafikdesigner und arbeite zwischen Gestaltung, Fotografie, Marketing und Web. Wer mit ${brand.name} arbeitet, arbeitet mit mir. Vom ersten Gespräch bis zur letzten Datei.`,
+  lead: 'Grafikdesigner mit Erfahrung in Print, Web und Social Media. Dazu kommen Fotografie, Video und Schnitt. Für mich gehört das zusammen, und ich mache am liebsten alles davon.',
 
   body: [
-    'Mich interessiert, warum etwas so aussieht, wie es aussieht. Bevor ich gestalte, will ich verstehen, was ein Unternehmen ausmacht und wen es erreichen soll. Danach wird es genau: Raster, Schrift, Bild, Text. So lange, bis alles zusammenpasst und im Alltag funktioniert.',
-    'Weil ich gestalte, fotografiere und programmiere, muss nichts zwischen verschiedenen Dienstleistern hin- und hergereicht werden. Das spart Abstimmung und hält das Ergebnis aus einem Guss.',
+    'Mich interessiert, warum etwas so aussieht, wie es aussieht. Bevor ich loslege, will ich verstehen, wer hinter einem Projekt steht und wen es erreichen soll. Dann wird es genau: Schrift, Raster, Bild, Text.',
+    'Ich arbeite gern selbstständig und genauso gern im Team. Neben der Gestaltung plane und organisiere ich Events, und seit 2022 bin ich im Vorstand der Pfadfinder in Bühl (DPSG).',
   ],
 
   /** Haltung in eigenen Worten (aus dem Portfolio). */

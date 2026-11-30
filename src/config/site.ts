@@ -50,7 +50,7 @@ export const brands: Record<BrandKey, BrandProfile> = {
     heroLines: ['Nicht ganz', '08/15.'],
     heroCorrection: { mark: '15', note: 'nö' },
     heroIntro:
-      'Ein Ein-Personen-Studio für Marken, Grafikdesign, Fotografie und digitale Kommunikation. Konzept und Umsetzung aus einer Hand, ohne Umwege über Abteilungen.',
+      'Grafikdesigner aus Bühl. Ich gestalte Marken, Plakate und Verpackungen, fotografiere, schneide Videos und kümmere mich um Social Media. Kurz gesagt: Ich kreiere mit allen Mitteln.',
   },
   demsky: {
     name: 'Damian Demsky',
@@ -72,6 +72,17 @@ export const brand = brands[ACTIVE_BRAND];
 export const person = {
   name: 'Damian Demsky',
   title: 'Staatlich geprüfter Grafikdesigner',
+  /** Wohnort, erscheint am Porträt auf der Startseite. Leer = ausgeblendet. */
+  place: 'Bühl, Baden',
+  /**
+   * „Gerade“: woran du im Moment arbeitest. Erscheint im Einstieg der
+   * Startseite. Leere Liste = ausgeblendet.
+   */
+  now: [
+    'Marketing bei Edelpink & Goldgrün',
+    'Social Media für den Förderverein für krebskranke Kinder Freiburg',
+    'Vorstand bei den Pfadfindern in Bühl',
+  ],
 };
 
 export const contact = {

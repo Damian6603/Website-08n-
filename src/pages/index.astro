@@ -13,7 +13,7 @@ const projects = await getFeaturedProjects();
 ---
 
 <BaseLayout>
-  <Hero projects={projects} />
+  <Hero />
 
   <section class="band works" id="arbeiten" aria-labelledby="h-arbeiten">
     <div class="wrap">
@@ -55,7 +55,7 @@ const projects = await getFeaturedProjects();
     <div class="wrap">
       <SectionHead number="03" label="Über mich" id="h-ueber" />
       <div class="after-head">
-        <AboutTeaser />
+        <AboutTeaser portrait={false} />
       </div>
     </div>
   </section>
