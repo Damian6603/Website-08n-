@@ -40,7 +40,8 @@ const sections = [
       <a class="sheet-tab" href="#anders" style="--tab-i:1" tabindex="-1" aria-hidden="true"><span>02</span><b>08/15? Nö.</b></a>
       <div class="wrap">
         <div class="reveal">
-          <SectionHead compact number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
+          <SectionHead compact number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders"
+            intro="Fünf Dinge, die du anderswo oft bekommst, und was ich stattdessen mache." />
         </div>
         <div class="after-head">
           <NoList />
@@ -58,6 +59,7 @@ const sections = [
             label="Leistungen"
             title="Was ich für dich mache"
             mark="dich"
+            intro="Von der Marke über Druck und Fotografie bis zum Auftritt in Social Media. Einzeln oder alles aus einer Hand."
             id="h-leistungen"
             link={{ href: '/leistungen', label: 'Alle Leistungen' }}
           />
@@ -81,6 +83,7 @@ const sections = [
             label="Arbeiten"
             title="Ein paar Arbeiten"
             mark="Arbeiten"
+            intro={`Drei Projekte zum Reinschauen. Alle ${total} findest du unter Arbeiten, sortierbar nach Leistung.`}
             id="h-arbeiten"
             link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
           />
@@ -123,7 +126,7 @@ const sections = [
   }
   @media (max-width: 63.99em) {
     .stack {
-      padding-bottom: 4.5rem;
+      padding-bottom: 4rem;
     }
   }
   .stack > .sheet {
@@ -137,6 +140,7 @@ const sections = [
   }
   .after-block {
     margin-top: var(--space-section);
+    margin-top: calc(var(--space-block) * 1.5);
   }
   .all {
     margin-top: var(--space-block);

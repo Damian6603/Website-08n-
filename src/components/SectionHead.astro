@@ -17,8 +17,10 @@ interface Props {
   markType?: 'circle' | 'underline';
   /** Auf Blättern mit Reiter: Nummer und Bezeichnung stehen schon im Reiter. */
   compact?: boolean;
+  /** Ein Satz unter der Überschrift: worum es in diesem Abschnitt geht. */
+  intro?: string;
 }
-const { number, label, id, title, link, mark, markType = 'underline', compact = false } = Astro.props;
+const { number, label, id, title, link, mark, markType = 'underline', compact = false, intro } = Astro.props;
 const at = title && mark ? title.indexOf(mark) : -1;
 const titleParts = at >= 0 ? [title!.slice(0, at), mark!, title!.slice(at + mark!.length)] : null;
 ---
@@ -59,6 +61,7 @@ const titleParts = at >= 0 ? [title!.slice(0, at), mark!, title!.slice(at + mark
       </h2>
     )
   }
+  {intro && <p class="intro">{intro}</p>}
 </div>
 
 <style>
@@ -102,6 +105,14 @@ const titleParts = at >= 0 ? [title!.slice(0, at), mark!, title!.slice(at + mark
     line-height: 0.95;
     letter-spacing: var(--track-display);
     max-width: 14ch;
+  }
+  .intro {
+    margin-top: var(--space-5);
+    max-width: 30em;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+    color: var(--color-ink-soft);
   }
   @media (max-width: 47.99em) {
     .label {

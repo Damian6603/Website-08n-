@@ -31,66 +31,76 @@ import { pad } from '@/lib/projects';
 
 <style>
   ol {
-    border-top: var(--rule);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
   }
   .row {
     display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    column-gap: var(--gutter);
+    grid-template-rows: auto auto 1fr;
     row-gap: var(--space-3);
-    align-items: baseline;
-    padding-block: var(--space-6) var(--space-7);
-    border-bottom: var(--rule);
+    align-content: start;
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    border: 1px solid var(--color-line);
+    border-radius: var(--sheet-radius);
+    background: color-mix(in srgb, var(--color-paper) 70%, #fff);
   }
+  /* Ebene 4: Nummer, klein und leise */
   .num {
-    grid-column: 1 / span 1;
-    font-family: var(--font-sans);
-    font-size: var(--fs-h3);
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
     color: var(--color-ink-soft);
   }
+  /* Ebene 3: was du sonst bekommst, gestrichen und zurückgenommen */
   .no {
-    grid-column: 2 / span 6;
-    font-size: var(--fs-h3);
-    font-weight: 500;
+    font-size: var(--fs-body);
+    line-height: 1.35;
+    color: var(--color-ink-soft);
+  }
+  /* Ebene 2: was du bei mir bekommst, laut */
+  .instead {
+    margin-top: var(--space-2);
+    font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+    font-weight: 550;
     line-height: 1.15;
     letter-spacing: -0.025em;
-    color: var(--color-ink-soft);
     text-wrap: balance;
-  }
-  .instead {
-    grid-column: 9 / -1;
-    font-size: var(--fs-lead);
-    line-height: var(--lh-snug);
-    letter-spacing: -0.015em;
   }
   .label {
     display: block;
     margin-bottom: var(--space-2);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
+    font-weight: 400;
+    letter-spacing: 0;
     color: var(--color-accent);
   }
+  .row:first-child {
+    grid-column: span 2;
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+    --pen: var(--color-paper);
+  }
+  .row:first-child .num,
+  .row:first-child .no {
+    color: color-mix(in srgb, var(--color-paper) 60%, transparent);
+  }
+  .row:first-child .instead {
+    font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+    max-width: 18em;
+  }
   @media (max-width: 63.99em) {
-    .no {
-      grid-column: 2 / -1;
-    }
-    .instead {
-      grid-column: 2 / -1;
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 47.99em) {
-    .row {
-      grid-template-columns: 2.25rem 1fr;
+    ol {
+      grid-template-columns: 1fr;
     }
-    .num {
-      grid-column: 1;
-    }
-    .no,
-    .instead {
-      grid-column: 2;
+    .row:first-child {
+      grid-column: auto;
     }
   }
 </style>

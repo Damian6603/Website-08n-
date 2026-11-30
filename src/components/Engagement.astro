@@ -24,7 +24,9 @@ import { engagementModels } from '@/config/services';
 <style>
   .engagement {
     display: grid;
-    gap: var(--space-7);
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: var(--rule);
   }
   .intro {
     font-weight: 400;
@@ -40,17 +42,21 @@ import { engagementModels } from '@/config/services';
     gap: var(--space-3);
     align-content: start;
     grid-template-rows: auto 1fr auto;
-    border: 1px solid var(--color-line);
-    border-radius: var(--sheet-radius);
-    padding: var(--space-5);
+    border-left: 1px solid var(--color-line);
+    padding: var(--space-1) 0 var(--space-1) var(--space-5);
   }
   .label {
-    font-size: var(--fs-lead);
+    font-size: var(--fs-body);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-accent);
     font-weight: 550;
     letter-spacing: -0.015em;
   }
   .model p {
     color: var(--color-ink-soft);
+    max-width: 26em;
   }
   .cta {
     justify-self: start;

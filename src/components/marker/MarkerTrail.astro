@@ -55,6 +55,8 @@
     const updateIndex = () => {
       if (!links.length) return;
       const vh = window.innerHeight;
+      const foot = document.querySelector('footer');
+      document.documentElement.classList.toggle('index-off', !!foot && foot.getBoundingClientRect().top < vh * 0.85);
       // aktives Blatt: das letzte, dessen Oberkante die obere Bildschirmhälfte erreicht hat
       const y = window.scrollY + vh * 0.45;
       let ai = 0;
@@ -62,14 +64,13 @@
         if (pos <= y) ai = i;
       });
       const active = sheets[ai];
-      const start = positions[ai];
-      const end = ai + 1 < positions.length ? positions[ai + 1] : document.documentElement.scrollHeight - vh * 0.55;
-      const p = Math.min(1, Math.max(0, (window.scrollY + vh * 0.45 - start) / Math.max(1, end - start)));
-      links.forEach((a) => {
-        const on = a.dataset.indexLink === active.id;
-        if (on) a.style.setProperty('--p', p.toFixed(3));
-        if (current !== active.id) a.setAttribute('aria-current', on ? 'true' : 'false');
-      });
+      if (current === active.id) return;
+      links.forEach((a) => a.setAttribute('aria-current', a.dataset.indexLink === active.id ? 'true' : 'false'));
+      const label = document.querySelector('[data-index-current]');
+      const num = document.querySelector('[data-index-current-n]');
+      const link = links.find((a) => a.dataset.indexLink === active.id && a.querySelector('.label'));
+      if (label && link) label.textContent = link.querySelector('.label')?.textContent ?? '';
+      if (num) num.textContent = String(ai + 1).padStart(2, '0');
       current = active.id;
     };
     const update = () => {
@@ -103,6 +104,7 @@
       const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tab-h')) * 16 || 40;
       const offset = (header?.offsetHeight ?? 64) + tab + 6;
       window.scrollTo({ top: Math.max(0, positions[i] - offset), behavior: 'smooth' });
+      document.querySelector<HTMLDetailsElement>('[data-index-pill]')?.removeAttribute('open');
       history.replaceState(null, '', i === 0 ? location.pathname : `#${sheets[i].id}`);
     });
     window.addEventListener('scroll', request, { passive: true });

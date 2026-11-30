@@ -1,27 +1,28 @@
 ---
 /**
- * Register am Rand der Startseite. Bleibt immer sichtbar, zeigt das aktuelle
- * Blatt und wie weit du darin bist. Ein Klick springt zum Blatt.
- * Desktop: Reiter am rechten Rand. Handy: Leiste unten.
- * Gesteuert vom Script in MarkerTrail.astro (data-index / data-index-link).
+ * Register der Startseite, bewusst zurückhaltend.
+ * Desktop: feine Striche am rechten Rand, der aktuelle ist länger und zeigt
+ * seine Nummer. Beim Überfahren erscheinen die Namen.
+ * Handy: kleine Pille unten rechts mit dem aktuellen Blatt; antippen öffnet
+ * die Liste aller Blätter.
+ * Gesteuert vom Script in MarkerTrail.astro (data-index-link, data-index-current).
  */
 interface Props {
-  items: { id: string; label: string; paper: 'paper' | 'dark' | 'white' | 'stone' }[];
+  items: { id: string; label: string }[];
 }
 const { items } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<nav class="sheet-index" aria-label="Abschnitte dieser Seite" data-index>
+<nav class="ticks" aria-label="Abschnitte dieser Seite">
   <ol role="list">
     {
       items.map((item, i) => (
         <li>
-          <a href={`#${item.id}`} class:list={['idx', `idx--${item.paper}`]} data-index-link={item.id}>
-            <span class="n">{String(i + 1).padStart(2, '0')}</span>
-            <span class="l">{item.label}</span>
-            <span class="bar" aria-hidden="true">
-              <span class="fill" />
-            </span>
+          <a href={`#${item.id}`} data-index-link={item.id}>
+            <span class="label">{item.label}</span>
+            <span class="n">{pad(i + 1)}</span>
+            <span class="tick" aria-hidden="true" />
           </a>
         </li>
       ))
@@ -29,147 +30,175 @@ const { items } = Astro.props;
   </ol>
 </nav>
 
+<details class="pill" data-index-pill>
+  <summary>
+    <span class="n" data-index-current-n>01</span>
+    <span data-index-current>{items[0].label}</span>
+    <span class="of">/ {pad(items.length)}</span>
+  </summary>
+  <ol role="list">
+    {
+      items.map((item, i) => (
+        <li>
+          <a href={`#${item.id}`} data-index-link={item.id}>
+            <span class="n">{pad(i + 1)}</span> {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</details>
+
 <style>
-  .sheet-index {
-    position: fixed;
-    z-index: 18;
+  /* Am Seitenende (Fußzeile sichtbar) treten Striche und Pille zurück */
+  .ticks,
+  .pill {
+    transition: opacity var(--duration) var(--ease), visibility var(--duration);
   }
-  ol {
-    display: flex;
-  }
-  .idx {
-    --bg: var(--color-paper);
-    --fg: var(--color-ink);
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--fg);
-    text-decoration: none;
-    white-space: nowrap;
-    box-shadow: 0 2px 10px -4px rgb(0 0 0 / 0.3);
-    transition:
-      transform var(--duration) var(--ease),
-      max-width var(--duration) var(--ease),
-      padding var(--duration) var(--ease);
-  }
-  .idx--dark {
-    --bg: var(--color-night);
-    --fg: #f5f3ee;
-    outline: 1px solid rgb(245 243 238 / 0.2);
-    outline-offset: -1px;
-  }
-  .idx--white {
-    --bg: #fbfaf7;
-  }
-  .idx--stone {
-    --bg: var(--color-stone);
-  }
-  .n {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-  }
-  .l {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+  :global(html.index-off) .ticks,
+  :global(html.index-off) .pill:not([open]) {
     opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease);
-  }
-  .bar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    background: color-mix(in srgb, var(--fg) 12%, transparent);
-    opacity: 0;
-  }
-  .fill {
-    display: block;
-    height: 100%;
-    width: 100%;
-    background: var(--color-accent);
-    transform: scaleX(var(--p, 0));
-    transform-origin: left;
-  }
-  .idx[aria-current='true'] .l,
-  .idx:hover .l,
-  .idx:focus-visible .l {
-    opacity: 1;
-  }
-  .idx[aria-current='true'] .bar {
-    opacity: 1;
+    visibility: hidden;
   }
 
-  /* ---- Desktop: Reiter am rechten Rand ---------------------------------------- */
+  /* ---- Desktop: Striche am Rand ----------------------------------------------- */
+  .ticks {
+    display: none;
+  }
   @media (min-width: 64em) {
-    .sheet-index {
-      right: 0;
+    .ticks {
+      display: block;
+      position: fixed;
+      z-index: 18;
+      right: 0.35rem;
       top: 50%;
       transform: translateY(-50%);
     }
-    ol {
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
+    .ticks ol {
+      display: grid;
+      gap: 2px;
+      justify-items: end;
     }
-    .idx {
-      max-width: 3.4rem;
-      padding: 0.75rem 0.95rem;
-      border-radius: 10px 0 0 10px;
-      transform: translateX(0.6rem);
+    .ticks a {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      height: 1.5rem;
+      padding-left: 0.5rem;
+      text-decoration: none;
+      color: var(--color-ink);
     }
-    .idx[aria-current='true'] {
-      transform: none;
+    .tick {
+      width: 0.75rem;
+      height: 2px;
+      background: var(--color-grey);
+      border-radius: 2px;
+      transition:
+        width var(--duration) var(--ease),
+        background-color var(--duration) var(--ease);
     }
-    .idx[aria-current='true'] .n {
-      font-weight: 500;
-    }
-    .idx:hover,
-    .idx:focus-visible {
-      max-width: 14rem;
-      padding-right: 1.4rem;
-      transform: none;
-    }
-    .idx[aria-current='true']:not(:hover):not(:focus-visible) .l {
+    .n,
+    .label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
       opacity: 0;
+      transform: translateX(0.3rem);
+      transition:
+        opacity var(--duration-fast) var(--ease),
+        transform var(--duration) var(--ease);
+    }
+    .label {
+      padding: 0.15em 0.5em;
+      background: var(--color-paper);
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+    }
+    .ticks a[aria-current='true'] .tick {
+      width: 1.75rem;
+      background: var(--color-ink);
+    }
+    .ticks a[aria-current='true'] .n {
+      opacity: 1;
+      transform: none;
+    }
+    .ticks:hover .label,
+    .ticks a:focus-visible .label {
+      opacity: 1;
+      transform: none;
+    }
+    .ticks:hover .n {
+      opacity: 1;
+      transform: none;
+    }
+    .ticks a:hover .tick {
+      background: var(--color-accent);
     }
   }
 
-  /* ---- Handy und Tablet: Leiste unten ---------------------------------------- */
-  @media (max-width: 63.99em) {
-    .sheet-index {
-      left: 50%;
-      bottom: max(0.75rem, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      max-width: calc(100vw - 1.5rem);
-    }
-    ol {
-      gap: 4px;
-      padding: 4px;
-      background: rgb(228 224 214 / 0.86);
-      box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.4);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 999px;
-    }
-    .idx {
-      max-width: 2.6rem;
-      height: 2.6rem;
-      justify-content: center;
-      padding: 0 0.75rem;
-      border-radius: 999px;
-    }
-    .idx[aria-current='true'] {
-      max-width: 13rem;
-      padding-inline: 1rem;
-      justify-content: flex-start;
-    }
-    .idx:not([aria-current='true']) .l {
+  /* ---- Handy und Tablet: Pille unten rechts ---------------------------------- */
+  .pill {
+    position: fixed;
+    z-index: 18;
+    right: 0.75rem;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  @media (min-width: 64em) {
+    .pill {
       display: none;
     }
+  }
+  .pill summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    list-style: none;
+    cursor: pointer;
+    padding: 0.6rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.18),
+      0 6px 18px -8px rgb(0 0 0 / 0.5);
+  }
+  .pill summary::-webkit-details-marker {
+    display: none;
+  }
+  .pill .n,
+  .pill .of {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+  .pill .of {
+    opacity: 0.6;
+  }
+  .pill ol {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    min-width: 14rem;
+    padding: 0.4rem;
+    background: var(--color-paper);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.45);
+  }
+  .pill ol a {
+    display: block;
+    padding: 0.65rem 0.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .pill ol a[aria-current='true'] {
+    background: var(--color-stone);
+  }
+  .pill ol .n {
+    color: var(--color-ink-soft);
+    margin-right: 0.4em;
   }
 </style>
