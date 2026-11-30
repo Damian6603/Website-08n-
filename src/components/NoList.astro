@@ -39,13 +39,16 @@ import { pad } from '@/lib/projects';
     column-gap: var(--gutter);
     row-gap: var(--space-3);
     align-items: baseline;
-    padding-block: var(--space-6);
-    border-bottom: var(--rule-soft);
+    padding-block: var(--space-6) var(--space-7);
+    border-bottom: var(--rule);
   }
   .num {
     grid-column: 1 / span 1;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
+    font-family: var(--font-sans);
+    font-size: var(--fs-h3);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
     color: var(--color-ink-soft);
   }
   .no {

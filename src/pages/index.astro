@@ -14,26 +14,23 @@ import ContactBlock from '@/components/ContactBlock.astro';
 import NoList from '@/components/NoList.astro';
 import { noes } from '@/config/noes';
 import { getFeaturedProjects, getProjects } from '@/lib/projects';
-import { pad } from '@/lib/projects';
 
 const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
-const SHEETS = 6;
-const no = (n: number) => `Blatt ${pad(n)} / ${pad(SHEETS)}`;
 ---
 
 <BaseLayout sheet={false}>
   <div class="stack">
-    <section class="sheet dotted hero-sheet" aria-labelledby="hero-title">
-      <span class="sheet-no" aria-hidden="true">{no(1)}</span>
+    <section class="sheet dotted hero-sheet" id="start" aria-labelledby="hero-title">
+      <a class="sheet-tab" href="#start" style="--tab-i:0" tabindex="-1" aria-hidden="true"><span>01</span><b>Hallo</b></a>
       <Hero />
     </section>
 
-    <section class="sheet dotted" id="anders" aria-labelledby="h-anders">
-      <span class="sheet-no" aria-hidden="true">{no(2)}</span>
+    <section class="sheet" id="anders" aria-labelledby="h-anders">
+      <a class="sheet-tab" href="#anders" style="--tab-i:1" tabindex="-1" aria-hidden="true"><span>02</span><b>08/15? Nö.</b></a>
       <div class="wrap">
         <div class="reveal">
-          <SectionHead number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
+          <SectionHead compact number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
         </div>
         <div class="after-head">
           <NoList />
@@ -41,11 +38,12 @@ const no = (n: number) => `Blatt ${pad(n)} / ${pad(SHEETS)}`;
       </div>
     </section>
 
-    <section class="sheet dotted sheet--dark" id="leistungen" aria-labelledby="h-leistungen">
-      <span class="sheet-no" aria-hidden="true">{no(3)}</span>
+    <section class="sheet sheet--dark" id="leistungen" aria-labelledby="h-leistungen">
+      <a class="sheet-tab" href="#leistungen" style="--tab-i:2" tabindex="-1" aria-hidden="true"><span>03</span><b>Leistungen</b></a>
       <div class="wrap">
         <div class="reveal">
           <SectionHead
+            compact
             number="02"
             label="Leistungen"
             title="Was ich für dich mache"
@@ -63,11 +61,12 @@ const no = (n: number) => `Blatt ${pad(n)} / ${pad(SHEETS)}`;
       </div>
     </section>
 
-    <section class="sheet dotted" id="arbeiten" aria-labelledby="h-arbeiten">
-      <span class="sheet-no" aria-hidden="true">{no(4)}</span>
+    <section class="sheet sheet--white" id="arbeiten" aria-labelledby="h-arbeiten">
+      <a class="sheet-tab" href="#arbeiten" style="--tab-i:3" tabindex="-1" aria-hidden="true"><span>04</span><b>Arbeiten</b></a>
       <div class="wrap">
         <div class="reveal">
           <SectionHead
+            compact
             number="03"
             label="Arbeiten"
             title="Ein paar Arbeiten"
@@ -85,10 +84,10 @@ const no = (n: number) => `Blatt ${pad(n)} / ${pad(SHEETS)}`;
       </div>
     </section>
 
-    <section class="sheet dotted sheet--stone" id="ueber" aria-labelledby="h-ueber">
-      <span class="sheet-no" aria-hidden="true">{no(5)}</span>
+    <section class="sheet sheet--stone" id="ueber" aria-labelledby="h-ueber">
+      <a class="sheet-tab" href="#ueber" style="--tab-i:4" tabindex="-1" aria-hidden="true"><span>05</span><b>Über mich</b></a>
       <div class="wrap">
-        <SectionHead number="04" label="Über mich" id="h-ueber" />
+        <SectionHead compact number="04" label="Über mich" id="h-ueber" />
         <div class="after-head reveal">
           <AboutTeaser portrait={false} />
         </div>
@@ -96,9 +95,9 @@ const no = (n: number) => `Blatt ${pad(n)} / ${pad(SHEETS)}`;
     </section>
 
     <section class="sheet dotted" id="kontakt" aria-labelledby="h-kontakt">
-      <span class="sheet-no" aria-hidden="true">{no(6)}</span>
+      <a class="sheet-tab" href="#kontakt" style="--tab-i:5" tabindex="-1" aria-hidden="true"><span>06</span><b>Kontakt</b></a>
       <div class="wrap">
-        <SectionHead number="05" label="Kontakt" id="h-kontakt" />
+        <SectionHead compact number="05" label="Kontakt" id="h-kontakt" />
         <div class="after-head">
           <ContactBlock />
         </div>
@@ -109,7 +108,11 @@ const no = (n: number) => `Blatt ${pad(n)} / ${pad(SHEETS)}`;
 
 <style>
   .stack {
-    padding-top: var(--sheet-inset);
+    --tab-n: 5;
+    padding-top: calc(var(--tab-h) + var(--sheet-inset));
+  }
+  .stack > .sheet {
+    padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
   }
   .hero-sheet {
     padding-block: 0 var(--space-7);

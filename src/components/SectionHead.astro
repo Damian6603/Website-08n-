@@ -15,16 +15,26 @@ interface Props {
   /** Ein Wort im Titel, das der Korrekturstift markiert. */
   mark?: string;
   markType?: 'circle' | 'underline';
+  /** Auf Blättern mit Reiter: Nummer und Bezeichnung stehen schon im Reiter. */
+  compact?: boolean;
 }
-const { number, label, id, title, link, mark, markType = 'underline' } = Astro.props;
+const { number, label, id, title, link, mark, markType = 'underline', compact = false } = Astro.props;
 const at = title && mark ? title.indexOf(mark) : -1;
 const titleParts = at >= 0 ? [title!.slice(0, at), mark!, title!.slice(at + mark!.length)] : null;
 ---
 
-<div class:list={['section-head', { 'has-title': title }]}>
+<div class:list={['section-head', { 'has-title': title, compact }]}>
   <div class="row grid">
-    {number && <span class="num meta" aria-hidden="true">{number}</span>}
-    {title ? <p class="label meta">{label}</p> : <h2 class="label meta" id={id}>{label}</h2>}
+    {number && !compact && <span class="num meta" aria-hidden="true">{number}</span>}
+    {
+      title ? (
+        <p class:list={['label meta', { 'visually-hidden': compact }]}>{label}</p>
+      ) : (
+        <h2 class:list={['label meta', { 'visually-hidden': compact }]} id={id}>
+          {label}
+        </h2>
+      )
+    }
     {
       link && (
         <a class="more meta link-quiet" href={link.href}>
@@ -59,6 +69,19 @@ const titleParts = at >= 0 ? [title!.slice(0, at), mark!, title!.slice(at + mark
   }
   .num {
     grid-column: 1 / span 1;
+  }
+  .compact .row {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .compact .title {
+    margin-top: 0;
+  }
+  .compact .row:has(.more) {
+    margin-bottom: var(--space-5);
+  }
+  .compact .row:not(:has(.more)) {
+    display: contents;
   }
   .label {
     grid-column: 2 / span 6;

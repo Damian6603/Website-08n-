@@ -134,7 +134,7 @@ Der Werdegang auf der Über-Seite steht in src/config/about.ts unter `background
 
 ### Skizzenblock
 
-Die Seite ist ein Schreibtisch (`--color-desk`), die Inhalte liegen auf gepunkteten Blättern (Klasse `sheet dotted`, Varianten `sheet--dark` und `sheet--stone`). Abstand und Stärke der Punkte: `--dot-gap` und `--dot` in src/styles/global.css.
+Die Seite ist ein Schreibtisch (`--color-desk`), die Inhalte liegen auf Blättern (Klasse `sheet`, Papiersorten `sheet--dark`, `sheet--stone`, `sheet--white`; gepunktet nur mit `dotted`, bewusst sparsam: Einstieg, Kontakt, Paket-Blätter). Jedes Blatt der Startseite hat einen Register-Reiter (`sheet-tab`, Position über `--tab-i`). Abstand und Stärke der Punkte: `--dot-gap` und `--dot` in src/styles/global.css.
 
 - Startseite: Stapel aus sechs Blättern (`.stack`). Jedes Blatt bleibt beim Scrollen liegen, das nächste gleitet darüber; hohe Blätter laufen erst ganz durch. Script: src/components/marker/MarkerTrail.astro
 - Unterseiten: ein Blatt für den ganzen Inhalt (BaseLayout, `sheet={false}` schaltet das ab).

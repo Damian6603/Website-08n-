@@ -44,18 +44,23 @@ const { detailed = false } = Astro.props;
 
   .row {
     position: relative;
-    border-top: var(--rule-soft);
+    border-top: var(--rule);
     padding-block: var(--space-5) var(--space-6);
     align-items: baseline;
     row-gap: var(--space-3);
   }
 
   .row:last-child {
-    border-bottom: var(--rule-soft);
+    border-bottom: var(--rule);
   }
 
   .num {
     grid-column: 1 / span 1;
+    font-family: var(--font-sans);
+    font-size: var(--fs-h3);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
     color: var(--color-ink-soft);
     transition: color var(--duration-fast) var(--ease);
   }

@@ -34,7 +34,8 @@
     const header = document.querySelector<HTMLElement>('.header');
     let ticking = false;
     const layout = () => {
-      const top = (header?.offsetHeight ?? 64) + 8;
+      const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tab-h')) * 16 || 40;
+      const top = (header?.offsetHeight ?? 64) + tab + 6;
       sheets.forEach((s) => {
         const stick = Math.min(top, window.innerHeight - s.offsetHeight - 8);
         s.style.setProperty('--stick', `${stick}px`);
