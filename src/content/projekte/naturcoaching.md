@@ -4,6 +4,7 @@ client: Dennis Bartelmäs
 services: [branding, grafikdesign]
 summary: Ein ganzheitlicher Markenauftritt für ein Naturcoaching-Angebot, mit Fokus auf Vertrauen, Ruhe und Orientierung.
 order: 1
+color: "#24493c"
 featured: true
 teaser: { size: medium, align: left }
 cover:

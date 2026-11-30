@@ -53,6 +53,7 @@ const sizes = {
       {data.year && <div><dt class="visually-hidden">Jahr</dt><dd>{data.year}</dd></div>}
     </dl>
     {data.placeholder && <p class="placeholder-note">Platzhalter</p>}
+    <p class="cue meta" aria-hidden="true">Projekt ansehen <span>→</span></p>
   </div>
 </article>
 
@@ -95,14 +96,31 @@ const sizes = {
 
   .num {
     grid-row: 1;
-    padding-top: 0.55em;
+    padding-top: 0.9em;
     color: var(--color-ink-soft);
     transition: color var(--duration-fast) var(--ease);
   }
 
   .title {
+    font-size: clamp(2rem, 1.1rem + 2.8vw, 4.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
     font-weight: 500;
     text-decoration-thickness: 2px;
+    margin-bottom: var(--space-2);
+  }
+
+  .cue {
+    margin-top: var(--space-3);
+    display: inline-flex;
+    gap: 0.5em;
+  }
+  .cue span {
+    color: var(--color-accent);
+    transition: transform var(--duration) var(--ease);
+  }
+  .feature:hover .cue span {
+    transform: translateX(0.35em);
   }
 
   .title a {

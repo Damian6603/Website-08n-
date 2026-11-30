@@ -1,60 +1,96 @@
 ---
 /**
  * Setzt die frei kombinierbaren Inhaltsblöcke einer Projektseite.
+ *
+ * Einzelbilder in den Größen „medium“ und „small“ werden auf einer Bühne
+ * inszeniert: einer Farbfläche über die volle Rasterbreite, auf der das Bild
+ * wie ein Objekt liegt. Hohe Formate (z. B. Brandboards) werden dabei in der
+ * Höhe begrenzt, damit sie nicht endlos über die Seite laufen.
+ *
  * Neue Blocktypen: Schema in src/content.config.ts erweitern und hier ergänzen.
  */
 import type { Project } from '@/lib/projects';
 import Media from '../Media.astro';
 import VideoBlock from './VideoBlock.astro';
 import { paragraphs } from '@/lib/text';
+import { pad } from '@/lib/projects';
 
 interface Props {
   blocks: Project['data']['blocks'];
+  /** Projektfarbe für die Bühnen. Ohne Angabe: Steinton. */
+  color?: string;
 }
-const { blocks } = Astro.props;
+const { blocks, color } = Astro.props;
 
 const imageSizes = {
   full: '100vw',
   wide: '(min-width: 48em) 92vw, 100vw',
-  medium: '(min-width: 48em) 62vw, 100vw',
-  small: '(min-width: 48em) 42vw, 84vw',
+  medium: '(min-width: 48em) 56vw, 100vw',
+  small: '(min-width: 48em) 40vw, 84vw',
 };
 const gallerySizes = {
   2: '(min-width: 48em) 46vw, 50vw',
   3: '(min-width: 48em) 30vw, 50vw',
   4: '(min-width: 48em) 23vw, 50vw',
 };
+
+/** Breite eines Bildes auf der Bühne, begrenzt auf ca. 78 % der Fensterhöhe. */
+function stageWidth(size: 'medium' | 'small', media: { src?: { width: number; height: number }; ratio?: string }) {
+  const base = size === 'medium' ? 62 : 44;
+  let ratio = 4 / 3;
+  if (media.ratio) {
+    const [w, h] = media.ratio.split('/').map(Number);
+    ratio = w / h;
+  } else if (media.src) {
+    ratio = media.src.width / media.src.height;
+  }
+  return `--r:${ratio.toFixed(4)};width:min(${base}%, calc(78vh * var(--r)))`;
+}
+
+// Textabschnitte fortlaufend nummerieren
+let textIndex = 0;
+const numbered = blocks.map((b) => ({ block: b, n: b.type === 'text' || b.type === 'results' ? ++textIndex : 0 }));
 ---
 
-<div class="blocks">
+<div class="blocks" style={color ? `--project:${color}` : undefined}>
   {
-    blocks.map((block) => {
+    numbered.map(({ block, n }) => {
       switch (block.type) {
-        case 'text':
+        case 'text': {
+          const parts = paragraphs(block.text);
+          const short = block.text.length < 260 && !block.heading;
           return (
             <section class="b-text wrap grid">
-              <h2 class="label meta">{block.label}</h2>
+              <h2 class="label">
+                <span class="meta num">{pad(n)}</span>
+                <span class="label-text">{block.label}</span>
+              </h2>
               <div class="content">
-                {block.heading && <p class="heading h3">{block.heading}</p>}
-                <div class="prose">
-                  {paragraphs(block.text).map((p) => (
+                {block.heading && <p class="heading">{block.heading}</p>}
+                <div class:list={['text', { big: short }]}>
+                  {parts.map((p) => (
                     <p>{p}</p>
                   ))}
                 </div>
               </div>
             </section>
           );
+        }
         case 'image':
+          if (block.size === 'medium' || block.size === 'small') {
+            return (
+              <div class="wrap">
+                <div class:list={['stage', `align-${block.align}`, { colored: !!color }]}>
+                  <div class="stage-item" style={stageWidth(block.size, block.media)}>
+                    <Media {...block.media} sizes={imageSizes[block.size]} />
+                  </div>
+                </div>
+              </div>
+            );
+          }
           return (
-            <div
-              class:list={[
-                'b-image',
-                `size-${block.size}`,
-                `align-${block.align}`,
-                block.size === 'full' ? 'bleed' : 'wrap grid',
-              ]}
-            >
-              <Media {...block.media} sizes={imageSizes[block.size]} class="item" />
+            <div class:list={['b-image', block.size === 'full' ? 'bleed' : 'wrap']}>
+              <Media {...block.media} sizes={imageSizes[block.size]} />
             </div>
           );
         case 'pair':
@@ -75,25 +111,26 @@ const gallerySizes = {
           );
         case 'video':
           return (
-            <div class="b-video wrap grid">
-              <div class="item">
-                <VideoBlock {...block} />
-              </div>
+            <div class="b-video wrap">
+              <VideoBlock {...block} />
             </div>
           );
         case 'statement':
           return (
             <div class="b-statement wrap grid">
-              <p class="h2 text">{block.text}</p>
+              <p class="statement">{block.text}</p>
             </div>
           );
         case 'results':
           return (
-            <section class="b-results wrap grid">
-              <h2 class="label meta">{block.label}</h2>
+            <section class="b-text wrap grid">
+              <h2 class="label">
+                <span class="meta num">{pad(n)}</span>
+                <span class="label-text">{block.label}</span>
+              </h2>
               <ul role="list" class="list">
                 {block.items.map((item) => (
-                  <li class="lead">{item}</li>
+                  <li>{item}</li>
                 ))}
               </ul>
             </section>
@@ -109,60 +146,87 @@ const gallerySizes = {
     row-gap: var(--space-block);
   }
 
-  /* Text: Bezeichnung links, Inhalt rechts */
+  /* ---- Text: großzügig gesetzt, nicht wie ein Formular ------------------- */
+  .b-text {
+    margin-block: var(--space-5);
+    row-gap: var(--space-4);
+  }
   .label {
     grid-column: 1 / span 3;
-    font-weight: 400;
-    border-top: var(--rule);
-    padding-top: var(--space-3);
-    align-self: start;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    padding-top: 0.5em;
+  }
+  .num {
+    color: var(--color-accent);
   }
   .content {
-    grid-column: 5 / span 7;
+    grid-column: 4 / span 8;
     display: grid;
     gap: var(--space-5);
-    border-top: var(--rule-soft);
-    padding-top: var(--space-3);
   }
   .heading {
+    font-size: var(--fs-h2);
     font-weight: 500;
-    max-width: 22em;
+    line-height: 1.02;
+    letter-spacing: var(--track-heading);
+    max-width: 16em;
   }
-  .b-text,
-  .b-results {
-    margin-block: var(--space-6);
+  .text {
+    max-width: 34em;
+    display: grid;
+    gap: 1em;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+  }
+  .text.big {
+    max-width: 20em;
+    font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 450;
   }
 
-  /* Bild */
+  /* ---- Bühne -------------------------------------------------------------- */
+  .stage {
+    display: flex;
+    padding: clamp(2rem, 1rem + 6vw, 7.5rem) clamp(1.25rem, 0.5rem + 5vw, 7.5rem);
+    background: var(--color-stone);
+  }
+  .stage.colored {
+    background: var(--project);
+  }
+  .stage.align-left {
+    justify-content: flex-start;
+  }
+  .stage.align-center {
+    justify-content: center;
+  }
+  .stage.align-right {
+    justify-content: flex-end;
+  }
+  .stage-item :global(.frame) {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 24px 48px -24px rgb(0 0 0 / 0.45);
+  }
+  .stage.colored :global(figcaption) {
+    color: color-mix(in srgb, #f5f3ee 75%, var(--project));
+  }
+
+  /* ---- Bilder ------------------------------------------------------------- */
   .bleed {
     width: 100%;
-  }
-  .size-wide :global(.item) {
-    grid-column: 1 / -1;
-  }
-  .size-medium.align-left :global(.item) {
-    grid-column: 1 / span 8;
-  }
-  .size-medium.align-center :global(.item) {
-    grid-column: 3 / span 8;
-  }
-  .size-medium.align-right :global(.item) {
-    grid-column: 5 / -1;
-  }
-  .size-small.align-left :global(.item) {
-    grid-column: 1 / span 5;
-  }
-  .size-small.align-center :global(.item) {
-    grid-column: 4 / span 6;
-  }
-  .size-small.align-right :global(.item) {
-    grid-column: 8 / -1;
   }
   .bleed :global(figcaption) {
     padding-inline: var(--margin);
   }
 
-  /* Bildpaar */
   .b-pair {
     row-gap: var(--space-5);
     align-items: start;
@@ -174,14 +238,13 @@ const gallerySizes = {
     grid-column: 7 / span 6;
   }
   .b-pair.offset :global(.item:first-child) {
-    grid-column: 1 / span 5;
+    grid-column: 1 / span 7;
   }
   .b-pair.offset :global(.item:last-child) {
-    grid-column: 7 / span 6;
-    margin-top: 28%;
+    grid-column: 9 / span 4;
+    margin-top: 40%;
   }
 
-  /* Galerie */
   .b-gallery {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -189,59 +252,48 @@ const gallerySizes = {
     align-items: start;
   }
 
-  /* Video */
-  .b-video .item {
-    grid-column: 1 / -1;
-  }
-
-  /* Statement */
-  .b-statement .text {
+  /* ---- Statement ------------------------------------------------------------ */
+  .statement {
     grid-column: 2 / span 10;
-    font-weight: 400;
-    max-width: 18em;
-    margin-block: var(--space-6);
+    font-size: var(--fs-h1);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: var(--track-display);
+    max-width: 14em;
+    margin-block: var(--space-7);
+    text-wrap: balance;
   }
 
-  /* Ergebnisse */
+  /* ---- Ergebnisse ----------------------------------------------------------- */
   .list {
-    grid-column: 5 / span 7;
+    grid-column: 4 / span 8;
     border-top: var(--rule-soft);
   }
   .list li {
     border-bottom: var(--rule-soft);
     padding-block: var(--space-4);
+    font-size: var(--fs-lead);
   }
 
   @media (max-width: 63.99em) {
     .label {
-      grid-column: 1 / span 4;
+      grid-column: 1 / -1;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: var(--space-4);
     }
-    .content,
-    .list {
-      grid-column: 5 / -1;
-    }
-  }
-
-  /* Mobil: eigener Rhythmus mit wechselnden Einzügen */
-  @media (max-width: 47.99em) {
-    .label,
     .content,
     .list {
       grid-column: 1 / -1;
     }
-    .label {
-      margin-bottom: var(--space-4);
+  }
+
+  @media (max-width: 47.99em) {
+    .stage {
+      justify-content: center !important;
     }
-    .size-medium :global(.item),
-    .size-wide :global(.item) {
-      grid-column: 1 / -1 !important;
-    }
-    .size-small.align-left :global(.item),
-    .size-small.align-center :global(.item) {
-      grid-column: 1 / span 5 !important;
-    }
-    .size-small.align-right :global(.item) {
-      grid-column: 2 / -1 !important;
+    .stage-item {
+      width: min(100%, calc(64vh * var(--r))) !important;
     }
     .b-pair :global(.item:first-child),
     .b-pair.offset :global(.item:first-child) {
@@ -255,7 +307,7 @@ const gallerySizes = {
     .b-gallery {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .b-statement .text {
+    .statement {
       grid-column: 1 / -1;
     }
   }

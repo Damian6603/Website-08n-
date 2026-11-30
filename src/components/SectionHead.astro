@@ -1,25 +1,37 @@
 ---
 /**
- * Abschnittskopf: Linie, Nummer, Bezeichnung und optional ein Link.
- * Wiederkehrendes Ordnungselement auf allen Seiten.
+ * Abschnittskopf: Linie, Nummer, Bezeichnung, optional ein Link und eine
+ * große Überschrift. Wiederkehrendes Ordnungselement auf allen Seiten.
  */
 interface Props {
   number?: string;
   label: string;
   id?: string;
+  /** Große Überschrift unter der Kopfzeile. Ohne Angabe nur die Kopfzeile. */
+  title?: string;
   link?: { href: string; label: string };
 }
-const { number, label, id, link } = Astro.props;
+const { number, label, id, title, link } = Astro.props;
 ---
 
-<div class="section-head grid">
-  {number && <span class="num meta" aria-hidden="true">{number}</span>}
-  <h2 class="label meta" id={id}>{label}</h2>
-  {link && <a class="more meta link-quiet" href={link.href}>{link.label}<span aria-hidden="true"> →</span></a>}
+<div class:list={['section-head', { 'has-title': title }]}>
+  <div class="row grid">
+    {number && <span class="num meta" aria-hidden="true">{number}</span>}
+    {title ? <p class="label meta">{label}</p> : <h2 class="label meta" id={id}>{label}</h2>}
+    {
+      link && (
+        <a class="more meta link-quiet" href={link.href}>
+          {link.label}
+          <span aria-hidden="true"> →</span>
+        </a>
+      )
+    }
+  </div>
+  {title && <h2 class="title" id={id}>{title}</h2>}
 </div>
 
 <style>
-  .section-head {
+  .row {
     border-top: var(--rule);
     padding-top: var(--space-3);
     align-items: baseline;
@@ -37,6 +49,15 @@ const { number, label, id, link } = Astro.props;
     justify-self: end;
     white-space: nowrap;
     text-decoration-thickness: 1px;
+  }
+  .title {
+    margin-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+    margin-left: -0.04em;
+    font-size: var(--fs-h1);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: var(--track-display);
+    max-width: 14ch;
   }
   @media (max-width: 47.99em) {
     .label {

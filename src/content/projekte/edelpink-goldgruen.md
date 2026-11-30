@@ -4,6 +4,7 @@ client: Edelpink & Goldgrün
 services: [grafikdesign, fotografie]
 summary: Visuelle Markenkommunikation für eine Premium-Marke für Kunstfloristik. Lookbooks, Printmedien und Produktfotografie.
 order: 2
+color: "#3b1d20"
 featured: true
 teaser: { size: medium, align: right }
 cover:

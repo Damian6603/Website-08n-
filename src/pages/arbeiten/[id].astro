@@ -44,6 +44,9 @@ const facts = [
   { label: 'Leistungen', value: serviceLabels(project).join(', ') },
   ...(data.credits.length ? [{ label: 'Beteiligt', value: data.credits.join(', ') }] : []),
 ];
+
+const projectColor = data.color ? `--project:${data.color}` : undefined;
+const nextColor = next.data.color ? `--project:${next.data.color}` : undefined;
 ---
 
 <BaseLayout
@@ -62,59 +65,91 @@ const facts = [
   }}
 >
   <article>
-    <header class="case-head wrap">
-      <div class="grid top meta">
-        <a class="link-quiet back" href="/arbeiten">← Arbeiten</a>
-        <span class="count">{pad(index + 1)} / {pad(total)}</span>
-      </div>
+    <!-- Kopf in der Projektfarbe -->
+    <header class="case-head band band--color" style={projectColor}>
+      <div class="wrap">
+        <div class="grid top meta">
+          <a class="link-quiet back" href="/arbeiten">← Alle Arbeiten</a>
+          <span class="count">Projekt {pad(index + 1)} / {pad(total)}</span>
+        </div>
 
-      <h1 class="h1 title"><span class="rise">{data.title}</span></h1>
+        <h1 class="title"><span class="rise">{data.title}</span></h1>
 
-      <div class="grid intro-grid">
-        <dl class="facts">
-          {facts.map((f) => (
-            <div>
-              <dt class="meta meta--soft">{f.label}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))}
-          {data.link && (
-            <div>
-              <dt class="meta meta--soft">Online</dt>
-              <dd><a href={data.link} rel="noopener" target="_blank">{new URL(data.link).hostname.replace(/^www\./, '')}</a></dd>
-            </div>
-          )}
-        </dl>
-        <div class="description">
-          {data.placeholder && <p class="placeholder-note">Platzhalter: Alle Inhalte dieses Projekts sind vorläufig.</p>}
-          <div class="lead summary prose"><Content /></div>
+        <div class="grid intro-grid">
+          <div class="description">
+            {data.placeholder && <p class="placeholder-note">Platzhalter: Alle Inhalte dieses Projekts sind vorläufig.</p>}
+            <div class="summary"><Content /></div>
+          </div>
+          <dl class="facts">
+            {
+              facts.map((f) => (
+                <div>
+                  <dt class="meta">{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))
+            }
+            {
+              data.link && (
+                <div>
+                  <dt class="meta">Online</dt>
+                  <dd>
+                    <a href={data.link} rel="noopener" target="_blank">
+                      {new URL(data.link).hostname.replace(/^www\./, '')}
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
         </div>
       </div>
     </header>
 
-    <div class:list={['cover wrap', { narrow: narrowCover }]}>
-      <Media src={data.cover.src} alt={data.cover.alt} ratio={data.cover.ratio ?? '16/9'} caption={data.cover.caption} sizes="(min-width: 48em) 92vw, 100vw" eager />
+    <!-- Titelbild ragt in den farbigen Kopf hinein -->
+    <div class="cover-band" style={projectColor}>
+      <div class:list={['cover wrap', { narrow: narrowCover }]}>
+        <Media
+          src={data.cover.src}
+          alt={data.cover.alt}
+          ratio={data.cover.ratio}
+          caption={data.cover.caption}
+          sizes="(min-width: 48em) 80vw, 100vw"
+          eager
+        />
+      </div>
     </div>
 
     <div class="body">
-      <CaseBlocks blocks={data.blocks} />
+      <CaseBlocks blocks={data.blocks} color={data.color} />
     </div>
   </article>
 
-  {next.id !== project.id && (
-    <nav class="next wrap" aria-label="Nächstes Projekt">
-      <a href={projectUrl(next)} class="next-link">
-        <span class="meta next-label">Nächstes Projekt <span aria-hidden="true">→</span></span>
-        <span class="h1 next-title">{next.data.title}</span>
-        <span class="meta meta--soft next-meta">{[serviceLabels(next).join(', '), next.data.year].filter(Boolean).join(' · ')}</span>
-      </a>
-    </nav>
-  )}
+  {
+    next.id !== project.id && (
+      <nav class="next band band--color" style={nextColor} aria-label="Nächstes Projekt">
+        <a href={projectUrl(next)} class="next-link wrap grid">
+          <span class="next-text">
+            <span class="meta next-label">Nächstes Projekt</span>
+            <span class="next-title">{next.data.title}</span>
+            <span class="next-meta">{serviceLabels(next).join(', ')}</span>
+            <span class="next-cta">
+              Weiter <span aria-hidden="true">→</span>
+            </span>
+          </span>
+          <span class="next-image">
+            <Media src={next.data.cover.src} alt="" ratio="4/3" sizes="(min-width: 48em) 40vw, 100vw" />
+          </span>
+        </a>
+      </nav>
+    )
+  }
 </BaseLayout>
 
 <style>
   .case-head {
-    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+    padding-top: clamp(2rem, 1rem + 4vw, 5rem);
+    padding-bottom: clamp(9rem, 6rem + 12vw, 20rem);
   }
   .top {
     border-top: var(--rule);
@@ -129,45 +164,60 @@ const facts = [
     color: var(--color-ink-soft);
   }
   .title {
+    font-size: clamp(3rem, 1rem + 8.5vw, 11rem);
     font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: var(--track-display);
     margin-top: clamp(2rem, 1rem + 4vw, 5rem);
     margin-left: -0.05em;
-    max-width: 16ch;
+    max-width: 12ch;
   }
   .title .rise {
     display: inline-block;
   }
   .intro-grid {
-    margin-top: var(--space-block);
+    margin-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
     row-gap: var(--space-7);
+    align-items: start;
+  }
+  .description {
+    grid-column: 1 / span 7;
+    display: grid;
+    gap: var(--space-5);
+  }
+  .summary :global(p) {
+    font-size: var(--fs-h3);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    max-width: 24em;
+    text-wrap: pretty;
   }
   .facts {
-    grid-column: 1 / span 4;
+    grid-column: 9 / -1;
     display: grid;
-    align-content: start;
   }
   .facts > div {
     display: grid;
-    grid-template-columns: 8.5rem 1fr;
-    gap: var(--space-3);
-    align-items: baseline;
+    gap: var(--space-1);
     border-top: var(--rule-soft);
     padding-block: var(--space-3);
   }
-  .facts > div:last-child {
-    border-bottom: var(--rule-soft);
+  .facts dt {
+    color: var(--color-ink-soft);
   }
-  .description {
-    grid-column: 6 / span 6;
-    display: grid;
-    gap: var(--space-5);
-    align-content: start;
+
+  /* Titelbild: halb im Farbfeld, halb auf Papier */
+  .cover-band {
+    background: linear-gradient(
+      to bottom,
+      var(--project, var(--color-night)) 0,
+      var(--project, var(--color-night)) clamp(7rem, 5rem + 10vw, 17rem),
+      var(--color-paper) clamp(7rem, 5rem + 10vw, 17rem)
+    );
+    margin-top: calc(clamp(9rem, 6rem + 12vw, 20rem) * -1 + clamp(2rem, 1rem + 2vw, 3rem));
   }
-  .summary :global(p) {
-    max-width: 26em;
-  }
-  .cover {
-    margin-top: var(--space-block);
+  .cover :global(.frame) {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04);
   }
   @media (min-width: 48em) {
     .cover.narrow {
@@ -179,63 +229,93 @@ const facts = [
       grid-column: 2 / span 8;
     }
   }
-  .body {
-    margin-top: var(--space-block);
-  }
 
-  .next {
+  .body {
     margin-top: var(--space-section);
   }
+
+  /* ---- Nächstes Projekt ---------------------------------------------------- */
+  .next {
+    margin-top: var(--space-section);
+    margin-bottom: calc(var(--space-section) * -1);
+  }
   .next-link {
+    text-decoration: none;
+    align-items: center;
+    row-gap: var(--space-6);
+  }
+  .next-text {
+    grid-column: 1 / span 6;
     display: grid;
     gap: var(--space-4);
-    border-top: var(--rule);
-    padding-top: var(--space-3);
-    text-decoration: none;
+    justify-items: start;
+  }
+  .next-label {
+    color: var(--color-ink-soft);
   }
   .next-title {
+    font-size: var(--fs-h1);
     font-weight: 500;
-    margin-top: var(--space-6);
-    max-width: 16ch;
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.1em;
-    text-decoration-color: transparent;
-    transition: text-decoration-color var(--duration-fast) var(--ease);
+    line-height: 0.95;
+    letter-spacing: var(--track-display);
+    margin-left: -0.04em;
   }
-  .next-link:hover .next-title,
-  .next-link:focus-visible .next-title {
-    text-decoration-color: var(--color-accent);
+  .next-meta {
+    color: var(--color-ink-soft);
   }
-  .next-label span {
-    display: inline-block;
+  .next-cta {
+    margin-top: var(--space-4);
+    display: inline-flex;
+    gap: 0.6em;
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: 500;
+    transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  }
+  .next-cta span {
     transition: transform var(--duration) var(--ease);
   }
-  .next-link:hover .next-label span {
+  .next-link:hover .next-cta,
+  .next-link:focus-visible .next-cta {
+    background: var(--color-accent);
+    color: var(--color-night);
+  }
+  .next-link:hover .next-cta span {
     transform: translateX(0.3em);
+  }
+  .next-image {
+    grid-column: 8 / -1;
+    display: block;
+  }
+  .next-image :global(img) {
+    transition: transform var(--duration-slow) var(--ease);
+  }
+  .next-link:hover .next-image :global(img) {
+    transform: scale(1.03);
   }
 
   @media (max-width: 63.99em) {
-    .facts {
-      grid-column: 1 / span 5;
-    }
-    .description {
-      grid-column: 7 / -1;
-    }
-  }
-  @media (max-width: 47.99em) {
-    .facts,
     .description {
       grid-column: 1 / -1;
     }
-    .description {
+    .facts {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+  }
+  @media (max-width: 47.99em) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+    .next-text,
+    .next-image {
+      grid-column: 1 / -1;
+    }
+    .next-image {
       grid-row: 1;
-    }
-    .facts > div {
-      grid-template-columns: 7rem 1fr;
-    }
-    .cover {
-      padding-inline: 0;
     }
   }
 </style>

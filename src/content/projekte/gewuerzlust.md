@@ -4,6 +4,7 @@ client: Abschlussprojekt der Grafikdesign-Prüfung
 services: [branding, grafikdesign, web]
 summary: Markenidentität, Packaging und Website für eine moderne Gewürzmarke. Entstanden im Rahmen meiner Grafikdesign-Prüfung.
 order: 4
+color: "#2a2520"
 featured: true
 teaser: { size: medium, align: right }
 cover:

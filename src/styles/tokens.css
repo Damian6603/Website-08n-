@@ -22,6 +22,12 @@
   --color-invert-fg: var(--color-paper);
   --color-selection: #ffd8cb;
 
+  /* Flächen: zweiter heller Ton und dunkle Bänder für Rhythmus */
+  --color-stone: #e8e4db; /* Steinton – ruhige Bühne für Bilder, Abschnitte */
+  --color-night: #171717; /* dunkle Bänder (= Tiefes Schwarz) */
+  --color-night-soft: #a8a7a1; /* Sekundärtext auf Dunkel */
+  --color-night-line: #3b3b39; /* Linien auf Dunkel */
+
   /* ---- Schriften ---------------------------------------------------------
      Zwei Familien: eine Grotesk mit Breitenachse für alles Lesbare und
      eine Monospace für Metadaten. Eingebunden lokal über @fontsource

@@ -264,6 +264,47 @@ a:hover {
 }
 
 /* Abschnittsköpfe: Nummer und Titel, getrennt durch eine Linie */
+/* ---- Farbflächen ------------------------------------------------------------
+   Bänder über die volle Breite. Die Variablen werden innerhalb des Bandes
+   neu gesetzt, damit alle Komponenten automatisch umschalten.           */
+.band {
+  padding-block: var(--space-section);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.band--stone {
+  --color-paper: var(--color-stone);
+  --color-placeholder: #dedad0;
+}
+
+.band--dark,
+.band--color {
+  --color-ink: #f5f3ee;
+  --color-ink-soft: var(--color-night-soft);
+  --color-line: var(--color-night-line);
+  --color-placeholder: #262624;
+  --color-placeholder-ink: #77766f;
+  --color-selection: #5a2a1c;
+  --rule: 1px solid #f5f3ee;
+  --rule-soft: 1px solid var(--color-night-line);
+}
+
+.band--dark {
+  --color-paper: var(--color-night);
+}
+
+/* Projektfarbe, gesetzt über style="--project: #…" */
+.band--color {
+  --color-paper: var(--project, var(--color-night));
+  --color-ink-soft: color-mix(in srgb, #f5f3ee 72%, var(--project, #171717));
+  --rule-soft: 1px solid color-mix(in srgb, #f5f3ee 22%, var(--project, #171717));
+}
+
+.band + .band:not(.band--dark, .band--stone, .band--color) {
+  padding-top: var(--space-section);
+}
+
 .section {
   padding-block: var(--space-section);
 }

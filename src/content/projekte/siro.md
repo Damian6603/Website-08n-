@@ -4,6 +4,7 @@ client: SIRO
 services: [branding, grafikdesign, web]
 summary: Markenidentität, Packaging und Online-Shop für eine Parfümmarke zwischen Natürlichkeit, Eleganz und Premiumanspruch.
 order: 3
+color: "#2c3d38"
 featured: true
 teaser: { size: medium, align: left }
 cover:

@@ -4,6 +4,7 @@ client: Konzeptprojekt
 services: [branding, social-media, grafikdesign]
 summary: Marken- und Kommunikationskonzept für ein Festivalformat, mit Fokus auf Community, Wiedererkennbarkeit und visuelle Identität.
 order: 5
+color: "#2b1f63"
 featured: true
 teaser: { size: large, align: left }
 cover:

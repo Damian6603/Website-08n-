@@ -101,6 +101,8 @@ const projekte = defineCollection({
       hidden: z.boolean().default(false),
       /** Markiert vorläufige Inhalte sichtbar als Platzhalter. */
       placeholder: z.boolean().default(false),
+      /** Projektfarbe (dunkler Ton aus dem Projekt) für Kopf, Bühnen und Übergänge, z. B. "#24493c". */
+      color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
       /** Titelbild für Übersichten und Projektkopf. */
       cover: media,
       /** Darstellung in Übersichten. Ohne Angabe wird ein Rhythmus gewählt. */
