@@ -140,7 +140,7 @@ Die Seite ist ein Schreibtisch (`--color-desk`), die Inhalte liegen auf Blätter
 - Unterseiten: ein Blatt für den ganzen Inhalt (BaseLayout, `sheet={false}` schaltet das ab).
 - Stiftmarkierungen in Tintenfarbe: `Circle`, `Underline`, `Strike` (src/components/marker/). In Abschnittsköpfen genügt `mark="Wort"`, optional `markType="circle"`.
 - „08/15? Nö.“: src/config/noes.ts. „Gerade“ im Einstieg: `person.now` in src/config/site.ts.
-- Pakete: src/config/packages.ts (Seite /pakete, jedes Paket als A4-Blatt; leerer Preis = „Preis auf Anfrage“).
+- Pakete: src/config/packages.ts (Seite /pakete, Pakete als Stapel A4-Blätter zum Durchwischen mit Pfeilen und Punkten; leerer Preis = „Preis auf Anfrage“).
 
 - Gestaltungsraster: legt sich beim ersten Besuch der Startseite kurz über die Seite, Taste G blendet es jederzeit ein (src/components/marker/GridOverlay.astro).
 
