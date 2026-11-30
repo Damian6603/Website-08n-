@@ -1,13 +1,12 @@
 ---
 import Media from './Media.astro';
 import { about } from '@/config/about';
-import { pad } from '@/lib/projects';
 
 interface Props {
   /** Auf der Startseite mit Link zur Über-Seite. */
   showLink?: boolean;
   /** Porträt zeigen. Auf der Startseite steht es schon im Einstieg,
-   *  dort erscheint stattdessen das Zitat. */
+   *  dort steht stattdessen nur die Überschrift. */
   portrait?: boolean;
 }
 const { showLink = true, portrait = true } = Astro.props;
@@ -20,13 +19,11 @@ const { showLink = true, portrait = true } = Astro.props;
         <Media src={about.portrait} alt={about.portraitAlt} ratio="4/5" sizes="(min-width: 48em) 36vw, 80vw" />
       </div>
     ) : (
-      <blockquote class="portrait quote">
-        <p>„{about.quote}“</p>
-      </blockquote>
+      <h3 class="h2 heading portrait">So arbeite ich.</h3>
     )
   }
   <div class="text">
-    <h3 class="h2 heading">{portrait ? about.heading : 'So arbeite ich.'}</h3>
+    {portrait && <h3 class="h2 heading">{about.heading}</h3>}
     <p class="lead">{about.lead}</p>
     <div class="prose">
       {about.body.map((p) => <p>{p}</p>)}
@@ -35,9 +32,8 @@ const { showLink = true, portrait = true } = Astro.props;
   </div>
   <ol role="list" class="principles">
     {
-      about.principles.map((p, i) => (
+      about.principles.map((p) => (
         <li>
-          <span class="meta num">{pad(i + 1)}</span>
           <h4 class="p-title">{p.title}</h4>
           <p>{p.text}</p>
         </li>
@@ -66,19 +62,20 @@ const { showLink = true, portrait = true } = Astro.props;
   }
   .more {
     justify-self: start;
-    font-weight: 500;
+    font-size: var(--fs-body);
+    font-weight: 600;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
     margin-top: var(--space-2);
   }
-  .quote p {
-    font-size: var(--fs-h3);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-    border-left: 3px solid var(--color-accent);
-    padding-left: var(--space-5);
+  /* Nur drei Größen: Überschrift, Einleitung, Fließtext. Eine Schrift. */
+  .lead {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+  }
+  .prose p,
+  .principles p {
+    font-size: var(--fs-body);
   }
   .principles {
     grid-column: 1 / -1;
@@ -89,20 +86,15 @@ const { showLink = true, portrait = true } = Astro.props;
   }
   .principles li {
     border-top: var(--rule);
-    padding-top: var(--space-3);
+    padding-top: var(--space-4);
     display: grid;
     gap: var(--space-2);
     align-content: start;
   }
-  .num {
-    color: var(--color-ink-soft);
-  }
   .p-title {
-    font-size: var(--fs-lead);
+    font-size: var(--fs-body);
     line-height: var(--lh-snug);
-    letter-spacing: -0.015em;
-    font-weight: 500;
-    margin-top: var(--space-4);
+    font-weight: 650;
   }
   .principles p {
     color: var(--color-ink-soft);

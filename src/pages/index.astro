@@ -14,18 +14,12 @@ import ContactBlock from '@/components/ContactBlock.astro';
 import NoList from '@/components/NoList.astro';
 import SheetIndex from '@/components/marker/SheetIndex.astro';
 import { noes } from '@/config/noes';
+import { homeSheets } from '@/config/sheets';
 import { getFeaturedProjects, getProjects } from '@/lib/projects';
 
 const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
-const sections = [
-  { id: 'start', label: 'Hallo', paper: 'paper' },
-  { id: 'anders', label: '08/15? Nö.', paper: 'paper' },
-  { id: 'leistungen', label: 'Leistungen', paper: 'dark' },
-  { id: 'arbeiten', label: 'Arbeiten', paper: 'white' },
-  { id: 'ueber', label: 'Über mich', paper: 'stone' },
-  { id: 'kontakt', label: 'Kontakt', paper: 'paper' },
-] as const;
+const sections = homeSheets;
 ---
 
 <BaseLayout sheet={false}>
@@ -40,8 +34,7 @@ const sections = [
       <a class="sheet-tab" href="#anders" style="--tab-i:1" tabindex="-1" aria-hidden="true"><span>02</span><b>08/15? Nö.</b></a>
       <div class="wrap">
         <div class="reveal">
-          <SectionHead compact number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders"
-            intro="Fünf Dinge, die du anderswo oft bekommst, und was ich stattdessen mache." />
+          <SectionHead compact number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
         </div>
         <div class="after-head">
           <NoList />
@@ -59,7 +52,6 @@ const sections = [
             label="Leistungen"
             title="Was ich für dich mache"
             mark="dich"
-            intro="Von der Marke über Druck und Fotografie bis zum Auftritt in Social Media. Einzeln oder alles aus einer Hand."
             id="h-leistungen"
             link={{ href: '/leistungen', label: 'Alle Leistungen' }}
           />
@@ -83,7 +75,6 @@ const sections = [
             label="Arbeiten"
             title="Ein paar Arbeiten"
             mark="Arbeiten"
-            intro={`Drei Projekte zum Reinschauen. Alle ${total} findest du unter Arbeiten, sortierbar nach Leistung.`}
             id="h-arbeiten"
             link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
           />
@@ -126,7 +117,7 @@ const sections = [
   }
   @media (max-width: 63.99em) {
     .stack {
-      padding-bottom: 4rem;
+      padding-bottom: 4.5rem;
     }
   }
   .stack > .sheet {
@@ -140,7 +131,6 @@ const sections = [
   }
   .after-block {
     margin-top: var(--space-section);
-    margin-top: calc(var(--space-block) * 1.5);
   }
   .all {
     margin-top: var(--space-block);

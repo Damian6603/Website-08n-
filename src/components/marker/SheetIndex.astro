@@ -1,8 +1,7 @@
 ---
 /**
  * Register der Startseite, bewusst zurückhaltend.
- * Desktop: feine Striche am rechten Rand, der aktuelle ist länger und zeigt
- * seine Nummer. Beim Überfahren erscheinen die Namen.
+ * Desktop: übernimmt die Reiterleiste in der Kopfzeile (Header.astro).
  * Handy: kleine Pille unten rechts mit dem aktuellen Blatt; antippen öffnet
  * die Liste aller Blätter.
  * Gesteuert vom Script in MarkerTrail.astro (data-index-link, data-index-current).
@@ -13,22 +12,6 @@ interface Props {
 const { items } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
-
-<nav class="ticks" aria-label="Abschnitte dieser Seite">
-  <ol role="list">
-    {
-      items.map((item, i) => (
-        <li>
-          <a href={`#${item.id}`} data-index-link={item.id}>
-            <span class="label">{item.label}</span>
-            <span class="n">{pad(i + 1)}</span>
-            <span class="tick" aria-hidden="true" />
-          </a>
-        </li>
-      ))
-    }
-  </ol>
-</nav>
 
 <details class="pill" data-index-pill>
   <summary>
@@ -51,89 +34,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <style>
   /* Am Seitenende (Fußzeile sichtbar) treten Striche und Pille zurück */
-  .ticks,
   .pill {
     transition: opacity var(--duration) var(--ease), visibility var(--duration);
   }
-  :global(html.index-off) .ticks,
   :global(html.index-off) .pill:not([open]) {
     opacity: 0;
     visibility: hidden;
-  }
-
-  /* ---- Desktop: Striche am Rand ----------------------------------------------- */
-  .ticks {
-    display: none;
-  }
-  @media (min-width: 64em) {
-    .ticks {
-      display: block;
-      position: fixed;
-      z-index: 18;
-      right: 0.35rem;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    .ticks ol {
-      display: grid;
-      gap: 2px;
-      justify-items: end;
-    }
-    .ticks a {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      height: 1.5rem;
-      padding-left: 0.5rem;
-      text-decoration: none;
-      color: var(--color-ink);
-    }
-    .tick {
-      width: 0.75rem;
-      height: 2px;
-      background: var(--color-grey);
-      border-radius: 2px;
-      transition:
-        width var(--duration) var(--ease),
-        background-color var(--duration) var(--ease);
-    }
-    .n,
-    .label {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      opacity: 0;
-      transform: translateX(0.3rem);
-      transition:
-        opacity var(--duration-fast) var(--ease),
-        transform var(--duration) var(--ease);
-    }
-    .label {
-      padding: 0.15em 0.5em;
-      background: var(--color-paper);
-      border-radius: 4px;
-      box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
-    }
-    .ticks a[aria-current='true'] .tick {
-      width: 1.75rem;
-      background: var(--color-ink);
-    }
-    .ticks a[aria-current='true'] .n {
-      opacity: 1;
-      transform: none;
-    }
-    .ticks:hover .label,
-    .ticks a:focus-visible .label {
-      opacity: 1;
-      transform: none;
-    }
-    .ticks:hover .n {
-      opacity: 1;
-      transform: none;
-    }
-    .ticks a:hover .tick {
-      background: var(--color-accent);
-    }
   }
 
   /* ---- Handy und Tablet: Pille unten rechts ---------------------------------- */

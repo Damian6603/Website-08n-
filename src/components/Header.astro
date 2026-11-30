@@ -1,17 +1,28 @@
 ---
 /**
- * Kopfzeile: bleibt beim Scrollen oben stehen. Wortmarke, Navigation und
- * ein klarer Weg zur Anfrage.
+ * Kopfzeile: liegt auf dem Schreibtisch und bleibt beim Scrollen oben.
+ * Wortmarke, Navigation und Anfrage-Button in einer Zeile.
+ * Auf der Startseite hängt darunter die Reiterleiste: die Register-Reiter
+ * aller Blätter, der Reiter des aktuellen Blatts liegt vorne in dessen
+ * Papierfarbe (gesteuert vom Script in marker/MarkerTrail.astro).
  */
 import Wordmark from './Wordmark.astro';
 import { brand, navigation } from '@/config/site';
+import { homeSheets } from '@/config/sheets';
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+interface Props {
+  rail?: boolean;
+}
+const { rail = false } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 const links = navigation.filter((item) => item.href !== '/kontakt');
+const pad = (n: number) => String(n).padStart(2, '0');
+const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', stone: 'sheet--stone' } as const;
 ---
 
-<header class="header">
+<header class:list={['header', { 'has-rail': rail }]}>
   <div class="wrap inner">
     <a class="home" href="/" aria-label={`${brand.name}, zur Startseite`}>
       <Wordmark />
@@ -29,10 +40,28 @@ const links = navigation.filter((item) => item.href !== '/kontakt');
         }
       </ul>
     </nav>
-    <a class="btn btn--accent btn--small contact" href="/kontakt" aria-current={isCurrent('/kontakt') ? 'page' : undefined}>
-      Projekt anfragen
+    <a class="cta" href="/kontakt" aria-current={isCurrent('/kontakt') ? 'page' : undefined}>
+      Projekt anfragen <span class="arrow" aria-hidden="true">→</span>
     </a>
   </div>
+  {
+    rail && (
+      <nav class="rail" aria-label="Blätter dieser Seite" style={`--tab-n:${homeSheets.length - 1}`}>
+        {homeSheets.map((s, i) => (
+          <a
+            class:list={['sheet-tab', 'rail-tab', paperClass[s.paper]]}
+            href={`#${s.id}`}
+            data-index-link={s.id}
+            aria-current={i === 0 ? 'true' : 'false'}
+            style={`--tab-i:${i}`}
+          >
+            <span>{pad(i + 1)}</span>
+            <b>{s.label}</b>
+          </a>
+        ))}
+      </nav>
+    )
+  }
 </header>
 
 <style>
@@ -40,17 +69,14 @@ const links = navigation.filter((item) => item.href !== '/kontakt');
     position: sticky;
     top: 0;
     z-index: 20;
-    background: color-mix(in srgb, var(--color-paper) 92%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: var(--rule-soft);
+    background: var(--color-desk);
   }
 
   .inner {
     display: flex;
     align-items: center;
-    gap: var(--space-6);
-    min-height: 4.25rem;
+    gap: clamp(1.5rem, 0.5rem + 2.5vw, 3.5rem);
+    min-height: 4rem;
   }
 
   .home {
@@ -59,26 +85,114 @@ const links = navigation.filter((item) => item.href !== '/kontakt');
     padding-block: var(--space-2);
   }
 
+  /* Navigation als ruhige Gruppe, aktuelle Seite mit Strich darunter */
   .nav ul {
     display: flex;
-    gap: clamp(1.25rem, 0.5rem + 1.6vw, 2.5rem);
+    gap: clamp(1.25rem, 0.5rem + 1.4vw, 2.25rem);
   }
-
   .nav a {
-    font-size: var(--fs-body);
+    position: relative;
+    display: inline-block;
+    padding-block: var(--space-2);
+    font-size: 0.9375rem;
     font-weight: 500;
     letter-spacing: -0.01em;
+    color: color-mix(in srgb, var(--color-ink) 72%, transparent);
     text-decoration: none;
-    padding-block: var(--space-2);
-    background-image: linear-gradient(var(--color-accent), var(--color-accent));
-    background-size: 0 2px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size var(--duration) var(--ease);
+    transition: color var(--duration-fast) var(--ease);
+  }
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.2rem;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration) var(--ease);
   }
   .nav a:hover,
   .nav a[aria-current='page'] {
-    background-size: 100% 2px;
+    color: var(--color-ink);
+  }
+  .nav a:hover::after,
+  .nav a[aria-current='page']::after {
+    transform: none;
+  }
+
+  /* Anfrage: dunkle Taste, eckig wie die Blätter, statt orangefarbener Pille */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.65em 1.05em;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    border-radius: var(--sheet-radius);
+    transition: background-color var(--duration-fast) var(--ease);
+  }
+  .cta .arrow {
+    color: var(--color-accent);
+    transition: transform var(--duration) var(--ease);
+  }
+  .cta:hover .arrow {
+    transform: translateX(0.25em);
+  }
+  .cta:hover {
+    background: #000;
+  }
+
+  /* ---- Reiterleiste (nur Startseite, ab Tablet quer) ------------------------- */
+  .rail {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .rail {
+      display: block;
+      position: relative;
+      height: var(--tab-h);
+      margin-inline: var(--sheet-inset);
+      margin-top: 0.25rem;
+    }
+    .rail-tab {
+      bottom: 0;
+      box-shadow: none;
+      transition:
+        background-color var(--duration-fast) var(--ease),
+        transform var(--duration) var(--ease);
+    }
+    /* hintere Reiter: etwas abgedunkelt und tiefer gesteckt */
+    /* hintere Reiter: alle im selben ruhigen Ton, etwas tiefer gesteckt.
+       Nur der vordere zeigt die Papierfarbe seines Blatts. */
+    .rail-tab[aria-current='false'] {
+      background: #d7d2c6;
+      color: #4f4c46;
+      transform: translateY(0.35rem);
+    }
+    .rail-tab[aria-current='false']:hover {
+      background: #ebe7de;
+      transform: translateY(0.1rem);
+    }
+    .rail-tab[aria-current='true'] {
+      box-shadow: 0 -6px 14px -10px rgb(0 0 0 / 0.35);
+      z-index: 1;
+    }
+    /* Der erste Blattreiter steckt schon in der Leiste. Die übrigen gleiten
+       beim Scrollen hoch und verschwinden genau an ihrem Platz in der Leiste. */
+    :global(.has-rail ~ main .stack > .sheet:first-child > .sheet-tab) {
+      display: none;
+    }
+    :global(.has-rail ~ main .stack) {
+      padding-top: 0 !important;
+    }
   }
 
   /* Mobil: Wortmarke und Button oben, Navigation als Zeile darunter */
@@ -98,7 +212,6 @@ const links = navigation.filter((item) => item.href !== '/kontakt');
       gap: var(--space-5);
     }
     .nav a {
-      display: inline-block;
       padding-block: var(--space-3);
       font-size: 1rem;
     }

@@ -41,7 +41,8 @@
     const layout = () => {
       measure();
       const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tab-h')) * 16 || 40;
-      const top = (header?.offsetHeight ?? 64) + tab + 6;
+      const railed = !!header?.classList.contains('has-rail') && window.matchMedia('(min-width: 64em)').matches;
+      const top = (header?.offsetHeight ?? 64) + (railed ? 0 : tab + 6);
       sheets.forEach((s) => {
         const stick = Math.min(top, window.innerHeight - s.offsetHeight - 8);
         s.style.setProperty('--stick', `${stick}px`);
@@ -58,7 +59,9 @@
       const foot = document.querySelector('footer');
       document.documentElement.classList.toggle('index-off', !!foot && foot.getBoundingClientRect().top < vh * 0.85);
       // aktives Blatt: das letzte, dessen Oberkante die obere Bildschirmhälfte erreicht hat
-      const y = window.scrollY + vh * 0.45;
+      // Mit Reiterleiste: Wechsel genau dann, wenn das Blatt oben andockt
+      const railed = !!header?.classList.contains('has-rail') && window.matchMedia('(min-width: 64em)').matches;
+      const y = window.scrollY + (railed ? (header?.offsetHeight ?? 64) + 2 : vh * 0.45);
       let ai = 0;
       positions.forEach((pos, i) => {
         if (pos <= y) ai = i;
@@ -68,8 +71,8 @@
       links.forEach((a) => a.setAttribute('aria-current', a.dataset.indexLink === active.id ? 'true' : 'false'));
       const label = document.querySelector('[data-index-current]');
       const num = document.querySelector('[data-index-current-n]');
-      const link = links.find((a) => a.dataset.indexLink === active.id && a.querySelector('.label'));
-      if (label && link) label.textContent = link.querySelector('.label')?.textContent ?? '';
+      const link = links.find((a) => a.dataset.indexLink === active.id && a.querySelector('b'));
+      if (label && link) label.textContent = link.querySelector('b')?.textContent ?? '';
       if (num) num.textContent = String(ai + 1).padStart(2, '0');
       current = active.id;
     };
@@ -102,7 +105,8 @@
       if (i < 0) return;
       e.preventDefault();
       const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tab-h')) * 16 || 40;
-      const offset = (header?.offsetHeight ?? 64) + tab + 6;
+      const railed = !!header?.classList.contains('has-rail') && window.matchMedia('(min-width: 64em)').matches;
+      const offset = (header?.offsetHeight ?? 64) + (railed ? 0 : tab + 6);
       window.scrollTo({ top: Math.max(0, positions[i] - offset), behavior: 'smooth' });
       document.querySelector<HTMLDetailsElement>('[data-index-pill]')?.removeAttribute('open');
       history.replaceState(null, '', i === 0 ? location.pathname : `#${sheets[i].id}`);

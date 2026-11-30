@@ -9,7 +9,7 @@
  * damit nichts Wichtiges abgeschnitten wird.
  */
 import { Picture } from 'astro:assets';
-import { type Project, projectUrl, serviceLabels } from '@/lib/projects';
+import { type Project, projectUrl, serviceLabels, pad } from '@/lib/projects';
 import { services } from '@/config/services';
 
 interface Props {
@@ -51,7 +51,7 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
 
   <ol class:list={["cards", `cols-${columns}`]} role="list">
     {
-      projects.map((p) => {
+      projects.map((p, i) => {
         const { data } = p;
         const mode = fit(p);
         const src = data.cover.src;
@@ -77,6 +77,9 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
                   Bild folgt
                 </span>
               )}
+              <span class="num" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
               <span class="go" aria-hidden="true">
                 Projekt ansehen <span class="arrow">→</span>
               </span>
