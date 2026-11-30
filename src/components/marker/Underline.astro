@@ -1,0 +1,48 @@
+---
+/** Schwungvoller Unterstrich wie mit dem Marker. Zeichnet sich beim Scrollen. */
+---
+
+<span class="mk-under" data-draw>
+  <slot />
+  <svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M4 13 C 40 7, 90 9, 128 8 S 186 6, 196 4 M30 17 C 70 13, 120 14, 170 11" pathLength="1" />
+  </svg>
+</span>
+
+<style>
+  .mk-under {
+    position: relative;
+    display: inline-block;
+  }
+  svg {
+    position: absolute;
+    left: -2%;
+    width: 104%;
+    bottom: -0.16em;
+    height: 0.28em;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+  path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  :global(.js) .mk-under path {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.6, 0, 0.25, 1) 0.15s;
+  }
+  :global(.js) .mk-under:global(.is-drawn) path {
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .mk-under path {
+      transition: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

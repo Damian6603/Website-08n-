@@ -1,0 +1,93 @@
+---
+/**
+ * „08/15? Nö.“ Der Korrekturstift streicht beim Scrollen die üblichen
+ * Floskeln durch, daneben steht, was es stattdessen gibt.
+ * Texte: src/config/noes.ts
+ */
+import Strike from './marker/Strike.astro';
+import { noes } from '@/config/noes';
+import { pad } from '@/lib/projects';
+---
+
+<div class="noes">
+  <ol role="list">
+    {
+      noes.items.map((item, i) => (
+        <li class="row">
+          <span class="num">{pad(i + 1)}</span>
+          <p class="no">
+            <span class="visually-hidden">Nicht: </span>
+            <Strike>{item.no}</Strike>
+          </p>
+          <p class="instead">
+            <span class="label">Stattdessen</span>
+            {item.instead}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  ol {
+    border-top: var(--rule);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-3);
+    align-items: baseline;
+    padding-block: var(--space-6);
+    border-bottom: var(--rule-soft);
+  }
+  .num {
+    grid-column: 1 / span 1;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-ink-soft);
+  }
+  .no {
+    grid-column: 2 / span 6;
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--color-ink-soft);
+    text-wrap: balance;
+  }
+  .instead {
+    grid-column: 9 / -1;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+  }
+  .label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-accent);
+  }
+  @media (max-width: 63.99em) {
+    .no {
+      grid-column: 2 / -1;
+    }
+    .instead {
+      grid-column: 2 / -1;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .row {
+      grid-template-columns: 2.25rem 1fr;
+    }
+    .num {
+      grid-column: 1;
+    }
+    .no,
+    .instead {
+      grid-column: 2;
+    }
+  }
+</style>

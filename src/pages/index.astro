@@ -7,29 +7,23 @@ import ServiceList from '@/components/ServiceList.astro';
 import Engagement from '@/components/Engagement.astro';
 import AboutTeaser from '@/components/AboutTeaser.astro';
 import ContactBlock from '@/components/ContactBlock.astro';
-import { getFeaturedProjects } from '@/lib/projects';
+import NoList from '@/components/NoList.astro';
+import { noes } from '@/config/noes';
+import { getFeaturedProjects, getProjects } from '@/lib/projects';
 
 const projects = await getFeaturedProjects();
+const total = (await getProjects()).length;
 ---
 
 <BaseLayout>
   <Hero />
 
-  <section class="band works" id="arbeiten" aria-labelledby="h-arbeiten">
+  <section class="band noes-band" id="anders" aria-labelledby="h-anders">
     <div class="wrap">
-      <SectionHead
-        number="01"
-        label="Arbeiten"
-        title="Ausgewählte Arbeiten"
-        id="h-arbeiten"
-        link={{ href: '/arbeiten', label: 'Alle Arbeiten' }}
-      />
+      <SectionHead number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
       <div class="after-head">
-        <ProjectCards projects={projects} columns={2} />
+        <NoList />
       </div>
-      <p class="all">
-        <a href="/arbeiten" class="all-link">Alle Arbeiten ansehen <span aria-hidden="true">→</span></a>
-      </p>
     </div>
   </section>
 
@@ -39,6 +33,7 @@ const projects = await getFeaturedProjects();
         number="02"
         label="Leistungen"
         title="Was ich für dich mache"
+        mark="dich"
         id="h-leistungen"
         link={{ href: '/leistungen', label: 'Alle Leistungen' }}
       />
@@ -51,9 +46,28 @@ const projects = await getFeaturedProjects();
     </div>
   </section>
 
+  <section class="band works" id="arbeiten" aria-labelledby="h-arbeiten">
+    <div class="wrap">
+      <SectionHead
+        number="03"
+        label="Arbeiten"
+        title="Ein paar Arbeiten"
+        mark="Arbeiten"
+        id="h-arbeiten"
+        link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
+      />
+      <div class="after-head">
+        <ProjectCards projects={projects.slice(0, 3)} columns={3} />
+      </div>
+      <p class="all">
+        <a href="/arbeiten" class="btn">Alle {total} Projekte ansehen <span class="arrow" aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
   <section class="band band--stone" id="ueber" aria-labelledby="h-ueber">
     <div class="wrap">
-      <SectionHead number="03" label="Über mich" id="h-ueber" />
+      <SectionHead number="04" label="Über mich" id="h-ueber" />
       <div class="after-head">
         <AboutTeaser portrait={false} />
       </div>
@@ -62,7 +76,7 @@ const projects = await getFeaturedProjects();
 
   <section class="band contact" id="kontakt" aria-labelledby="h-kontakt">
     <div class="wrap">
-      <SectionHead number="04" label="Kontakt" id="h-kontakt" />
+      <SectionHead number="05" label="Kontakt" id="h-kontakt" />
       <div class="after-head">
         <ContactBlock />
       </div>
@@ -71,9 +85,6 @@ const projects = await getFeaturedProjects();
 </BaseLayout>
 
 <style>
-  .works {
-    padding-top: var(--space-section);
-  }
   .after-head {
     margin-top: var(--space-block);
   }
@@ -82,18 +93,6 @@ const projects = await getFeaturedProjects();
   }
   .all {
     margin-top: var(--space-block);
-    border-top: var(--rule);
-    padding-top: var(--space-5);
-  }
-  .all-link {
-    font-size: var(--fs-h3);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.15em;
-  }
-  .all-link span {
-    color: var(--color-accent);
   }
   .contact {
     padding-bottom: 0;

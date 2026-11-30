@@ -18,7 +18,7 @@ export const about = {
 
   body: [
     'Mich interessiert, warum etwas so aussieht, wie es aussieht. Bevor ich loslege, will ich verstehen, wer hinter einem Projekt steht und wen es erreichen soll. Dann wird es genau: Schrift, Raster, Bild, Text.',
-    'Ich arbeite gern selbstständig und genauso gern im Team. Neben der Gestaltung plane und organisiere ich Events, und seit 2022 bin ich im Vorstand der Pfadfinder in Bühl (DPSG).',
+    'Ich arbeite gern selbstständig und genauso gern im Team. Neben der Gestaltung plane und organisiere ich Events, vom ersten Plakat bis zum Ablauf vor Ort.',
   ],
 
   /** Haltung in eigenen Worten (aus dem Portfolio). */
@@ -79,11 +79,10 @@ export const about = {
     /** Stationen aus dem Lebenslauf, neueste zuerst. */
     stations: [
       { period: 'seit 10/2026', place: 'Förderverein für krebskranke Kinder e. V. Freiburg', role: 'Social Media Manager' },
-      { period: 'seit 2025', place: 'Edelpink & Goldgrün', role: 'Marketingmanager (B2B)' },
+      { period: '2025 – 2026', place: 'Edelpink & Goldgrün', role: 'Marketingmanager (B2B)' },
       { period: '2025 – 2026', place: 'Foto Raabe GmbH', role: 'Fotograf im Außendienst' },
       { period: '2022 – 2025', place: 'Akademie für Kommunikation', role: 'Ausbildung zum staatlich geprüften Grafikdesigner' },
       { period: '2022 – 2025', place: 'IMATE', role: 'Selbstständiger Grafiker und Marketingmanager' },
-      { period: 'seit 2022', place: 'DPSG Bühl', role: 'Vorstandschaft, ehrenamtlich' },
     ],
   },
 

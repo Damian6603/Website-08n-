@@ -79,9 +79,8 @@ export const person = {
    * Startseite. Leere Liste = ausgeblendet.
    */
   now: [
-    'Marketing bei Edelpink & Goldgrün',
+    'Offen für neue Projekte',
     'Social Media für den Förderverein für krebskranke Kinder Freiburg',
-    'Vorstand bei den Pfadfindern in Bühl',
   ],
 };
 

@@ -1,4 +1,6 @@
 ---
+import Circle from './marker/Circle.astro';
+import Underline from './marker/Underline.astro';
 /**
  * Abschnittskopf: Linie, Nummer, Bezeichnung, optional ein Link und eine
  * große Überschrift. Wiederkehrendes Ordnungselement auf allen Seiten.
@@ -10,8 +12,13 @@ interface Props {
   /** Große Überschrift unter der Kopfzeile. Ohne Angabe nur die Kopfzeile. */
   title?: string;
   link?: { href: string; label: string };
+  /** Ein Wort im Titel, das der Korrekturstift markiert. */
+  mark?: string;
+  markType?: 'circle' | 'underline';
 }
-const { number, label, id, title, link } = Astro.props;
+const { number, label, id, title, link, mark, markType = 'underline' } = Astro.props;
+const at = title && mark ? title.indexOf(mark) : -1;
+const titleParts = at >= 0 ? [title!.slice(0, at), mark!, title!.slice(at + mark!.length)] : null;
 ---
 
 <div class:list={['section-head', { 'has-title': title }]}>
@@ -27,7 +34,21 @@ const { number, label, id, title, link } = Astro.props;
       )
     }
   </div>
-  {title && <h2 class="title" id={id}>{title}</h2>}
+  {
+    title && (
+      <h2 class="title" id={id}>
+        {titleParts ? (
+          <>
+            {titleParts[0]}
+            {markType === 'circle' ? <Circle>{titleParts[1]}</Circle> : <Underline>{titleParts[1]}</Underline>}
+            {titleParts[2]}
+          </>
+        ) : (
+          title
+        )}
+      </h2>
+    )
+  }
 </div>
 
 <style>

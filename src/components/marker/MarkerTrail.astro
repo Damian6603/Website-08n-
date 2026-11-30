@@ -1,0 +1,148 @@
+---
+/**
+ * Der Korrekturstift, der die ganze Seite begleitet.
+ *
+ * 1. Eine orange Markerlinie am linken Rand zeichnet sich mit dem Scrollen
+ *    weiter (nur auf großen Bildschirmen). Die Stiftspitze zeigt, wo du bist.
+ * 2. Kringel, Unterstriche und Durchstreichungen (Circle, Underline, Strike)
+ *    zeichnen sich, sobald sie ins Bild kommen.
+ *
+ * Bei „Bewegung reduzieren“ ist alles sofort fertig gezeichnet.
+ */
+
+// Gekritzelte Linie mit ein paar Schlaufen, im Format 24 × 1000
+const loopsAt = [170, 410, 640, 860];
+let d = 'M12 0';
+let y = 0;
+let side = 1;
+while (y < 1000) {
+  const next = Math.min(y + 60, 1000);
+  const loop = loopsAt.find((l) => l > y && l <= next);
+  if (loop) {
+    d += ` C ${12 + 6 * side} ${y + 20}, ${12 + 6 * side} ${loop - 14}, 12 ${loop}`;
+    d += ` C 2 ${loop + 10}, 4 ${loop - 16}, 14 ${loop - 14}`;
+    d += ` C 23 ${loop - 12}, 21 ${loop + 12}, 12 ${loop + 16}`;
+    y = loop + 16;
+  } else {
+    d += ` C ${12 + 6 * side} ${y + 20}, ${12 + 6 * side} ${next - 20}, 12 ${next}`;
+    y = next;
+  }
+  side *= -1;
+}
+---
+
+<div class="trail" aria-hidden="true">
+  <svg viewBox="0 0 24 1000" preserveAspectRatio="none" focusable="false">
+    <path class="ghost" d={d} />
+    <path class="ink" d={d} pathLength="1" />
+  </svg>
+  <span class="tip"></span>
+</div>
+
+<script>
+  // Zeichnen, sobald etwas ins Bild kommt
+  const items = document.querySelectorAll('[data-draw]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-drawn');
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -15% 0px', threshold: 0.6 },
+    );
+    items.forEach((el) => io.observe(el));
+  } else {
+    items.forEach((el) => el.classList.add('is-drawn'));
+  }
+
+  // Markerlinie folgt dem Scrollen
+  const trail = document.querySelector<HTMLElement>('.trail');
+  const ink = trail?.querySelector<SVGPathElement>('.ink');
+  const tip = trail?.querySelector<HTMLElement>('.tip');
+  const svg = trail?.querySelector<SVGSVGElement>('svg');
+  if (trail && ink && tip && svg) {
+    const total = ink.getTotalLength();
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
+      ink.style.strokeDashoffset = String(1 - p);
+      const pt = ink.getPointAtLength(p * total);
+      const box = svg.getBoundingClientRect();
+      tip.style.transform = `translate(${(pt.x / 24) * box.width}px, ${(pt.y / 1000) * box.height}px)`;
+    };
+    const request = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    update();
+  }
+</script>
+
+<style>
+  .trail {
+    display: none;
+  }
+  @media (min-width: 64em) {
+    .trail {
+      display: block;
+      position: fixed;
+      z-index: 15;
+      top: calc(4.25rem + 1.5rem);
+      bottom: 1.5rem;
+      left: max(4px, calc(var(--margin) / 2 - 12px));
+      width: 24px;
+      pointer-events: none;
+    }
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ghost {
+    stroke: currentColor;
+    color: var(--color-line);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+    opacity: 0.8;
+  }
+  .ink {
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .tip {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ink {
+      stroke-dashoffset: 0;
+    }
+    .tip {
+      display: none;
+    }
+  }
+</style>

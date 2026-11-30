@@ -1,5 +1,6 @@
 ---
 import ContactForm from './ContactForm.astro';
+import Circle from './marker/Circle.astro';
 import { contact } from '@/config/site';
 
 interface Props {
@@ -9,7 +10,7 @@ const { headingLevel: H = 'h2' } = Astro.props;
 ---
 
 <div class="contact">
-  <H class="headline"><span class="l1">Was machen wir</span> <span class="l2">zusammen?</span></H>
+  <H class="headline"><span class="l1">Was machen wir</span> <span class="l2"><Circle variant={2}>zusammen</Circle>?</span></H>
   <div class="grid body">
     <div class="direct">
       <p class="meta meta--soft">Direkt</p>

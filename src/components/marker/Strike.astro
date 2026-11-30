@@ -1,0 +1,31 @@
+---
+/**
+ * Durchgestrichener Text wie im Korrekturabzug. Der Strich zieht sich Zeile
+ * für Zeile, sobald der Text ins Bild scrollt. Ohne JavaScript sofort sichtbar.
+ */
+---
+
+<del class="mk-strike" data-draw><slot /></del>
+
+<style>
+  .mk-strike {
+    text-decoration: none;
+    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+    background-repeat: no-repeat;
+    background-position: 0 58%;
+    background-size: 100% 0.12em;
+  }
+  :global(.js) .mk-strike {
+    background-size: 0% 0.12em;
+    transition: background-size 0.7s cubic-bezier(0.6, 0, 0.3, 1) 0.1s;
+  }
+  :global(.js) .mk-strike:global(.is-drawn) {
+    background-size: 100% 0.12em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .mk-strike {
+      transition: none;
+      background-size: 100% 0.12em;
+    }
+  }
+</style>

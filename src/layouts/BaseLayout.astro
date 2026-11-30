@@ -9,6 +9,7 @@ import '@/styles/global.css';
 
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import MarkerTrail from '@/components/marker/MarkerTrail.astro';
 import { brand, seo, person } from '@/config/site';
 
 interface Props {
@@ -51,6 +52,7 @@ const baseSchema = {
 <!doctype html>
 <html lang={seo.lang}>
   <head>
+    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
@@ -80,5 +82,6 @@ const baseSchema = {
       <slot />
     </main>
     <Footer />
+    <MarkerTrail />
   </body>
 </html>
