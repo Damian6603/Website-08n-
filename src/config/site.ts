@@ -34,6 +34,11 @@ interface BrandProfile {
   heroLines: string[];
   /** Startseite: kurzer Einleitungstext neben der Headline. */
   heroIntro: string;
+  /**
+   * Optional: Korrekturzeichen in der letzten Headline-Zeile, wie im
+   * Korrekturabzug. `mark` wird durchgestrichen, `note` darüber notiert.
+   */
+  heroCorrection?: { mark: string; note: string };
 }
 
 export const brands: Record<BrandKey, BrandProfile> = {
@@ -43,6 +48,7 @@ export const brands: Record<BrandKey, BrandProfile> = {
     wordmark: ['NullAcht', 'Nö'],
     descriptor: 'Unabhängiges Kreativstudio von Damian Demsky',
     heroLines: ['Nicht ganz', '08/15.'],
+    heroCorrection: { mark: '15', note: 'nö' },
     heroIntro:
       'Ein Ein-Personen-Studio für Marken, Grafikdesign, Fotografie und digitale Kommunikation. Konzept und Umsetzung aus einer Hand, ohne Umwege über Abteilungen.',
   },

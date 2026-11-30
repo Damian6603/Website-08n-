@@ -4,7 +4,7 @@ client: Verschiedene
 services: [fotografie]
 summary: Getränke, Floristik und Stillleben, im Studio und am Set.
 order: 8
-teaser: { size: small, align: left }
+color: "#3a1a1c"
 cover:
   src: ../../assets/projekte/produktfotografie/01.jpg
   alt: Rotwein wird vor schwarzem Hintergrund in ein Glas gegossen

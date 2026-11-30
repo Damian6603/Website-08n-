@@ -6,7 +6,6 @@ summary: Markenidentität, Packaging und Online-Shop für eine Parfümmarke zwis
 order: 3
 color: "#2c3d38"
 featured: true
-teaser: { size: medium, align: left }
 cover:
   src: ../../assets/projekte/siro/01.jpg
   alt: SIRO-Parfümflakon mit Verpackung in Creme und Dunkelgrün auf einem Felsen am Wasser

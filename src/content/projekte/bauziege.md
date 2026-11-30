@@ -5,7 +5,6 @@ services: [grafikdesign]
 summary: Außenwerbung für einen Renovierungsbetrieb. Bannerwagen, Plakat und Fahrzeugbeschriftung.
 order: 6
 color: "#262626"
-teaser: { size: medium, align: left }
 cover:
   src: ../../assets/projekte/bauziege/01.jpg
   alt: Bannerwagen von Bauziege mit gelb-schwarzem Werbebanner „Instandsetzen, Renovieren, Sanieren“

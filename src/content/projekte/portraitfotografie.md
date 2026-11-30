@@ -4,7 +4,6 @@ client: Verschiedene
 services: [fotografie]
 summary: Porträts im Studio und draußen, von klassisch bis inszeniert.
 order: 9
-teaser: { size: medium, align: right }
 cover:
   src: ../../assets/projekte/portraitfotografie/01.jpg
   alt: Lachender Mann mit Brille und schwarzem Pullover vor hellem Hintergrund

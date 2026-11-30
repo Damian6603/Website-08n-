@@ -4,7 +4,6 @@ client: Verschiedene
 services: [grafikdesign]
 summary: Plakate, Einladungen, Speisekarte und Gutscheine für Vereine, Firmen und den Handel.
 order: 11
-teaser: { size: small, align: center }
 cover:
   src: ../../assets/projekte/drucksachen/01.jpg
   alt: Plakat „Pfadihock 14. Mai 2026“ in Rot mit Illustrationen

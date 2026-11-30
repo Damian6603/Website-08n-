@@ -19,11 +19,7 @@ placeholder: false   # true = sichtbar als Platzhalter markiert
 cover:
   src: ../../assets/projekte/projektname/cover.jpg
   alt: Was auf dem Bild zu sehen ist, in einem Satz
-  ratio: 16/9        # optional; ohne Angabe gilt das Bildformat bzw. der Rhythmus der Übersicht
-
-teaser:              # optional: Darstellung in der Übersicht
-  size: large        # large | medium | small
-  align: left        # left | center | right
+  ratio: 16/9        # optional; ohne Angabe gilt das Bildformat 
 
 credits:             # optional
   - "Text: Name"

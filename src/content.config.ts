@@ -105,13 +105,6 @@ const projekte = defineCollection({
       color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
       /** Titelbild für Übersichten und Projektkopf. */
       cover: media,
-      /** Darstellung in Übersichten. Ohne Angabe wird ein Rhythmus gewählt. */
-      teaser: z
-        .object({
-          size: z.enum(['large', 'medium', 'small']).optional(),
-          align: align.optional(),
-        })
-        .default({}),
       /** Weitere Beteiligte, z. B. „Text: Name“. */
       credits: z.array(z.string()).default([]),
       /** Externer Link zum Projekt (Website o. Ä.). */

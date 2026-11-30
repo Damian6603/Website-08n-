@@ -1,5 +1,6 @@
 ---
-import ProjectFeature from './ProjectFeature.astro';
+/** Projektübersicht. Hält die Schnittstelle stabil, das Layout liegt in ProjectTiles. */
+import ProjectTiles from './ProjectTiles.astro';
 import type { Project } from '@/lib/projects';
 
 interface Props {
@@ -9,13 +10,4 @@ interface Props {
 const { projects, headingLevel } = Astro.props;
 ---
 
-<div class="project-grid">
-  {projects.map((project, index) => <ProjectFeature project={project} index={index} headingLevel={headingLevel} />)}
-</div>
-
-<style>
-  .project-grid {
-    display: grid;
-    row-gap: clamp(4rem, 2rem + 8vw, 11rem);
-  }
-</style>
+<ProjectTiles projects={projects} headingLevel={headingLevel} />

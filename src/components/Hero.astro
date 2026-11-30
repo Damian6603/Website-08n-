@@ -12,6 +12,15 @@ const lines = brand.heroLines;
 const longestLine = Math.max(...lines.map((l) => l.length));
 const longestWord = Math.max(...lines.flatMap((l) => l.split(/\s+/)).map((w) => w.length));
 const year = new Date().getFullYear();
+
+// Korrekturzeichen in der letzten Zeile (z. B. „15“ gestrichen, „nö“ notiert)
+const correction = brand.heroCorrection;
+const lastLine = lines[lines.length - 1];
+const cut = correction ? lastLine.indexOf(correction.mark) : -1;
+const parts =
+  correction && cut >= 0
+    ? { before: lastLine.slice(0, cut), mark: correction.mark, after: lastLine.slice(cut + correction.mark.length) }
+    : null;
 ---
 
 <section class="hero wrap" aria-labelledby="hero-title" style={`--line-chars:${longestLine};--word-chars:${longestWord}`}>
@@ -26,7 +35,23 @@ const year = new Date().getFullYear();
     {
       lines.map((line, i) => (
         <span class:list={['line', `line-${i + 1}`, { last: i === lines.length - 1 }]} style={`--i:${i}`}>
-          <span class="rise" style={`--i:${i}`}>{line}</span>
+          <span class="rise" style={`--i:${i}`}>
+            {i === lines.length - 1 && parts ? (
+              <>
+                {parts.before}
+                <span class="fix">
+                  {parts.mark}
+                  <span class="strike" aria-hidden="true" />
+                  <span class="note" aria-hidden="true">
+                    {correction!.note}
+                  </span>
+                </span>
+                {parts.after}
+              </>
+            ) : (
+              line
+            )}
+          </span>
         </span>
       ))
     }
@@ -102,6 +127,64 @@ const year = new Date().getFullYear();
     font-weight: 700;
     padding-left: calc(100% / 12 * 4);
     margin-top: 0.03em;
+  }
+
+  /* ---- Korrekturzeichen --------------------------------------------------- */
+  .fix {
+    position: relative;
+    display: inline-block;
+  }
+  .strike {
+    position: absolute;
+    left: -8%;
+    width: 116%;
+    top: 47%;
+    height: 0.085em;
+    background: var(--color-accent);
+    border-radius: 0.05em 0.12em 0.04em 0.1em;
+    transform: rotate(-5deg) scaleX(0);
+    transform-origin: left center;
+    animation: strike 0.45s cubic-bezier(0.6, 0, 0.3, 1) 1.5s forwards;
+  }
+  .note {
+    position: absolute;
+    left: 50%;
+    bottom: 80%;
+    font-size: 0.38em;
+    font-weight: 600;
+    font-stretch: 85%;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--color-accent);
+    white-space: nowrap;
+    transform: translateX(-30%) rotate(-7deg);
+    opacity: 0;
+    animation: note 0.45s var(--ease) 1.95s forwards;
+  }
+  @keyframes strike {
+    to {
+      transform: rotate(-5deg) scaleX(1);
+    }
+  }
+  @keyframes note {
+    from {
+      opacity: 0;
+      transform: translateX(-30%) translateY(0.15em) rotate(-7deg);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-30%) rotate(-7deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strike,
+    .note {
+      animation: none;
+      opacity: 1;
+    }
+    .strike {
+      transform: rotate(-5deg);
+    }
   }
 
   /* ---- Text und Inhaltsverzeichnis ---------------------------------------- */

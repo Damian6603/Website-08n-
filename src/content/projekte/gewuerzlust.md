@@ -6,7 +6,6 @@ summary: Markenidentität, Packaging und Website für eine moderne Gewürzmarke.
 order: 4
 color: "#2a2520"
 featured: true
-teaser: { size: medium, align: right }
 cover:
   src: ../../assets/projekte/gewuerzlust/01.jpg
   alt: Vier schwarze Gewürzgläser von Gewürzlust mit farbigen Deckeln und Etiketten auf Holz

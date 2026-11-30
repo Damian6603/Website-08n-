@@ -6,7 +6,6 @@ summary: Visuelle Markenkommunikation für eine Premium-Marke für Kunstfloristi
 order: 2
 color: "#3b1d20"
 featured: true
-teaser: { size: medium, align: right }
 cover:
   src: ../../assets/projekte/edelpink-goldgruen/01.jpg
   alt: Katalog „Autumn & Winter Collection“ von Edelpink & Goldgrün mit rotem Beerenkranz auf dem Titel

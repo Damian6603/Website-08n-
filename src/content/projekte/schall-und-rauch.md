@@ -6,7 +6,6 @@ summary: Marken- und Kommunikationskonzept für ein Festivalformat, mit Fokus au
 order: 5
 color: "#2b1f63"
 featured: true
-teaser: { size: large, align: left }
 cover:
   src: ../../assets/projekte/schall-und-rauch/01.jpg
   alt: Vier Festivalbändchen von Schall & Rauch in Lila, Creme, Rot und Petrol

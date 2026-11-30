@@ -126,7 +126,9 @@ Die Blöcke lassen sich beliebig oft und in jeder Reihenfolge kombinieren. So be
 - `hidden: true` – ausgeblendet, Datei bleibt erhalten
 - `placeholder: true` – sichtbar als Platzhalter markiert und nicht indexiert
 
-In der Übersicht wechseln Größe und Position automatisch (groß, links, rechts, klein). Mit `teaser: { size: medium, align: right }` lässt sich das pro Projekt festlegen.
+In der Übersicht liegt jedes Titelbild auf einer Fläche in der Projektfarbe (`color`, ohne Angabe Steinton). Das erste Projekt läuft über die volle Breite, danach folgen Paare in wechselnder Gewichtung (7/5, 5/7, 6/6). Die Reihenfolge steuert `order`. Im Verzeichnis unter /arbeiten erscheint das Titelbild als kleine Vorschau; die Liste lässt sich nach Leistungen filtern.
+
+Auf der Startseite wird in der letzten Headline-Zeile ein Korrekturzeichen gesetzt („15“ gestrichen, „nö“ notiert). Steuerung über `heroCorrection` in src/config/site.ts; Feld entfernen, um es abzuschalten.
 
 **Die vier vorhandenen Projekte (Projekt A bis D) sind Platzhalter.** Sie zeigen, was das System kann, und werden durch echte Arbeiten ersetzt oder gelöscht.
 

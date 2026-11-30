@@ -4,7 +4,6 @@ client: Verschiedene
 services: [grafikdesign]
 summary: Magazine, Kataloge und ein City Guide. Titel, Layout und Satz.
 order: 7
-teaser: { size: small, align: right }
 cover:
   src: ../../assets/projekte/editorial/01.jpg
   alt: Titel des Magazins MOVE mit Surfer in einer Welle und der Zeile „Surfen auf der Trendwelle“

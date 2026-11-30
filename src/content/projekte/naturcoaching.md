@@ -6,7 +6,6 @@ summary: Ein ganzheitlicher Markenauftritt für ein Naturcoaching-Angebot, mit F
 order: 1
 color: "#24493c"
 featured: true
-teaser: { size: medium, align: left }
 cover:
   src: ../../assets/projekte/naturcoaching/01.jpg
   alt: Visitenkarten von Naturcoaching Dennis Bartelmäs in Dunkelgrün mit Logo, auf einer Baumscheibe

@@ -1,0 +1,292 @@
+---
+/**
+ * Projektübersicht als Raster aus Bühnen.
+ *
+ * Jedes Projekt liegt als Objekt auf einer Fläche in seiner Projektfarbe
+ * (ohne Farbe: Steinton). Das erste Projekt läuft über die volle Breite,
+ * danach folgen Paare in wechselnden Gewichtungen (7/5, 5/7, 6/6). Beide
+ * Bühnen einer Reihe sind gleich hoch, so entsteht Ruhe statt Zickzack.
+ */
+import { Picture } from 'astro:assets';
+import { type Project, projectUrl, serviceLabels, pad } from '@/lib/projects';
+
+interface Props {
+  projects: Project[];
+  headingLevel?: 'h2' | 'h3';
+  /** Erstes Bild mit hoher Priorität laden. */
+  eagerFirst?: boolean;
+}
+const { projects, headingLevel: H = 'h3', eagerFirst = false } = Astro.props;
+
+const pairs: [number, number][] = [
+  [7, 5],
+  [5, 7],
+  [6, 6],
+];
+
+const tiles = projects.map((project, i) => {
+  if (i === 0) return { project, i, span: 12, kind: 'full' as const };
+  const pairIndex = Math.floor((i - 1) / 2);
+  const first = (i - 1) % 2 === 0;
+  const isLastAlone = first && i === projects.length - 1;
+  if (isLastAlone) return { project, i, span: 12, kind: 'full' as const };
+  const [a, b] = pairs[pairIndex % pairs.length];
+  return { project, i, span: first ? a : b, kind: 'pair' as const };
+});
+
+const widths = (w: number) => [480, 768, 1080, 1440, 1920].filter((x) => x <= w);
+---
+
+<ol class="tiles" role="list">
+  {
+    tiles.map(({ project, i, span, kind }) => {
+      const { data } = project;
+      const cover = data.cover;
+      const services = serviceLabels(project);
+      return (
+        <li
+          class:list={['tile', `tile--${kind}`, { colored: !!data.color }]}
+          style={`--span:${span};${data.color ? `--project:${data.color}` : ''}`}
+        >
+          <div class="stage">
+            <span class="corner corner--tl meta" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <span class="corner corner--tr meta" aria-hidden="true">
+              {services[0]}
+            </span>
+            <div class="object">
+              {cover.src ? (
+                <Picture
+                  src={cover.src}
+                  alt={cover.alt}
+                  widths={widths(cover.src.width).length ? widths(cover.src.width) : [cover.src.width]}
+                  sizes={kind === 'full' ? '(min-width: 48em) 70vw, 90vw' : `(min-width: 48em) ${span * 6}vw, 90vw`}
+                  formats={['avif', 'webp']}
+                  loading={eagerFirst && i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={eagerFirst && i === 0 ? 'high' : undefined}
+                  decoding="async"
+                />
+              ) : (
+                <span class="ph meta" role="img" aria-label={`Bildplatzhalter: ${cover.alt}`}>
+                  Bild folgt
+                </span>
+              )}
+            </div>
+          </div>
+          <div class="caption">
+            <H class="title">
+              <a href={projectUrl(project)} class="stretch">
+                {data.title}
+              </a>
+            </H>
+            <p class="meta services">
+              {services.join(', ')}
+              {data.year && <span> · {data.year}</span>}
+            </p>
+            {kind === 'full' && <p class="summary">{data.summary}</p>}
+            {data.placeholder && <p class="placeholder-note">Platzhalter</p>}
+            <span class="cue meta" aria-hidden="true">
+              Ansehen <span class="arrow">→</span>
+            </span>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: clamp(3rem, 1.5rem + 5vw, 7rem);
+  }
+
+  .tile {
+    position: relative;
+    grid-column: span var(--span);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    row-gap: var(--space-4);
+  }
+
+  /* ---- Bühne ------------------------------------------------------------- */
+  .stage {
+    --pad: clamp(1.5rem, 0.5rem + 3.5vw, 4.5rem);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: clamp(20rem, 8rem + 30vw, 40rem);
+    padding: var(--pad);
+    background: var(--color-stone);
+    color: var(--color-ink-soft);
+    overflow: hidden;
+  }
+  .tile--full .stage {
+    height: clamp(24rem, 10rem + 36vw, 50rem);
+  }
+  .colored .stage {
+    background: var(--project);
+    color: color-mix(in srgb, #f5f3ee 70%, var(--project));
+  }
+
+  .corner {
+    position: absolute;
+    top: var(--space-4);
+    z-index: 1;
+  }
+  .corner--tl {
+    left: var(--space-4);
+  }
+  .corner--tr {
+    right: var(--space-4);
+    text-align: right;
+  }
+
+  .object {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    transition: transform var(--duration-slow) var(--ease);
+  }
+  .object :global(picture) {
+    display: contents;
+  }
+  .object :global(img) {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.14),
+      0 28px 50px -26px rgb(0 0 0 / 0.5);
+    transition: box-shadow var(--duration-slow) var(--ease);
+  }
+  .ph {
+    display: grid;
+    place-items: center;
+    width: 70%;
+    aspect-ratio: 4 / 3;
+    border: 1px dashed currentColor;
+  }
+
+  /* ---- Beschriftung --------------------------------------------------------- */
+  .caption {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-5);
+    row-gap: var(--space-2);
+    align-content: start;
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+  }
+  .caption > * {
+    grid-column: 1;
+  }
+  .title {
+    font-size: clamp(1.625rem, 1rem + 1.9vw, 3rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .tile--full .title {
+    font-size: var(--fs-h2);
+    letter-spacing: var(--track-heading, -0.04em);
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .services {
+    color: var(--color-ink-soft);
+  }
+  .summary {
+    max-width: 34em;
+    margin-top: var(--space-2);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+  }
+  .caption > .cue {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    padding-top: 0.4em;
+    display: inline-flex;
+    gap: 0.5em;
+    white-space: nowrap;
+  }
+  .cue .arrow {
+    color: var(--color-accent);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .stretch:focus-visible {
+    outline: none;
+  }
+  .stretch:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 6px;
+  }
+
+  /* ---- Hover ------------------------------------------------------------ */
+  @media (hover: hover) {
+    .tile:hover .object {
+      transform: translateY(-0.6rem) rotate(-0.6deg);
+    }
+    .tile:hover .object :global(img) {
+      box-shadow:
+        0 2px 4px rgb(0 0 0 / 0.14),
+        0 44px 70px -30px rgb(0 0 0 / 0.55);
+    }
+    .tile:hover .arrow {
+      transform: translateX(0.35em);
+    }
+    .tile:hover .title a {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.12em;
+      text-decoration-color: var(--color-accent);
+    }
+  }
+
+  @media (max-width: 63.99em) {
+    .stage {
+      height: clamp(18rem, 6rem + 34vw, 30rem);
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    .tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tile {
+      grid-column: 1 / -1;
+    }
+    .stage,
+    .tile--full .stage {
+      --pad: 2.5rem 1.25rem;
+      height: auto;
+      margin-inline: calc(var(--margin) * -1);
+    }
+    .object :global(img) {
+      max-height: 64vh;
+    }
+    .summary {
+      font-size: var(--fs-body);
+      line-height: var(--lh-text);
+    }
+  }
+</style>
