@@ -7,7 +7,7 @@ export type Project = CollectionEntry<'projekte'>;
 export async function getProjects(): Promise<Project[]> {
   const all = await getCollection('projekte', ({ data }) => !data.hidden);
   return all.sort(
-    (a, b) => a.data.order - b.data.order || b.data.year.localeCompare(a.data.year),
+    (a, b) => a.data.order - b.data.order || (b.data.year ?? '').localeCompare(a.data.year ?? ''),
   );
 }
 

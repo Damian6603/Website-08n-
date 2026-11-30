@@ -5,6 +5,7 @@ interface Props {
   projects: Project[];
 }
 const { projects } = Astro.props;
+const hasYears = projects.some((p) => p.data.year);
 ---
 
 <div class="index">
@@ -13,7 +14,7 @@ const { projects } = Astro.props;
     <span class="c-title">Projekt</span>
     <span class="c-client">Auftraggeber</span>
     <span class="c-services">Leistungen</span>
-    <span class="c-year">Jahr</span>
+    {hasYears && <span class="c-year">Jahr</span>}
   </div>
   <ol role="list">
     {
@@ -26,7 +27,7 @@ const { projects } = Astro.props;
           </a>
           <span class="c-client">{p.data.client}</span>
           <span class="c-services meta">{serviceLabels(p).join(', ')}</span>
-          <span class="c-year meta">{p.data.year}</span>
+          {hasYears && <span class="c-year meta">{p.data.year ?? '—'}</span>}
         </li>
       ))
     }

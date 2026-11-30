@@ -3,12 +3,13 @@
  * Persönlich, direkt, ohne Floskeln. Platzhalter sind markiert.
  */
 import { brand, person } from './site';
+import portrait from '@/assets/portrait.jpg';
 
 export const about = {
   /** Porträt: Bild in src/assets/ ablegen und hier importieren, z. B.
    *  import portrait from '@/assets/portrait.jpg';  →  portrait: portrait
    *  Solange leer, erscheint ein Platzhalter. */
-  portrait: undefined as ImageMetadata | undefined,
+  portrait: portrait as ImageMetadata | undefined,
   portraitAlt: `Porträt von ${person.name}`,
 
   heading: 'Hallo, ich bin Damian.',
@@ -20,20 +21,55 @@ export const about = {
     'Weil ich gestalte, fotografiere und programmiere, muss nichts zwischen verschiedenen Dienstleistern hin- und hergereicht werden. Das spart Abstimmung und hält das Ergebnis aus einem Guss.',
   ],
 
+  /** Haltung in eigenen Worten (aus dem Portfolio). */
+  quote:
+    'Ich glaube nicht an Gestaltung ohne Sinn. Gute Ideen entstehen dort, wo Strategie, Ästhetik und echte Geschichten aufeinandertreffen.',
+
+  /** Arbeitsweise (aus dem Portfolio). */
   principles: [
     {
-      title: 'Erst verstehen, dann gestalten.',
-      text: 'Ich stelle viele Fragen, bevor ich den ersten Entwurf zeige. Die Antworten sind die halbe Arbeit.',
+      title: 'Strategisch',
+      text: 'Ich denke Gestaltung nicht nur visuell, sondern ganzheitlich. Jede Entscheidung folgt einem Ziel: klar, nachvollziehbar und mit Blick auf Wirkung, Zielgruppe und Marke.',
     },
     {
-      title: 'Wenige Dinge, richtig gemacht.',
-      text: 'Lieber ein klares System, das lange trägt, als viele Ideen ohne Zusammenhang.',
+      title: 'Kreativ',
+      text: 'Ich denke anders, stelle Fragen und suche Wege abseits von Standards. So entstehen Ideen, die überraschen, Charakter haben und im Kopf bleiben.',
     },
     {
-      title: 'Direkt und auf Augenhöhe.',
-      text: 'Du sprichst immer mit der Person, die auch gestaltet. Ehrliche Einschätzung inklusive, auch wenn sie mal unbequem ist.',
+      title: 'Wirksam',
+      text: 'Design muss funktionieren. Mein Anspruch ist es, Lösungen zu schaffen, die nicht nur gut aussehen, sondern sichtbar etwas bewegen.',
+    },
+    {
+      title: 'Durchdacht',
+      text: 'Gute Gestaltung steckt im Detail. Von der ersten Idee bis zur Umsetzung hat jedes Element einen Zweck. Nichts ist zufällig.',
     },
   ],
+
+  /** Haltung zu KI (aus dem Portfolio). */
+  ai: {
+    heading: 'Und KI?',
+    text: [
+      'Künstliche Intelligenz nutze ich gezielt, um zeitintensive Fleißarbeiten effizienter umzusetzen und Prozesse für Kundinnen und Kunden wirtschaftlicher zu gestalten. Dadurch lassen sich Zeit und Kosten reduzieren, ohne Kompromisse bei Qualität und Individualität.',
+      'Der kreative Kern meiner Arbeit bleibt dabei unverändert: Konzepte, Ideen, Gestaltungssysteme und gestalterische Entscheidungen entstehen vollständig aus meinem eigenen kreativen Prozess. KI dient ausschließlich als unterstützendes Werkzeug, nicht als kreative Instanz.',
+    ],
+  },
+
+  /** Werkzeuge (aus dem Portfolio). */
+  tools: [
+    'Adobe Illustrator',
+    'Adobe Photoshop',
+    'Adobe InDesign',
+    'Adobe Lightroom',
+    'Affinity Publisher',
+    'Affinity Designer',
+    'Figma',
+    'Shopify',
+    'DaVinci Resolve',
+    'Meta Business Suite',
+  ],
+
+  /** Rollen, wie im Portfolio genannt. */
+  roles: ['Grafikdesigner', 'Fotograf', 'Marketingmanager'],
 
   /** Weitere Absätze für die Über-Seite. */
   background: {

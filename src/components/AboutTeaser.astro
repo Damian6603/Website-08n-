@@ -63,7 +63,7 @@ const { showLink = true } = Astro.props;
   .principles {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: var(--gutter);
     row-gap: var(--space-6);
   }
@@ -90,6 +90,9 @@ const { showLink = true } = Astro.props;
   }
 
   @media (max-width: 63.99em) {
+    .principles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .portrait {
       grid-column: 1 / span 5;
     }

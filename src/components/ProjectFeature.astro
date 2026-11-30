@@ -28,7 +28,8 @@ const rhythm = [
 const base = rhythm[index % rhythm.length];
 const size = data.teaser.size ?? base.size;
 const align = data.teaser.align ?? base.align;
-const ratio = data.cover.ratio ?? base.ratio;
+// Echte Bilder behalten ihr Format, Platzhalter folgen dem Rhythmus
+const ratio = data.cover.ratio ?? (data.cover.src ? undefined : base.ratio);
 
 const sizes = {
   large: '(min-width: 48em) 92vw, 100vw',
@@ -49,7 +50,7 @@ const sizes = {
     <p class="summary">{data.summary}</p>
     <dl class="facts meta">
       <div><dt class="visually-hidden">Leistungen</dt><dd>{serviceLabels(project).join(', ')}</dd></div>
-      <div><dt class="visually-hidden">Jahr</dt><dd>{data.year}</dd></div>
+      {data.year && <div><dt class="visually-hidden">Jahr</dt><dd>{data.year}</dd></div>}
     </dl>
     {data.placeholder && <p class="placeholder-note">Platzhalter</p>}
   </div>

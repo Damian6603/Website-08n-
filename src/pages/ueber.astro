@@ -17,6 +17,32 @@ import { brand, person } from '@/config/site';
     <AboutTeaser showLink={false} />
   </section>
 
+  <section class="wrap section" aria-labelledby="h-haltung">
+    <SectionHead number="→" label="Haltung" id="h-haltung" />
+    <div class="grid gap">
+      <blockquote class="quote h2"><p>„{about.quote}“</p></blockquote>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="h-ki">
+    <SectionHead number="→" label="KI" id="h-ki" />
+    <div class="grid gap">
+      <h2 class="h2 studio-h">{about.ai.heading}</h2>
+      <div class="col">
+        {about.ai.text.map((t) => <p>{t}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="h-werkzeuge">
+    <SectionHead number="→" label="Werkzeuge" id="h-werkzeuge" />
+    <div class="grid gap">
+      <ul role="list" class="tools">
+        {about.tools.map((t) => <li>{t}</li>)}
+      </ul>
+    </div>
+  </section>
+
   <section class="wrap section" aria-labelledby="h-werdegang">
     <SectionHead number="→" label={about.background.heading} id="h-werdegang" />
     <div class="grid gap">
@@ -58,6 +84,23 @@ import { brand, person } from '@/config/site';
     grid-column: 8 / -1;
     align-self: end;
   }
+  .quote {
+    grid-column: 2 / span 10;
+    font-weight: 400;
+    max-width: 20em;
+    margin: 0;
+  }
+  .tools {
+    grid-column: 5 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    border-top: var(--rule-soft);
+  }
+  .tools li {
+    border-bottom: var(--rule-soft);
+    padding-block: var(--space-3);
+  }
   .cta {
     justify-self: start;
     font-weight: 500;
@@ -69,6 +112,8 @@ import { brand, person } from '@/config/site';
   }
   @media (max-width: 63.99em) {
     .col,
+    .quote,
+    .tools,
     .studio-h,
     .studio-h + .col {
       grid-column: 1 / -1;

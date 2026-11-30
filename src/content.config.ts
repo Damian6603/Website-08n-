@@ -87,7 +87,8 @@ const projekte = defineCollection({
     return z.object({
       title: z.string(),
       client: z.string(),
-      year: z.union([z.string(), z.number()]).transform(String),
+      /** Jahr. Optional: ohne Angabe wird kein Jahr angezeigt. */
+      year: z.union([z.string(), z.number()]).transform(String).optional(),
       /** Leistungen als Slugs aus src/config/services.ts */
       services: z.array(z.string()).default([]),
       /** Kurzbeschreibung für Übersichten und Metadaten. */

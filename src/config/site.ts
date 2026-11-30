@@ -69,8 +69,8 @@ export const person = {
 };
 
 export const contact = {
-  /** TODO: echte Adresse eintragen und prüfen. */
-  email: 'hallo@nullachtnoe.de',
+  /** Adresse aus dem Portfolio. */
+  email: 'hello@damian-demsky.de',
   /** Optional. Leer lassen, um die Telefonnummer auszublenden. */
   phone: '',
   /** Optional, z. B. „Region XY“ oder „Remote und vor Ort“. Leer = ausgeblendet. */

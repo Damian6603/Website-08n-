@@ -31,13 +31,16 @@ const { project, index, next, total } = Astro.props;
 const { data } = project;
 const { Content } = await render(project);
 
+// Bilder mit geringer Auflösung nicht über die volle Breite ziehen
+const narrowCover = !!data.cover.src && data.cover.src.width < 1100;
+
 const ogImage = data.cover.src
   ? (await getImage({ src: data.cover.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src
   : undefined;
 
 const facts = [
   { label: 'Auftraggeber', value: data.client },
-  { label: 'Jahr', value: data.year },
+  ...(data.year ? [{ label: 'Jahr', value: data.year }] : []),
   { label: 'Leistungen', value: serviceLabels(project).join(', ') },
   ...(data.credits.length ? [{ label: 'Beteiligt', value: data.credits.join(', ') }] : []),
 ];
@@ -89,7 +92,7 @@ const facts = [
       </div>
     </header>
 
-    <div class="cover wrap">
+    <div class:list={['cover wrap', { narrow: narrowCover }]}>
       <Media src={data.cover.src} alt={data.cover.alt} ratio={data.cover.ratio ?? '16/9'} caption={data.cover.caption} sizes="(min-width: 48em) 92vw, 100vw" eager />
     </div>
 
@@ -103,7 +106,7 @@ const facts = [
       <a href={projectUrl(next)} class="next-link">
         <span class="meta next-label">Nächstes Projekt <span aria-hidden="true">→</span></span>
         <span class="h1 next-title">{next.data.title}</span>
-        <span class="meta meta--soft next-meta">{serviceLabels(next).join(', ')} · {next.data.year}</span>
+        <span class="meta meta--soft next-meta">{[serviceLabels(next).join(', '), next.data.year].filter(Boolean).join(' · ')}</span>
       </a>
     </nav>
   )}
@@ -165,6 +168,16 @@ const facts = [
   }
   .cover {
     margin-top: var(--space-block);
+  }
+  @media (min-width: 48em) {
+    .cover.narrow {
+      display: grid;
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+    .cover.narrow > :global(*) {
+      grid-column: 2 / span 8;
+    }
   }
   .body {
     margin-top: var(--space-block);
