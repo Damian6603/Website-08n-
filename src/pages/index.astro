@@ -111,6 +111,28 @@ const paperClass = {
                     </div>
                   </>
                 )}
+                {s.type === 'text' && (
+                  <>
+                    <div class="reveal">
+                      <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
+                    </div>
+                    <div class="after-head free reveal">
+                      {(s.text ?? '')
+                        .split(/\n\s*\n/)
+                        .filter((p) => p.trim())
+                        .map((p) => (
+                          <p>{p.trim()}</p>
+                        ))}
+                      {s.buttonLabel && s.buttonLink && (
+                        <p class="free-cta">
+                          <a class="btn" href={s.buttonLink}>
+                            {s.buttonLabel} <span class="arrow" aria-hidden="true">→</span>
+                          </a>
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
                 {s.type === 'contact' && (
                   <>
                     <SectionHead compact label={s.tab} id={hid} />
@@ -151,5 +173,15 @@ const paperClass = {
   }
   .all {
     margin-top: var(--space-block);
+  }
+  .free {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 38em;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+  }
+  .free-cta {
+    margin-top: var(--space-3);
   }
 </style>

@@ -49,6 +49,10 @@ Mit ★ markierte Stellen sind die, an denen man im Alltag Inhalte ändert.
 
 ---
 
+## Admin-Panel
+
+Texte, Blätter der Startseite, Pakete und Projekte lassen sich unter `/admin` ohne Code bearbeiten (Sveltia CMS, Anmeldung mit GitHub-Token). Einrichtung und Bedienung: [ADMIN.md](ADMIN.md). Die Inhalte liegen in `src/data/*.json` und `src/content/projekte/`.
+
 ## 2. Lokale Installation
 
 Voraussetzung: [Node.js](https://nodejs.org) ab Version 22.

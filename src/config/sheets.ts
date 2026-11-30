@@ -4,7 +4,7 @@
  */
 import data from '@/data/home.json';
 
-export type SheetType = 'hero' | 'noes' | 'services' | 'work' | 'about' | 'contact';
+export type SheetType = 'hero' | 'noes' | 'services' | 'work' | 'about' | 'text' | 'contact';
 export type Paper = 'paper' | 'dotted' | 'dark' | 'white' | 'stone';
 
 export interface HomeSection {
@@ -18,6 +18,10 @@ export interface HomeSection {
   markType?: 'circle' | 'underline';
   linkLabel?: string;
   count?: number;
+  /** Freies Blatt */
+  text?: string;
+  buttonLabel?: string;
+  buttonLink?: string;
 }
 
 const slug = (s: string) =>
@@ -31,9 +35,16 @@ const slug = (s: string) =>
     .replace(/^-|-$/g, '');
 
 /** Sichtbare Blätter in Reihenfolge. Fehlt eine id, entsteht sie aus dem Reiter. */
+const seen = new Set<string>();
 export const homeSections: HomeSection[] = (data.sections as HomeSection[])
   .filter((s) => s.visible !== false)
-  .map((s, i) => ({ ...s, id: s.id || slug(s.tab) || `blatt-${i + 1}` }));
+  .map((s, i) => {
+    // doppelte ids (z. B. nach „Duplizieren“) bekommen eine Nummer
+    let id = slug(s.id || s.tab) || `blatt-${i + 1}`;
+    for (let n = 2; seen.has(id); n++) id = `${slug(s.id || s.tab)}-${n}`;
+    seen.add(id);
+    return { ...s, id };
+  });
 
 /** Für Reiterleiste und Register: id, Beschriftung, Papier des Reiters. */
 export const homeSheets = homeSections.map((s) => ({

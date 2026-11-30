@@ -1,0 +1,995 @@
+# Admin-Panel der Website (Sveltia CMS). Aufruf: https://deine-domain/admin
+# Anleitung für den Alltag: ADMIN.md im Projektordner.
+#
+# Jede Änderung im Panel wird als Commit im GitHub-Repository gespeichert.
+# Cloudflare baut die Seite danach automatisch neu (dauert etwa eine Minute).
+
+
+backend:
+  name: github
+  repo: Damian6603/Website-08n-
+  branch: main
+  auth_methods:
+  - token
+  commit_messages:
+    create: 'Neu: {{collection}} „{{slug}}“'
+    update: 'Geändert: {{collection}} „{{slug}}“'
+    delete: 'Gelöscht: {{collection}} „{{slug}}“'
+    uploadMedia: 'Bild hochgeladen: {{path}}'
+    deleteMedia: 'Bild gelöscht: {{path}}'
+app_title: NullAchtNö bearbeiten
+media_folder: public/uploads
+public_folder: /uploads
+collections:
+- name: startseite
+  label: Startseite
+  icon: home
+  files:
+  - name: home
+    label: Blätter der Startseite
+    file: src/data/home.json
+    fields:
+    - name: sections
+      label: Blätter
+      label_singular: Blatt
+      widget: list
+      typeKey: type
+      allow_duplicate: true
+      summary: '{{fields.tab}}'
+      hint: 'Reihenfolge per Ziehen ändern. „Sichtbar“ ausschalten blendet ein Blatt aus, ohne es zu löschen. Die
+        Kurz-ID ist die Sprungmarke (z. B. #arbeiten): nur Kleinbuchstaben und Bindestriche, jede nur einmal.'
+      types:
+      - name: hero
+        label: Einstieg (Porträt und Headline)
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+      - name: noes
+        label: „Was du nicht bekommst“ (Durchstreich-Liste)
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+        - name: title
+          label: Überschrift
+          widget: string
+        - name: mark
+          label: Markiertes Wort
+          widget: string
+          required: false
+          hint: Ein Wort aus der Überschrift, das der Stift einkreist oder unterstreicht.
+        - name: markType
+          label: Markierung
+          widget: select
+          default: underline
+          required: false
+          options:
+          - label: Unterstreichen
+            value: underline
+          - label: Einkreisen
+            value: circle
+      - name: services
+        label: Leistungen
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+        - name: title
+          label: Überschrift
+          widget: string
+        - name: mark
+          label: Markiertes Wort
+          widget: string
+          required: false
+          hint: Ein Wort aus der Überschrift, das der Stift einkreist oder unterstreicht.
+        - name: markType
+          label: Markierung
+          widget: select
+          default: underline
+          required: false
+          options:
+          - label: Unterstreichen
+            value: underline
+          - label: Einkreisen
+            value: circle
+        - name: linkLabel
+          label: Link zu allen Leistungen
+          widget: string
+          required: false
+      - name: work
+        label: Portfolio-Auswahl
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+        - name: title
+          label: Überschrift
+          widget: string
+        - name: mark
+          label: Markiertes Wort
+          widget: string
+          required: false
+          hint: Ein Wort aus der Überschrift, das der Stift einkreist oder unterstreicht.
+        - name: markType
+          label: Markierung
+          widget: select
+          default: underline
+          required: false
+          options:
+          - label: Unterstreichen
+            value: underline
+          - label: Einkreisen
+            value: circle
+        - name: count
+          label: Anzahl Projekte
+          widget: number
+          value_type: int
+          min: 1
+          max: 9
+          default: 3
+          hint: Es erscheinen die Projekte mit „Auf der Startseite zeigen“, sortiert nach Reihenfolge.
+      - name: about
+        label: Über mich (So arbeite ich)
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+        - name: title
+          label: Überschrift
+          widget: string
+      - name: text
+        label: Freies Blatt (Text und Button)
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+        - name: title
+          label: Überschrift
+          widget: string
+        - name: mark
+          label: Markiertes Wort
+          widget: string
+          required: false
+          hint: Ein Wort aus der Überschrift, das der Stift einkreist oder unterstreicht.
+        - name: markType
+          label: Markierung
+          widget: select
+          default: underline
+          required: false
+          options:
+          - label: Unterstreichen
+            value: underline
+          - label: Einkreisen
+            value: circle
+        - name: text
+          label: Text
+          widget: text
+          hint: Absätze mit einer Leerzeile trennen.
+        - name: buttonLabel
+          label: Button-Text
+          widget: string
+          required: false
+        - name: buttonLink
+          label: Button-Link
+          widget: string
+          required: false
+          hint: z. B. /pakete oder /kontakt
+      - name: contact
+        label: Kontakt
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+- name: texte
+  label: Texte
+  icon: edit_note
+  files:
+  - name: site
+    label: Allgemein (Einstieg, Kontakt, Menü)
+    file: src/data/site.json
+    fields:
+    - name: hero
+      label: Einstieg
+      widget: object
+      fields:
+      - name: lines
+        label: Headline-Zeilen
+        widget: list
+        field:
+          name: line
+          label: Zeile
+          widget: string
+        hint: Die letzte Zeile wird fett gesetzt.
+      - name: correction
+        label: Korrektur in der letzten Zeile
+        widget: object
+        collapsed: true
+        fields:
+        - name: mark
+          label: Durchgestrichen
+          widget: string
+          required: false
+          hint: Muss in der letzten Zeile vorkommen. Leer = keine Korrektur.
+        - name: note
+          label: Darüber notiert
+          widget: string
+          required: false
+      - name: intro
+        label: Einleitungstext
+        widget: text
+    - name: descriptor
+      label: Beschreibung für Suchmaschinen und Fußzeile
+      widget: string
+    - name: person
+      label: Person
+      widget: object
+      fields:
+      - name: name
+        label: Name
+        widget: string
+      - name: title
+        label: Berufsbezeichnung
+        widget: string
+      - name: place
+        label: Ort (am Porträt)
+        widget: string
+        required: false
+      - name: now
+        label: „Gerade“ (Einstieg)
+        widget: list
+        field:
+          name: item
+          label: Eintrag
+          widget: string
+        allow_duplicate: true
+    - name: contact
+      label: Kontakt
+      widget: object
+      fields:
+      - name: email
+        label: E-Mail
+        widget: string
+      - name: phone
+        label: Telefon
+        widget: string
+        required: false
+      - name: location
+        label: Ort
+        widget: string
+        required: false
+      - name: responseNote
+        label: Hinweis zur Antwortzeit
+        widget: string
+        required: false
+    - name: social
+      label: Social Media
+      widget: list
+      summary: '{{fields.label}}'
+      fields:
+      - name: label
+        label: Name
+        widget: string
+      - name: url
+        label: Link
+        widget: string
+        required: false
+        hint: Leer = wird nicht angezeigt.
+    - name: navigation
+      label: Menü
+      widget: list
+      allow_duplicate: true
+      summary: '{{fields.label}} → {{fields.href}}'
+      hint: Reihenfolge per Ziehen. „Start“ (Link /) erscheint nur auf Unterseiten als Zurück-Knopf, „Kontakt“ (Link
+        /kontakt) als Button rechts.
+      fields:
+      - name: label
+        label: Beschriftung
+        widget: string
+      - name: href
+        label: Link
+        widget: string
+        hint: z. B. /arbeiten
+  - name: noes
+    label: „Was du nicht bekommst“
+    file: src/data/noes.json
+    fields:
+    - name: items
+      label: Zeilen
+      label_singular: Zeile
+      widget: list
+      allow_duplicate: true
+      summary: '{{fields.no}}'
+      fields:
+      - name: 'no'
+        label: Wird durchgestrichen
+        widget: string
+      - name: instead
+        label: Stattdessen
+        widget: text
+  - name: about
+    label: Über mich
+    file: src/data/about.json
+    fields:
+    - name: heading
+      label: Überschrift (Über-Seite)
+      widget: string
+    - name: lead
+      label: Einleitung
+      widget: text
+    - name: body
+      label: Absätze
+      widget: list
+      field:
+        name: p
+        label: Absatz
+        widget: text
+    - name: quote
+      label: Zitat (Über-Seite)
+      widget: text
+    - name: principles
+      label: Arbeitsweise
+      widget: list
+      allow_duplicate: true
+      summary: '{{fields.title}}'
+      fields:
+      - name: title
+        label: Titel
+        widget: string
+      - name: text
+        label: Text
+        widget: text
+    - name: ai
+      label: Haltung zu KI
+      widget: object
+      collapsed: true
+      fields:
+      - name: heading
+        label: Überschrift
+        widget: string
+      - name: text
+        label: Absätze
+        widget: list
+        field:
+          name: p
+          label: Absatz
+          widget: text
+    - name: tools
+      label: Werkzeuge
+      widget: list
+      field:
+        name: tool
+        label: Werkzeug
+        widget: string
+    - name: roles
+      label: Rollen
+      widget: list
+      field:
+        name: role
+        label: Rolle
+        widget: string
+    - name: background
+      label: Werdegang
+      widget: object
+      fields:
+      - name: heading
+        label: Überschrift
+        widget: string
+      - name: text
+        label: Text
+        widget: text
+      - name: stations
+        label: Stationen (neueste zuerst)
+        widget: list
+        allow_duplicate: true
+        summary: '{{fields.period}} · {{fields.place}}'
+        fields:
+        - name: period
+          label: Zeitraum
+          widget: string
+        - name: place
+          label: Ort / Firma
+          widget: string
+        - name: role
+          label: Rolle
+          widget: string
+    - name: studio
+      label: Studio
+      widget: object
+      collapsed: true
+      fields:
+      - name: heading
+        label: Überschrift
+        widget: string
+      - name: text
+        label: Text
+        widget: text
+  - name: services
+    label: Leistungen
+    file: src/data/services.json
+    fields:
+    - name: services
+      label: Leistungen
+      label_singular: Leistung
+      widget: list
+      allow_duplicate: true
+      summary: '{{fields.title}}'
+      fields:
+      - name: slug
+        label: Kurz-ID
+        widget: string
+        hint: Verbindet Leistungen mit Projekten. Nicht ändern, wenn Projekte sie schon nutzen.
+      - name: title
+        label: Titel
+        widget: string
+      - name: summary
+        label: Kurztext (Übersicht)
+        widget: text
+      - name: description
+        label: Beschreibung (Leistungsseite)
+        widget: text
+      - name: items
+        label: Bestandteile
+        widget: list
+        field:
+          name: item
+          label: Punkt
+          widget: string
+    - name: engagement
+      label: Arten der Zusammenarbeit
+      widget: list
+      allow_duplicate: true
+      summary: '{{fields.label}}'
+      fields:
+      - name: label
+        label: Titel
+        widget: string
+      - name: text
+        label: Text
+        widget: text
+      - name: cta
+        label: Link-Text
+        widget: string
+      - name: topic
+        label: Vorauswahl im Kontaktformular
+        widget: select
+        options:
+        - label: Einzelprojekt
+          value: projekt
+        - label: Zusammenarbeit
+          value: zusammenarbeit
+        - label: Anderes
+          value: anderes
+      - name: href
+        label: Eigener Link (optional)
+        widget: string
+        required: false
+        hint: z. B. /pakete. Leer = Kontaktformular.
+- name: pakete
+  label: Pakete
+  icon: inventory_2
+  files:
+  - name: packages
+    label: Pakete
+    file: src/data/packages.json
+    fields:
+    - name: page
+      label: Seite
+      widget: object
+      fields:
+      - name: title
+        label: Titel
+        widget: string
+      - name: intro
+        label: Einleitung
+        widget: text
+    - name: items
+      label: Pakete
+      label_singular: Paket
+      widget: list
+      allow_duplicate: true
+      summary: '{{fields.title}} · {{fields.duration}}'
+      hint: Reihenfolge per Ziehen = Reihenfolge im Stapel. Mit „Duplizieren“ ein ähnliches Paket anlegen.
+      fields:
+      - name: slug
+        label: Kurz-ID
+        widget: string
+        hint: Nur Kleinbuchstaben und Bindestriche, z. B. social-media-3-monate
+      - name: title
+        label: Titel
+        widget: string
+      - name: duration
+        label: Zeitraum oder Umfang
+        widget: string
+      - name: forWhom
+        label: Für wen?
+        widget: text
+      - name: includes
+        label: Das ist drin
+        widget: list
+        field:
+          name: item
+          label: Punkt
+          widget: string
+      - name: steps
+        label: So läuft es ab (optional)
+        widget: list
+        required: false
+        field:
+          name: step
+          label: Schritt
+          widget: string
+      - name: price
+        label: Preis
+        widget: string
+        required: false
+        hint: z. B. „ab 990 €“. Leer = Preis auf Anfrage.
+      - name: placeholder
+        label: Als Platzhalter markieren
+        widget: boolean
+        default: false
+- name: projekte
+  label: Portfolio
+  label_singular: Projekt
+  icon: photo_library
+  folder: src/content/projekte
+  extension: md
+  format: frontmatter
+  create: true
+  duplicate: true
+  slug: '{{slug}}'
+  identifier_field: title
+  summary: '{{title}} · {{client}}'
+  sortable_fields:
+  - order
+  - title
+  media_folder: ../../assets/projekte
+  public_folder: ../../assets/projekte
+  fields:
+  - name: title
+    label: Titel
+    widget: string
+  - name: client
+    label: Auftraggeber
+    widget: string
+  - name: year
+    label: Jahr
+    widget: string
+    required: false
+  - name: services
+    label: Leistungen
+    widget: select
+    multiple: true
+    options:
+    - label: Branding & Identity
+      value: branding
+    - label: Grafikdesign
+      value: grafikdesign
+    - label: Fotografie & Content
+      value: fotografie
+    - label: Social Media & Marketing
+      value: social-media
+    - label: Web & Digital
+      value: web
+  - name: summary
+    label: Kurzbeschreibung
+    widget: text
+  - name: order
+    label: Reihenfolge
+    widget: number
+    value_type: int
+    default: 100
+    hint: Kleinere Zahl = weiter vorn.
+  - name: featured
+    label: Auf der Startseite zeigen
+    widget: boolean
+    default: false
+  - name: hidden
+    label: Ausblenden
+    widget: boolean
+    default: false
+  - name: placeholder
+    label: Als Platzhalter markieren
+    widget: boolean
+    default: false
+  - name: color
+    label: Projektfarbe
+    widget: color
+    required: false
+    hint: Dunkler Ton aus dem Projekt.
+  - name: cover
+    label: Titelbild
+    widget: object
+    fields:
+    - name: src
+      label: Bild
+      widget: image
+      required: false
+    - name: alt
+      label: Bildbeschreibung (Alternativtext)
+      widget: string
+    - name: ratio
+      label: Seitenverhältnis
+      widget: string
+      required: false
+      hint: z. B. 4/5, 16/9, 1/1
+    - name: caption
+      label: Bildunterschrift
+      widget: string
+      required: false
+  - name: credits
+    label: Beteiligte
+    widget: list
+    required: false
+    field:
+      name: credit
+      label: Eintrag
+      widget: string
+  - name: link
+    label: Externer Link
+    widget: string
+    required: false
+  - name: blocks
+    label: Bausteine der Projektseite
+    label_singular: Baustein
+    widget: list
+    typeKey: type
+    allow_duplicate: true
+    required: false
+    types:
+    - name: text
+      label: Text
+      summary: '{{fields.label}}'
+      fields:
+      - name: label
+        label: Kleine Überschrift
+        widget: string
+      - name: heading
+        label: Überschrift
+        widget: string
+        required: false
+      - name: text
+        label: Text
+        widget: text
+    - name: image
+      label: Bild
+      fields:
+      - name: media
+        label: Bild
+        widget: object
+        fields:
+        - name: src
+          label: Bild
+          widget: image
+          required: false
+        - name: alt
+          label: Bildbeschreibung (Alternativtext)
+          widget: string
+        - name: ratio
+          label: Seitenverhältnis
+          widget: string
+          required: false
+          hint: z. B. 4/5, 16/9, 1/1
+        - name: caption
+          label: Bildunterschrift
+          widget: string
+          required: false
+      - name: size
+        label: Größe
+        widget: select
+        default: wide
+        options:
+        - label: Ganze Breite
+          value: full
+        - label: Breit
+          value: wide
+        - label: Mittel
+          value: medium
+        - label: Klein
+          value: small
+      - name: align
+        label: Ausrichtung
+        widget: select
+        default: center
+        options:
+        - label: Links
+          value: left
+        - label: Mitte
+          value: center
+        - label: Rechts
+          value: right
+    - name: pair
+      label: Zwei Bilder nebeneinander
+      fields:
+      - name: items
+        label: Bilder
+        widget: list
+        min: 2
+        max: 2
+        fields:
+        - name: src
+          label: Bild
+          widget: image
+          required: false
+        - name: alt
+          label: Bildbeschreibung (Alternativtext)
+          widget: string
+        - name: ratio
+          label: Seitenverhältnis
+          widget: string
+          required: false
+          hint: z. B. 4/5, 16/9, 1/1
+        - name: caption
+          label: Bildunterschrift
+          widget: string
+          required: false
+      - name: offset
+        label: Versetzt
+        widget: boolean
+        default: false
+    - name: gallery
+      label: Galerie
+      fields:
+      - name: items
+        label: Bilder
+        widget: list
+        min: 2
+        fields:
+        - name: src
+          label: Bild
+          widget: image
+          required: false
+        - name: alt
+          label: Bildbeschreibung (Alternativtext)
+          widget: string
+        - name: ratio
+          label: Seitenverhältnis
+          widget: string
+          required: false
+          hint: z. B. 4/5, 16/9, 1/1
+        - name: caption
+          label: Bildunterschrift
+          widget: string
+          required: false
+      - name: columns
+        label: Spalten
+        widget: select
+        default: 3
+        options:
+        - label: '2'
+          value: 2
+        - label: '3'
+          value: 3
+        - label: '4'
+          value: 4
+    - name: video
+      label: Video
+      fields:
+      - name: title
+        label: Titel
+        widget: string
+      - name: embed
+        label: YouTube- oder Vimeo-Link
+        widget: string
+        required: false
+      - name: src
+        label: Eigene Videodatei (/videos/…)
+        widget: string
+        required: false
+      - name: poster
+        label: Vorschaubild
+        widget: image
+        required: false
+      - name: ratio
+        label: Seitenverhältnis
+        widget: string
+        default: 16/9
+      - name: caption
+        label: Bildunterschrift
+        widget: string
+        required: false
+    - name: statement
+      label: Großer Satz
+      fields:
+      - name: text
+        label: Satz
+        widget: text
+    - name: results
+      label: Ergebnisse (nur echte Angaben)
+      fields:
+      - name: label
+        label: Überschrift
+        widget: string
+        default: Ergebnis
+      - name: items
+        label: Punkte
+        widget: list
+        field:
+          name: item
+          label: Punkt
+          widget: string
+  - name: seo
+    label: Suchmaschinen (optional)
+    widget: object
+    collapsed: true
+    required: false
+    fields:
+    - name: title
+      label: Seitentitel
+      widget: string
+      required: false
+    - name: description
+      label: Beschreibung
+      widget: text
+      required: false
+  - name: body
+    label: Projektbeschreibung
+    widget: markdown
