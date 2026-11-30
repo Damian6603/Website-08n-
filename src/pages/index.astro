@@ -12,14 +12,24 @@ import Engagement from '@/components/Engagement.astro';
 import AboutTeaser from '@/components/AboutTeaser.astro';
 import ContactBlock from '@/components/ContactBlock.astro';
 import NoList from '@/components/NoList.astro';
+import SheetIndex from '@/components/marker/SheetIndex.astro';
 import { noes } from '@/config/noes';
 import { getFeaturedProjects, getProjects } from '@/lib/projects';
 
 const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
+const sections = [
+  { id: 'start', label: 'Hallo', paper: 'paper' },
+  { id: 'anders', label: '08/15? Nö.', paper: 'paper' },
+  { id: 'leistungen', label: 'Leistungen', paper: 'dark' },
+  { id: 'arbeiten', label: 'Arbeiten', paper: 'white' },
+  { id: 'ueber', label: 'Über mich', paper: 'stone' },
+  { id: 'kontakt', label: 'Kontakt', paper: 'paper' },
+] as const;
 ---
 
 <BaseLayout sheet={false}>
+  <SheetIndex items={[...sections]} />
   <div class="stack">
     <section class="sheet dotted hero-sheet" id="start" aria-labelledby="hero-title">
       <a class="sheet-tab" href="#start" style="--tab-i:0" tabindex="-1" aria-hidden="true"><span>01</span><b>Hallo</b></a>
@@ -110,6 +120,11 @@ const total = (await getProjects()).length;
   .stack {
     --tab-n: 5;
     padding-top: calc(var(--tab-h) + var(--sheet-inset));
+  }
+  @media (max-width: 63.99em) {
+    .stack {
+      padding-bottom: 4.5rem;
+    }
   }
   .stack > .sheet {
     padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);

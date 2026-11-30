@@ -33,7 +33,13 @@
   if (sheets.length && !reduce) {
     const header = document.querySelector<HTMLElement>('.header');
     let ticking = false;
+    const measure = () => {
+      sheets.forEach((s) => (s.style.position = 'static'));
+      positions = sheets.map((s) => s.getBoundingClientRect().top + window.scrollY);
+      sheets.forEach((s) => (s.style.position = ''));
+    };
     const layout = () => {
+      measure();
       const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tab-h')) * 16 || 40;
       const top = (header?.offsetHeight ?? 64) + tab + 6;
       sheets.forEach((s) => {
@@ -43,8 +49,32 @@
       });
       update();
     };
+    let positions: number[] = [];
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-index-link]')];
+    let current = '';
+    const updateIndex = () => {
+      if (!links.length) return;
+      const vh = window.innerHeight;
+      // aktives Blatt: das letzte, dessen Oberkante die obere Bildschirmhälfte erreicht hat
+      const y = window.scrollY + vh * 0.45;
+      let ai = 0;
+      positions.forEach((pos, i) => {
+        if (pos <= y) ai = i;
+      });
+      const active = sheets[ai];
+      const start = positions[ai];
+      const end = ai + 1 < positions.length ? positions[ai + 1] : document.documentElement.scrollHeight - vh * 0.55;
+      const p = Math.min(1, Math.max(0, (window.scrollY + vh * 0.45 - start) / Math.max(1, end - start)));
+      links.forEach((a) => {
+        const on = a.dataset.indexLink === active.id;
+        if (on) a.style.setProperty('--p', p.toFixed(3));
+        if (current !== active.id) a.setAttribute('aria-current', on ? 'true' : 'false');
+      });
+      current = active.id;
+    };
     const update = () => {
       ticking = false;
+      updateIndex();
       const vh = window.innerHeight;
       sheets.forEach((s, i) => {
         const next = sheets[i + 1];
@@ -63,6 +93,18 @@
         requestAnimationFrame(update);
       }
     };
+    // Sprünge zu Blättern: an die echte (nicht klebende) Position scrollen
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!a) return;
+      const i = sheets.findIndex((s) => `#${s.id}` === a.getAttribute('href'));
+      if (i < 0) return;
+      e.preventDefault();
+      const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tab-h')) * 16 || 40;
+      const offset = (header?.offsetHeight ?? 64) + tab + 6;
+      window.scrollTo({ top: Math.max(0, positions[i] - offset), behavior: 'smooth' });
+      history.replaceState(null, '', i === 0 ? location.pathname : `#${sheets[i].id}`);
+    });
     window.addEventListener('scroll', request, { passive: true });
     window.addEventListener('resize', layout);
     window.addEventListener('load', layout);

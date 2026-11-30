@@ -136,7 +136,7 @@ Der Werdegang auf der Über-Seite steht in src/config/about.ts unter `background
 
 Die Seite ist ein Schreibtisch (`--color-desk`), die Inhalte liegen auf Blättern (Klasse `sheet`, Papiersorten `sheet--dark`, `sheet--stone`, `sheet--white`; gepunktet nur mit `dotted`, bewusst sparsam: Einstieg, Kontakt, Paket-Blätter). Jedes Blatt der Startseite hat einen Register-Reiter (`sheet-tab`, Position über `--tab-i`). Abstand und Stärke der Punkte: `--dot-gap` und `--dot` in src/styles/global.css.
 
-- Startseite: Stapel aus sechs Blättern (`.stack`). Jedes Blatt bleibt beim Scrollen liegen, das nächste gleitet darüber; hohe Blätter laufen erst ganz durch. Script: src/components/marker/MarkerTrail.astro
+- Startseite: Stapel aus sechs Blättern (`.stack`). Ein festes Register (src/components/marker/SheetIndex.astro; Desktop rechter Rand, Handy Leiste unten) zeigt das aktuelle Blatt mit Fortschritt und springt per Klick. Jedes Blatt bleibt beim Scrollen liegen, das nächste gleitet darüber; hohe Blätter laufen erst ganz durch. Script: src/components/marker/MarkerTrail.astro
 - Unterseiten: ein Blatt für den ganzen Inhalt (BaseLayout, `sheet={false}` schaltet das ab).
 - Stiftmarkierungen in Tintenfarbe: `Circle`, `Underline`, `Strike` (src/components/marker/). In Abschnittsköpfen genügt `mark="Wort"`, optional `markType="circle"`.
 - „08/15? Nö.“: src/config/noes.ts. „Gerade“ im Einstieg: `person.now` in src/config/site.ts.

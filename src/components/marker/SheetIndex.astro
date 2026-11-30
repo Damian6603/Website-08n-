@@ -1,0 +1,175 @@
+---
+/**
+ * Register am Rand der Startseite. Bleibt immer sichtbar, zeigt das aktuelle
+ * Blatt und wie weit du darin bist. Ein Klick springt zum Blatt.
+ * Desktop: Reiter am rechten Rand. Handy: Leiste unten.
+ * Gesteuert vom Script in MarkerTrail.astro (data-index / data-index-link).
+ */
+interface Props {
+  items: { id: string; label: string; paper: 'paper' | 'dark' | 'white' | 'stone' }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="sheet-index" aria-label="Abschnitte dieser Seite" data-index>
+  <ol role="list">
+    {
+      items.map((item, i) => (
+        <li>
+          <a href={`#${item.id}`} class:list={['idx', `idx--${item.paper}`]} data-index-link={item.id}>
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="l">{item.label}</span>
+            <span class="bar" aria-hidden="true">
+              <span class="fill" />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .sheet-index {
+    position: fixed;
+    z-index: 18;
+  }
+  ol {
+    display: flex;
+  }
+  .idx {
+    --bg: var(--color-paper);
+    --fg: var(--color-ink);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px -4px rgb(0 0 0 / 0.3);
+    transition:
+      transform var(--duration) var(--ease),
+      max-width var(--duration) var(--ease),
+      padding var(--duration) var(--ease);
+  }
+  .idx--dark {
+    --bg: var(--color-night);
+    --fg: #f5f3ee;
+    outline: 1px solid rgb(245 243 238 / 0.2);
+    outline-offset: -1px;
+  }
+  .idx--white {
+    --bg: #fbfaf7;
+  }
+  .idx--stone {
+    --bg: var(--color-stone);
+  }
+  .n {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+  }
+  .l {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease);
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+    opacity: 0;
+  }
+  .fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--color-accent);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+  .idx[aria-current='true'] .l,
+  .idx:hover .l,
+  .idx:focus-visible .l {
+    opacity: 1;
+  }
+  .idx[aria-current='true'] .bar {
+    opacity: 1;
+  }
+
+  /* ---- Desktop: Reiter am rechten Rand ---------------------------------------- */
+  @media (min-width: 64em) {
+    .sheet-index {
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    ol {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .idx {
+      max-width: 3.4rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px 0 0 10px;
+      transform: translateX(0.6rem);
+    }
+    .idx[aria-current='true'] {
+      transform: none;
+    }
+    .idx[aria-current='true'] .n {
+      font-weight: 500;
+    }
+    .idx:hover,
+    .idx:focus-visible {
+      max-width: 14rem;
+      padding-right: 1.4rem;
+      transform: none;
+    }
+    .idx[aria-current='true']:not(:hover):not(:focus-visible) .l {
+      opacity: 0;
+    }
+  }
+
+  /* ---- Handy und Tablet: Leiste unten ---------------------------------------- */
+  @media (max-width: 63.99em) {
+    .sheet-index {
+      left: 50%;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      max-width: calc(100vw - 1.5rem);
+    }
+    ol {
+      gap: 4px;
+      padding: 4px;
+      background: rgb(228 224 214 / 0.86);
+      box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 999px;
+    }
+    .idx {
+      max-width: 2.6rem;
+      height: 2.6rem;
+      justify-content: center;
+      padding: 0 0.75rem;
+      border-radius: 999px;
+    }
+    .idx[aria-current='true'] {
+      max-width: 13rem;
+      padding-inline: 1rem;
+      justify-content: flex-start;
+    }
+    .idx:not([aria-current='true']) .l {
+      display: none;
+    }
+  }
+</style>
