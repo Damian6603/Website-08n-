@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/Hero.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import ServiceList from '@/components/ServiceList.astro';
+import Engagement from '@/components/Engagement.astro';
+import AboutTeaser from '@/components/AboutTeaser.astro';
+import ContactBlock from '@/components/ContactBlock.astro';
+import { getFeaturedProjects } from '@/lib/projects';
+
+const projects = await getFeaturedProjects();
+---
+
+<BaseLayout>
+  <Hero />
+
+  <section class="wrap section" id="arbeiten" aria-labelledby="h-arbeiten">
+    <SectionHead number="01" label="Ausgewählte Arbeiten" id="h-arbeiten" link={{ href: '/arbeiten', label: 'Alle Arbeiten' }} />
+    <div class="after-head">
+      <ProjectGrid projects={projects} />
+    </div>
+  </section>
+
+  <section class="wrap section" id="leistungen" aria-labelledby="h-leistungen">
+    <SectionHead number="02" label="Leistungen" id="h-leistungen" link={{ href: '/leistungen', label: 'Alle Leistungen' }} />
+    <div class="after-head">
+      <ServiceList />
+    </div>
+    <div class="after-block">
+      <Engagement />
+    </div>
+  </section>
+
+  <section class="wrap section" id="ueber" aria-labelledby="h-ueber">
+    <SectionHead number="03" label="Über mich" id="h-ueber" />
+    <div class="after-head">
+      <AboutTeaser />
+    </div>
+  </section>
+
+  <section class="wrap section" id="kontakt" aria-labelledby="h-kontakt">
+    <SectionHead number="04" label="Kontakt" id="h-kontakt" />
+    <div class="after-head">
+      <ContactBlock />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .after-head {
+    margin-top: var(--space-block);
+  }
+  .after-block {
+    margin-top: var(--space-section);
+  }
+  .section:last-child {
+    padding-bottom: 0;
+  }
+</style>

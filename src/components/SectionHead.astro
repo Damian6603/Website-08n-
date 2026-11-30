@@ -1,0 +1,49 @@
+---
+/**
+ * Abschnittskopf: Linie, Nummer, Bezeichnung und optional ein Link.
+ * Wiederkehrendes Ordnungselement auf allen Seiten.
+ */
+interface Props {
+  number?: string;
+  label: string;
+  id?: string;
+  link?: { href: string; label: string };
+}
+const { number, label, id, link } = Astro.props;
+---
+
+<div class="section-head grid">
+  {number && <span class="num meta" aria-hidden="true">{number}</span>}
+  <h2 class="label meta" id={id}>{label}</h2>
+  {link && <a class="more meta link-quiet" href={link.href}>{link.label}<span aria-hidden="true"> →</span></a>}
+</div>
+
+<style>
+  .section-head {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+    align-items: baseline;
+  }
+  .num {
+    grid-column: 1 / span 1;
+  }
+  .label {
+    grid-column: 2 / span 6;
+    font-weight: 400;
+    text-wrap: initial;
+  }
+  .more {
+    grid-column: 9 / -1;
+    justify-self: end;
+    white-space: nowrap;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 47.99em) {
+    .label {
+      grid-column: 2 / span 3;
+    }
+    .more {
+      grid-column: 5 / -1;
+    }
+  }
+</style>

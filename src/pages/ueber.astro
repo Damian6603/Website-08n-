@@ -1,0 +1,77 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import AboutTeaser from '@/components/AboutTeaser.astro';
+import { about } from '@/config/about';
+import { brand, person } from '@/config/site';
+---
+
+<BaseLayout
+  title="Über"
+  description={`${person.name}, ${person.title}. Grafikdesign, Fotografie, Marketing und digitale Lösungen aus einer Hand.`}
+>
+  <PageHeader label="Über" title={brand.name === person.name ? 'Über mich' : `Hinter ${brand.name}`} />
+
+  <section class="wrap" aria-label="Person und Arbeitsweise">
+    <AboutTeaser showLink={false} />
+  </section>
+
+  <section class="wrap section" aria-labelledby="h-werdegang">
+    <SectionHead number="→" label={about.background.heading} id="h-werdegang" />
+    <div class="grid gap">
+      <div class="col">
+        {about.background.placeholder && <p class="placeholder-note">Platzhalter</p>}
+        <p class="lead">{about.background.text}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section last" aria-labelledby="h-studio">
+    <SectionHead number="→" label="Studio" id="h-studio" />
+    <div class="grid gap">
+      <h2 class="h2 studio-h" id="h-studio-text">{about.studio.heading}</h2>
+      <div class="col">
+        <p class="lead">{about.studio.text}</p>
+        <a class="cta" href="/kontakt">Lass uns sprechen<span aria-hidden="true"> →</span></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .gap {
+    margin-top: var(--space-block);
+    row-gap: var(--space-6);
+  }
+  .col {
+    grid-column: 5 / span 7;
+    display: grid;
+    gap: var(--space-5);
+    max-width: 30em;
+  }
+  .studio-h {
+    grid-column: 1 / span 6;
+    font-weight: 500;
+  }
+  .studio-h + .col {
+    grid-column: 8 / -1;
+    align-self: end;
+  }
+  .cta {
+    justify-self: start;
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .last {
+    padding-bottom: 0;
+  }
+  @media (max-width: 63.99em) {
+    .col,
+    .studio-h,
+    .studio-h + .col {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

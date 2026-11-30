@@ -1,0 +1,119 @@
+---
+import Wordmark from './Wordmark.astro';
+import { brand, navigation } from '@/config/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="header">
+  <div class="wrap grid inner">
+    <a class="home" href="/" aria-label={`${brand.name}, zur Startseite`}>
+      <Wordmark />
+    </a>
+    <p class="descriptor meta meta--soft">{brand.descriptor}</p>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <ul role="list">
+        {
+          navigation.map((item) => (
+            <li>
+              <a
+                class="link-quiet"
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: relative;
+    z-index: 10;
+  }
+
+  .inner {
+    min-height: var(--header-height);
+    align-items: center;
+    padding-block: var(--space-5);
+  }
+
+  .home {
+    grid-column: 1 / span 3;
+    text-decoration: none;
+    justify-self: start;
+    padding-block: var(--space-2);
+  }
+
+  .descriptor {
+    grid-column: 4 / span 4;
+  }
+
+  .nav {
+    grid-column: 8 / -1;
+    justify-self: end;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: clamp(1.25rem, 0.5rem + 1.6vw, 2.5rem);
+  }
+
+  .nav a {
+    font-size: var(--fs-body);
+    font-weight: 450;
+    letter-spacing: -0.01em;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    padding-block: var(--space-2);
+  }
+
+  /* Aktuelle Seite: Orange als Positionsmarke */
+  .nav a[aria-current='page'] {
+    text-decoration-color: var(--color-accent);
+  }
+
+  @media (max-width: 63.99em) {
+    .descriptor {
+      display: none;
+    }
+    .home {
+      grid-column: 1 / span 5;
+    }
+    .nav {
+      grid-column: 6 / -1;
+    }
+  }
+
+  /* Mobil: Wortmarke oben, Navigation als eigene Zeile darunter.
+     Alle vier Ziele bleiben sichtbar, kein verstecktes Menü nötig. */
+  @media (max-width: 47.99em) {
+    .inner {
+      padding-block: var(--space-4) 0;
+      row-gap: var(--space-3);
+    }
+    .home,
+    .nav {
+      grid-column: 1 / -1;
+    }
+    .nav {
+      justify-self: stretch;
+      border-top: var(--rule);
+    }
+    .nav ul {
+      justify-content: space-between;
+      gap: 0;
+    }
+    .nav a {
+      display: block;
+      padding-block: var(--space-3);
+      font-size: 1rem;
+    }
+  }
+</style>

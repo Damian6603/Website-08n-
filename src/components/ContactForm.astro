@@ -1,0 +1,328 @@
+---
+/**
+ * Kontaktformular.
+ *
+ * Funktioniert auch ohne JavaScript (normaler POST, danach Weiterleitung auf
+ * /kontakt/danke bzw. /kontakt/fehler). Mit JavaScript wird asynchron gesendet
+ * und das Ergebnis direkt angezeigt. Es wird nie ein Erfolg vorgetäuscht:
+ * Eine Bestätigung erscheint nur, wenn der Server den Versand bestätigt.
+ */
+import { contact, contactForm } from '@/config/site';
+---
+
+<form
+  class="form"
+  id="formular"
+  method="post"
+  action={contactForm.endpoint}
+  data-contact-form
+  data-email={contact.email}
+>
+  <div class="field">
+    <label for="cf-name">Name</label>
+    <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" />
+  </div>
+
+  <div class="field">
+    <label for="cf-email">E-Mail</label>
+    <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+  </div>
+
+  <fieldset class="field topics">
+    <legend>Worum geht es?</legend>
+    <div class="options">
+      {
+        contactForm.topics.map((t, i) => (
+          <label class="option">
+            <input type="radio" name="topic" value={t.value} checked={i === 0} />
+            <span>{t.label}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="cf-message">Nachricht</label>
+    <textarea id="cf-message" name="message" rows="6" required maxlength="5000"
+      placeholder="Ein paar Sätze zum Vorhaben, gern mit Zeitrahmen."></textarea>
+  </div>
+
+  <!-- Falle für Spam-Bots. Für Menschen unsichtbar. -->
+  <div class="hp" aria-hidden="true">
+    <label for="cf-website">Website</label>
+    <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  {
+    contactForm.turnstileSiteKey && (
+      <>
+        <div class="cf-turnstile" data-sitekey={contactForm.turnstileSiteKey} data-theme="light" />
+        <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+      </>
+    )
+  }
+
+  <label class="consent">
+    <input type="checkbox" name="consent" value="ja" required />
+    <span>
+      Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden.
+      Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.
+    </span>
+  </label>
+
+  <div class="actions">
+    <button type="submit" class="submit">
+      <span class="submit-label">Nachricht senden</span><span aria-hidden="true">→</span>
+    </button>
+    <p class="status meta" role="status" aria-live="polite" data-status></p>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const label = button.querySelector<HTMLElement>('.submit-label')!;
+    const email = form.dataset.email ?? '';
+
+    // Vorauswahl über ?anliegen=projekt|zusammenarbeit
+    const topic = new URLSearchParams(location.search).get('anliegen');
+    if (topic) {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="topic"][value="${CSS.escape(topic)}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    const setStatus = (text: string, state: 'idle' | 'sending' | 'ok' | 'error', html = false) => {
+      form.dataset.state = state;
+      if (html) status.innerHTML = text;
+      else status.textContent = text;
+    };
+
+    const fallback = `Bitte schreib mir direkt an <a href="mailto:${email}">${email}</a>.`;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (form.dataset.state === 'sending') return;
+
+      setStatus('Wird gesendet …', 'sending');
+      button.disabled = true;
+      label.textContent = 'Wird gesendet';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const result = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+
+        if (response.ok && result?.ok) {
+          form.reset();
+          setStatus('Danke, deine Nachricht ist angekommen. Ich melde mich bald.', 'ok');
+          label.textContent = 'Gesendet';
+          return;
+        }
+
+        const message = result?.message ?? 'Die Nachricht konnte nicht gesendet werden.';
+        setStatus(`${message} ${fallback}`, 'error', true);
+      } catch {
+        setStatus(`Die Verbindung ist fehlgeschlagen. ${fallback}`, 'error', true);
+      }
+
+      button.disabled = false;
+      label.textContent = 'Erneut senden';
+    });
+  }
+</script>
+
+<style>
+  .form {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2);
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  label,
+  legend {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    letter-spacing: var(--track-meta);
+    color: var(--color-ink-soft);
+    padding: 0;
+  }
+
+  input[type='text'],
+  input[type='email'],
+  textarea {
+    width: 100%;
+    border: 0;
+    border-bottom: var(--rule);
+    border-radius: 0;
+    background: transparent;
+    padding: var(--space-2) 0 var(--space-3);
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+    appearance: none;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+    font-size: var(--fs-body);
+    line-height: var(--lh-text);
+    border: var(--rule);
+    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-1);
+  }
+
+  textarea::placeholder {
+    color: var(--color-grey);
+  }
+
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 1px 0 0 var(--color-accent);
+  }
+
+  textarea:focus {
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  /* Auswahl als Textliste mit quadratischer Markierung, nicht als Pillen */
+  .options {
+    display: grid;
+    margin-top: var(--space-1);
+    border-top: var(--rule-soft);
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-soft);
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    letter-spacing: var(--track-text);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .option input,
+  .consent input {
+    appearance: none;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    border: var(--rule);
+    border-radius: 0;
+    background: transparent;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+  }
+
+  .option input::before,
+  .consent input::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--color-ink);
+    transform: scale(0);
+    transition: transform var(--duration-fast) var(--ease);
+  }
+
+  .option input:checked::before,
+  .consent input:checked::before {
+    transform: scale(1);
+  }
+
+  .option input:focus-visible,
+  .consent input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .consent {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+  }
+
+  .consent input {
+    margin-top: 0.15rem;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .actions {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .submit {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    min-height: 3.25rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: var(--fs-body);
+    font-weight: 500;
+    transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  }
+
+  .submit:hover:not(:disabled) {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .submit:disabled {
+    cursor: progress;
+    opacity: 0.6;
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .form[data-state='error'] .status {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-accent);
+  }
+
+  .form[data-state='ok'] .status {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-ink);
+  }
+</style>

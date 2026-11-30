@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Notice from '@/components/Notice.astro';
+import { contact } from '@/config/site';
+---
+
+<BaseLayout title="Nachricht nicht gesendet" noindex>
+  <Notice label="Kontakt" title="Das hat nicht geklappt.">
+    <p>Deine Nachricht konnte leider nicht gesendet werden. Bitte schreib mir direkt an <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+    <p><a href="/kontakt">Zurück zum Formular</a></p>
+  </Notice>
+</BaseLayout>

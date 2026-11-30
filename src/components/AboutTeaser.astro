@@ -1,0 +1,115 @@
+---
+import Media from './Media.astro';
+import { about } from '@/config/about';
+import { pad } from '@/lib/projects';
+
+interface Props {
+  /** Auf der Startseite mit Link zur Über-Seite. */
+  showLink?: boolean;
+}
+const { showLink = true } = Astro.props;
+---
+
+<div class="about grid">
+  <div class="portrait">
+    <Media src={about.portrait} alt={about.portraitAlt} ratio="4/5" sizes="(min-width: 48em) 36vw, 80vw" />
+  </div>
+  <div class="text">
+    <h3 class="h2 heading">{about.heading}</h3>
+    <p class="lead">{about.lead}</p>
+    <div class="prose">
+      {about.body.map((p) => <p>{p}</p>)}
+    </div>
+    {showLink && <a class="more" href="/ueber">Mehr über mich und die Arbeitsweise<span aria-hidden="true"> →</span></a>}
+  </div>
+  <ol role="list" class="principles">
+    {
+      about.principles.map((p, i) => (
+        <li>
+          <span class="meta num">{pad(i + 1)}</span>
+          <h4 class="p-title">{p.title}</h4>
+          <p>{p.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .about {
+    row-gap: var(--space-8);
+  }
+  .portrait {
+    grid-column: 1 / span 5;
+    align-self: start;
+  }
+  .text {
+    grid-column: 7 / span 5;
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+  .heading {
+    font-weight: 500;
+    margin-bottom: var(--space-2);
+  }
+  .more {
+    justify-self: start;
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    margin-top: var(--space-2);
+  }
+  .principles {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-6);
+  }
+  .principles li {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .num {
+    color: var(--color-ink-soft);
+  }
+  .p-title {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    margin-top: var(--space-4);
+  }
+  .principles p {
+    color: var(--color-ink-soft);
+    max-width: 24em;
+  }
+
+  @media (max-width: 63.99em) {
+    .portrait {
+      grid-column: 1 / span 5;
+    }
+    .text {
+      grid-column: 6 / -1;
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    .about {
+      row-gap: var(--space-6);
+    }
+    .portrait {
+      grid-column: 1 / span 5;
+    }
+    .text {
+      grid-column: 1 / -1;
+    }
+    .principles {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

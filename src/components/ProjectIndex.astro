@@ -1,0 +1,108 @@
+---
+/** Tabellarisches Verzeichnis aller Projekte, wie ein Register im Magazin. */
+import { type Project, projectUrl, serviceLabels, pad } from '@/lib/projects';
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+---
+
+<div class="index">
+  <div class="row head meta meta--soft grid" aria-hidden="true">
+    <span class="c-num">Nr.</span>
+    <span class="c-title">Projekt</span>
+    <span class="c-client">Auftraggeber</span>
+    <span class="c-services">Leistungen</span>
+    <span class="c-year">Jahr</span>
+  </div>
+  <ol role="list">
+    {
+      projects.map((p, i) => (
+        <li class="row grid">
+          <span class="c-num meta">{pad(i + 1)}</span>
+          <a class="c-title link-quiet stretch" href={projectUrl(p)}>
+            {p.data.title}
+            {p.data.placeholder && <span class="visually-hidden"> (Platzhalter)</span>}
+          </a>
+          <span class="c-client">{p.data.client}</span>
+          <span class="c-services meta">{serviceLabels(p).join(', ')}</span>
+          <span class="c-year meta">{p.data.year}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .row {
+    position: relative;
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-soft);
+    row-gap: var(--space-1);
+  }
+  .head {
+    border-bottom: var(--rule);
+  }
+  .c-num {
+    grid-column: 1 / span 1;
+    color: var(--color-ink-soft);
+  }
+  .c-title {
+    grid-column: 2 / span 4;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+  }
+  .head .c-title {
+    font-size: inherit;
+    font-weight: 400;
+    letter-spacing: inherit;
+  }
+  .c-client {
+    grid-column: 6 / span 3;
+  }
+  .c-services {
+    grid-column: 9 / span 3;
+    color: var(--color-ink-soft);
+  }
+  .c-year {
+    grid-column: 12 / span 1;
+    justify-self: end;
+  }
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  li.row:hover .c-num {
+    color: var(--color-accent);
+  }
+  li.row:hover .stretch {
+    text-decoration-color: var(--color-accent);
+  }
+
+  @media (max-width: 47.99em) {
+    .head {
+      display: none;
+    }
+    .row {
+      padding-block: var(--space-4);
+    }
+    .c-num {
+      grid-column: 1 / span 1;
+    }
+    .c-title {
+      grid-column: 2 / span 4;
+    }
+    .c-year {
+      grid-column: 6 / span 1;
+    }
+    .c-client,
+    .c-services {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

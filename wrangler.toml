@@ -1,0 +1,5 @@
+# Konfiguration für Cloudflare Pages (kostenloser Tarif genügt).
+# Lokaler Test inklusive Kontaktformular:  npm run build && npx wrangler pages dev dist
+name = "nullachtnoe"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"

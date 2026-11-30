@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import ProjectIndex from '@/components/ProjectIndex.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import { getProjects } from '@/lib/projects';
+
+const projects = await getProjects();
+const hasPlaceholders = projects.some((p) => p.data.placeholder);
+---
+
+<BaseLayout
+  title="Arbeiten"
+  description="Ausgewählte Projekte aus Branding, Grafikdesign, Fotografie, Social Media und Web."
+>
+  <PageHeader
+    label="Arbeiten"
+    title="Arbeiten"
+    intro="Eine Auswahl an Projekten. Zu jedem gibt es eine ausführliche Seite: was die Aufgabe war, wie die Idee entstanden ist und wie sie umgesetzt wurde."
+  >
+    {hasPlaceholders && (
+      <p class="placeholder-note ph">Die Projekte sind noch Platzhalter und werden durch echte Arbeiten ersetzt.</p>
+    )}
+  </PageHeader>
+
+  <section class="wrap" aria-labelledby="h-index">
+    <SectionHead number="A" label="Verzeichnis" id="h-index" />
+    <div class="gap"><ProjectIndex projects={projects} /></div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="h-alle">
+    <SectionHead number="B" label="Alle Projekte" id="h-alle" />
+    <div class="gap"><ProjectGrid projects={projects} headingLevel="h3" /></div>
+  </section>
+</BaseLayout>
+
+<style>
+  .gap {
+    margin-top: var(--space-block);
+  }
+  .ph {
+    margin-top: var(--space-6);
+  }
+  .section {
+    padding-bottom: 0;
+  }
+</style>

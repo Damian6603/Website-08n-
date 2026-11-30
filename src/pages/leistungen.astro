@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import ServiceList from '@/components/ServiceList.astro';
+import Engagement from '@/components/Engagement.astro';
+---
+
+<BaseLayout
+  title="Leistungen"
+  description="Branding und Corporate Design, Grafikdesign, Fotografie und Content, Social Media und Marketing, Web und Digital."
+>
+  <PageHeader
+    label="Leistungen"
+    title="Was ich mache"
+    intro="Fünf Bereiche, die eng zusammenhängen. Du kannst einzelne Leistungen anfragen oder alles aus einer Hand bekommen. Der Vorteil: Marke, Bild und Website sprechen dieselbe Sprache."
+  />
+
+  <section class="wrap" aria-label="Leistungsbereiche">
+    <ServiceList detailed />
+  </section>
+
+  <section class="wrap section" aria-labelledby="h-zusammenarbeit">
+    <SectionHead label="Zusammenarbeit" id="h-zusammenarbeit" number="→" />
+    <div class="gap"><Engagement /></div>
+  </section>
+
+  <section class="wrap section process" aria-labelledby="h-ablauf">
+    <SectionHead label="Ablauf" id="h-ablauf" number="→" />
+    <ol role="list" class="steps gap">
+      <li><span class="meta">01</span><h3 class="h3">Gespräch</h3><p>Wir klären, worum es geht, was du brauchst und was nicht. Unverbindlich und ohne Vorbereitung.</p></li>
+      <li><span class="meta">02</span><h3 class="h3">Angebot</h3><p>Du bekommst ein schriftliches Angebot mit Umfang, Zeitplan und Preis. Keine versteckten Positionen.</p></li>
+      <li><span class="meta">03</span><h3 class="h3">Entwurf</h3><p>Ich entwickle das Konzept und zeige dir die Richtung früh, damit wir gemeinsam nachschärfen können.</p></li>
+      <li><span class="meta">04</span><h3 class="h3">Umsetzung</h3><p>Alles wird sauber ausgearbeitet und so übergeben, dass du damit arbeiten kannst.</p></li>
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .gap {
+    margin-top: var(--space-block);
+  }
+  .process {
+    padding-bottom: 0;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-7) var(--gutter);
+  }
+  .steps li {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    border-top: var(--rule-soft);
+    padding-top: var(--space-3);
+  }
+  .steps .meta {
+    color: var(--color-ink-soft);
+  }
+  .steps h3 {
+    margin-top: var(--space-5);
+  }
+  .steps p {
+    color: var(--color-ink-soft);
+    max-width: 22em;
+  }
+  @media (max-width: 63.99em) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 47.99em) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,338 @@
+/* ==========================================================================
+   Basis-Stile: Reset, Typografie, Raster, wiederkehrende Muster.
+   ========================================================================== */
+
+@import './tokens.css';
+
+/* ---- Reset ----------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-stretch: var(--stretch-text);
+  font-weight: 400;
+  line-height: var(--lh-text);
+  letter-spacing: var(--track-text);
+  font-kerning: normal;
+  font-feature-settings: 'kern', 'liga';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  flex: 1;
+}
+
+img,
+picture,
+video,
+svg,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+  font-stretch: var(--stretch-display);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--track-heading);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+p {
+  text-wrap: pretty;
+  hyphens: manual;
+}
+
+/* Silbentrennung nur im Fließtext */
+.prose p,
+.prose li {
+  hyphens: auto;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-ink);
+}
+
+/* ---- Links ----------------------------------------------------------------
+   Links werden mit einer feinen Linie markiert. Beim Hover wechselt die
+   Linie auf Orange. Das ist die Hauptfunktion der Akzentfarbe.            */
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: currentColor;
+  transition: text-decoration-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+a:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+.link-quiet {
+  text-decoration-color: transparent;
+}
+
+.link-quiet:hover,
+.link-quiet[aria-current='page'] {
+  text-decoration-color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* ---- Hilfsklassen ---------------------------------------------------------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Seitencontainer mit Außenrand */
+.wrap {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+/* 12-Spalten-Raster (6 Spalten auf kleinen Bildschirmen) */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* ---- Typografische Rollen ---------------------------------------------------- */
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+  letter-spacing: var(--track-meta);
+  font-weight: 400;
+  font-stretch: normal;
+}
+
+.meta--soft {
+  color: var(--color-ink-soft);
+}
+
+.display {
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-display);
+  font-stretch: var(--stretch-display);
+}
+
+.h1 {
+  font-size: var(--fs-h1);
+  line-height: 0.96;
+  letter-spacing: var(--track-display);
+}
+
+.h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: var(--track-heading);
+}
+
+.h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  hyphens: manual;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-snug);
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: 1em;
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: 2em;
+  font-size: var(--fs-h3);
+}
+
+.prose ul {
+  padding-left: 1.1em;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+/* Abschnittsköpfe: Nummer und Titel, getrennt durch eine Linie */
+.section {
+  padding-block: var(--space-section);
+}
+
+.section + .section {
+  padding-top: 0;
+}
+
+/* Hinweis auf Platzhalterinhalte. Bewusst sichtbar, damit nichts
+   versehentlich veröffentlicht wird.                                      */
+.placeholder-note {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--color-ink);
+}
+
+.placeholder-note::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  background: var(--color-accent);
+  flex: none;
+  transform: translateY(-0.05em);
+}
+
+/* ---- Seitenübergänge -------------------------------------------------------
+   Sanfter Überblendeffekt zwischen Seiten, ganz ohne JavaScript
+   (Cross-Document View Transitions; ältere Browser ignorieren das).       */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Zurückhaltende Einblendung von Text beim ersten Laden.
+   Inhalte sind sofort im DOM und lesbar; die Bewegung ist kurz.           */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise var(--duration-slow) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}

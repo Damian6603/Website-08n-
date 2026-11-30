@@ -1,0 +1,259 @@
+---
+/**
+ * Ein Projekt in der redaktionellen Übersicht. Größe und Position wechseln
+ * in einem festen Rhythmus, lassen sich aber pro Projekt über `teaser`
+ * in den Kopfdaten überschreiben.
+ */
+import Media from './Media.astro';
+import { type Project, projectUrl, serviceLabels, pad } from '@/lib/projects';
+
+interface Props {
+  project: Project;
+  index: number;
+  /** Erstes Bild mit hoher Priorität laden. */
+  eager?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project, index, eager = false, headingLevel: H = 'h3' } = Astro.props;
+const { data } = project;
+
+// Rhythmus: groß · links · rechts · klein (wiederholt sich)
+const rhythm = [
+  { size: 'large', align: 'center', ratio: '16/9' },
+  { size: 'medium', align: 'left', ratio: '4/5' },
+  { size: 'medium', align: 'right', ratio: '3/2' },
+  { size: 'small', align: 'center', ratio: '1/1' },
+] as const;
+const base = rhythm[index % rhythm.length];
+const size = data.teaser.size ?? base.size;
+const align = data.teaser.align ?? base.align;
+const ratio = data.cover.ratio ?? base.ratio;
+
+const sizes = {
+  large: '(min-width: 48em) 92vw, 100vw',
+  medium: '(min-width: 48em) 58vw, 84vw',
+  small: '(min-width: 48em) 46vw, 66vw',
+}[size];
+---
+
+<article class:list={['feature', `size-${size}`, `align-${align}`]}>
+  <div class="image">
+    <Media src={data.cover.src} alt={data.cover.alt} ratio={ratio} sizes={sizes} eager={eager} />
+  </div>
+  <div class="caption">
+    <span class="num meta" aria-hidden="true">{pad(index + 1)}</span>
+    <H class="title h3">
+      <a href={projectUrl(project)} class="stretch link-quiet">{data.title}</a>
+    </H>
+    <p class="summary">{data.summary}</p>
+    <dl class="facts meta">
+      <div><dt class="visually-hidden">Leistungen</dt><dd>{serviceLabels(project).join(', ')}</dd></div>
+      <div><dt class="visually-hidden">Jahr</dt><dd>{data.year}</dd></div>
+    </dl>
+    {data.placeholder && <p class="placeholder-note">Platzhalter</p>}
+  </div>
+</article>
+
+<style>
+  .feature {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-4);
+  }
+
+  /* Der Titel-Link deckt die gesamte Fläche ab (ein Klickziel, saubere Semantik). */
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .stretch:focus-visible {
+    outline: none;
+  }
+  .stretch:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 6px;
+  }
+
+  .caption {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+    align-content: start;
+  }
+
+  .caption > :not(.num) {
+    grid-column: 2;
+  }
+
+  .num {
+    grid-row: 1;
+    padding-top: 0.55em;
+    color: var(--color-ink-soft);
+    transition: color var(--duration-fast) var(--ease);
+  }
+
+  .title {
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+  }
+
+  .title a {
+    text-underline-offset: 0.12em;
+  }
+
+  .summary {
+    max-width: 30em;
+    color: var(--color-ink);
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    color: var(--color-ink-soft);
+    margin-top: var(--space-1);
+  }
+
+  .placeholder-note {
+    margin-top: var(--space-2);
+  }
+
+  /* Hover: Titel bekommt die orange Linie, die Nummer wird orange,
+     das Bild bewegt sich minimal. */
+  .feature:hover .title a {
+    text-decoration-color: var(--color-accent);
+  }
+  .feature:hover .num {
+    color: var(--color-accent);
+  }
+  .feature:hover .image :global(img) {
+    transform: scale(1.015);
+  }
+
+  /* ---- Größen und Positionen (Desktop) ---------------------------------- */
+  .size-large .image {
+    grid-column: 1 / -1;
+  }
+  .size-large .caption {
+    grid-column: 1 / span 7;
+  }
+  .size-large .summary {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+  }
+
+  .size-medium.align-left .image {
+    grid-column: 1 / span 7;
+  }
+  .size-medium.align-left .caption {
+    grid-column: 9 / -1;
+    align-self: end;
+  }
+
+  .size-medium.align-right .image {
+    grid-column: 6 / -1;
+  }
+  .size-medium.align-right .caption {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    align-self: start;
+    padding-top: var(--space-9);
+  }
+
+  .size-medium.align-center .image,
+  .size-small.align-center .image {
+    grid-column: 3 / span 8;
+  }
+  .size-small.align-center .image {
+    grid-column: 4 / span 6;
+  }
+  .size-small .caption,
+  .size-medium.align-center .caption {
+    grid-column: 4 / span 6;
+  }
+
+  .size-small.align-left .image {
+    grid-column: 2 / span 5;
+  }
+  .size-small.align-left .caption {
+    grid-column: 8 / span 4;
+    align-self: end;
+  }
+  .size-small.align-right .image {
+    grid-column: 7 / span 5;
+  }
+  .size-small.align-right .caption {
+    grid-column: 2 / span 4;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .size-large.align-left .image {
+    grid-column: 1 / span 10;
+  }
+  .size-large.align-right .image {
+    grid-column: 3 / -1;
+  }
+  .size-large.align-right .caption {
+    grid-column: 3 / span 7;
+  }
+
+  @media (max-width: 63.99em) {
+    .size-medium.align-left .image {
+      grid-column: 1 / span 8;
+    }
+    .size-medium.align-left .caption {
+      grid-column: 9 / -1;
+    }
+    .size-medium.align-right .image {
+      grid-column: 5 / -1;
+    }
+    .size-medium.align-right .caption {
+      grid-column: 1 / span 4;
+      padding-top: var(--space-6);
+    }
+  }
+
+  /* ---- Mobil: eigener Rhythmus statt gestauchter Desktop-Version ---------- */
+  @media (max-width: 47.99em) {
+    .feature .image,
+    .feature .caption {
+      grid-row: auto !important;
+      padding-top: 0 !important;
+      align-self: start !important;
+    }
+    .feature .caption {
+      grid-column: 1 / -1 !important;
+    }
+    /* Große Projekte laufen bis an den Bildschirmrand */
+    .size-large .image {
+      grid-column: 1 / -1 !important;
+      margin-inline: calc(var(--margin) * -1);
+    }
+    .size-medium.align-left .image,
+    .size-medium.align-center .image {
+      grid-column: 1 / span 5 !important;
+    }
+    .size-medium.align-right .image {
+      grid-column: 2 / -1 !important;
+    }
+    .size-small .image {
+      grid-column: 1 / span 4 !important;
+    }
+    .size-small.align-right .image {
+      grid-column: 3 / -1 !important;
+    }
+    .size-large .summary {
+      font-size: var(--fs-body);
+      line-height: var(--lh-text);
+    }
+  }
+</style>

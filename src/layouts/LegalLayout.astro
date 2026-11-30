@@ -1,0 +1,92 @@
+---
+/**
+ * Layout für Rechtstexte. Solange `draft` true ist, erscheint ein deutlicher
+ * Hinweis und die Seite wird nicht indexiert.
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  draft?: boolean;
+}
+const { title, draft = true } = Astro.props;
+---
+
+<BaseLayout title={title} noindex={draft}>
+  <article class="wrap legal">
+    <div class="grid top meta"><p>Rechtliches</p></div>
+    <h1 class="h1 title">{title}</h1>
+    {
+      draft && (
+        <div class="grid">
+          <p class="draft" role="note">
+            <strong>Entwurf, vor Veröffentlichung vervollständigen.</strong> Alle Angaben in
+            eckigen Klammern ersetzen und den Text rechtlich prüfen lassen. Danach in der Seitendatei{' '}
+            <code>draft</code>{' '}auf{' '}<code>false</code>{' '}setzen.
+          </p>
+        </div>
+      )
+    }
+    <div class="grid">
+      <div class="prose body">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+  }
+  .top {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+  }
+  .top p {
+    grid-column: 1 / -1;
+  }
+  .title {
+    font-weight: 500;
+    margin-top: clamp(2rem, 1rem + 4vw, 5rem);
+  }
+  .draft {
+    grid-column: 5 / span 7;
+    margin-top: var(--space-7);
+    padding: var(--space-4) var(--space-5);
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-placeholder);
+    max-width: 40em;
+  }
+  .draft code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+  .body {
+    grid-column: 5 / span 7;
+    margin-top: var(--space-block);
+    max-width: 40em;
+  }
+  .body :global(h2) {
+    font-size: var(--fs-lead);
+    letter-spacing: -0.015em;
+    margin-top: 2.5em;
+    padding-top: var(--space-3);
+    border-top: var(--rule-soft);
+  }
+  .body :global(h3) {
+    font-size: var(--fs-body);
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-top: 1.75em;
+  }
+  .body :global(address) {
+    font-style: normal;
+  }
+  @media (max-width: 63.99em) {
+    .draft,
+    .body {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

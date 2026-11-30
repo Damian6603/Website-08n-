@@ -1,0 +1,71 @@
+---
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { contact, person, contactForm } from '@/config/site';
+---
+
+<LegalLayout title="Datenschutz" draft={true}>
+  <h2>1. Verantwortlicher</h2>
+  <p>
+    {person.name}<br />
+    [Straße und Hausnummer], [Postleitzahl und Ort]<br />
+    E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+  </p>
+
+  <h2>2. Grundsätzliches</h2>
+  <p>
+    Diese Website verzichtet auf Tracking, Analyse-Werkzeuge und Werbe-Cookies. Schriften werden
+    lokal von diesem Server geladen, es werden dafür keine Verbindungen zu Drittanbietern
+    aufgebaut.
+  </p>
+
+  <h2>3. Hosting</h2>
+  <p>
+    Diese Website wird bei Cloudflare gehostet (Cloudflare, Inc., 101 Townsend St., San Francisco,
+    CA 94107, USA). Beim Aufruf verarbeitet Cloudflare technisch notwendige Daten wie IP-Adresse,
+    Datum und Uhrzeit, angeforderte Seite und Browser-Informationen, um die Website auszuliefern und
+    vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse
+    an einem sicheren und stabilen Betrieb). Cloudflare ist unter dem EU-US Data Privacy Framework
+    zertifiziert. [Auftragsverarbeitungsvertrag mit Cloudflare abschließen und Angaben prüfen.]
+  </p>
+
+  <h2>4. Kontaktformular und E-Mail</h2>
+  <p>
+    Wenn du mir über das Formular oder per E-Mail schreibst, verarbeite ich deine Angaben (Name,
+    E-Mail-Adresse, Nachricht) ausschließlich zur Bearbeitung deiner Anfrage. Rechtsgrundlage ist
+    Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) bzw. lit. a (Einwilligung). Die Daten werden
+    gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten
+    bestehen.
+  </p>
+  <p>
+    Für den Versand der Formularnachrichten wird der E-Mail-Dienst [Resend, Inc., USA, oder anderer
+    gewählter Anbieter] eingesetzt. [Anbieter, Sitz, Rechtsgrundlage der Übermittlung und
+    Auftragsverarbeitungsvertrag ergänzen.]
+  </p>
+  {
+    contactForm.turnstileSiteKey && (
+      <p>
+        Zum Schutz vor Spam nutzt das Formular Cloudflare Turnstile. Dabei werden technische Daten
+        des Browsers an Cloudflare übermittelt, um automatisierte Anfragen zu erkennen. Rechtsgrundlage
+        ist Art. 6 Abs. 1 lit. f DSGVO.
+      </p>
+    )
+  }
+
+  <h2>5. Eingebettete Videos</h2>
+  <p>
+    Videos von YouTube oder Vimeo werden erst geladen, wenn du sie aktiv abspielst. Erst dann wird
+    eine Verbindung zum jeweiligen Anbieter aufgebaut. YouTube-Videos werden im erweiterten
+    Datenschutzmodus eingebunden. [Abschnitt entfernen, falls keine Videos eingebettet werden.]
+  </p>
+
+  <h2>6. Deine Rechte</h2>
+  <p>
+    Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
+    Datenübertragbarkeit und Widerspruch. Eine erteilte Einwilligung kannst du jederzeit widerrufen.
+    Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. [Zuständige Behörde
+    ergänzen.]
+  </p>
+
+  <h2>7. Stand</h2>
+  <p>[Datum]</p>
+</LegalLayout>

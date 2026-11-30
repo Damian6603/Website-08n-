@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Design-Tokens
+   Die zentrale Stelle für Farben, Schriften, Größen und Abstände.
+   Alle Komponenten verwenden ausschließlich diese Variablen.
+   ========================================================================== */
+
+:root {
+  /* ---- Farben ------------------------------------------------------------
+     Grundpalette. Orange ist die einzige Akzentfarbe und markiert nur
+     Funktion: Interaktion, Fokus, aktuelle Position, Hinweise.            */
+  --color-paper: #f5f3ee; /* warmes Cremeweiß – Grundfläche              */
+  --color-ink: #171717; /* tiefes Schwarz – Text, Linien                  */
+  --color-grey: #898984; /* neutrales Grau – große Sekundärtexte, Linien  */
+  --color-accent: #ff501c; /* Signalorange – sparsam                      */
+
+  /* Abgeleitete Töne. Bei einer Farbänderung oben ggf. mit anpassen.      */
+  --color-ink-soft: #5c5c57; /* kleine Sekundärtexte (Kontrast > 6:1)      */
+  --color-line: #d4d1c9; /* feine Trennlinien                              */
+  --color-placeholder: #e7e4dd; /* Bildplatzhalter                         */
+  --color-placeholder-ink: #8a877f; /* Beschriftung in Platzhaltern        */
+  --color-invert-bg: var(--color-ink);
+  --color-invert-fg: var(--color-paper);
+  --color-selection: #ffd8cb;
+
+  /* ---- Schriften ---------------------------------------------------------
+     Zwei Familien: eine Grotesk mit Breitenachse für alles Lesbare und
+     eine Monospace für Metadaten. Eingebunden lokal über @fontsource
+     (siehe src/layouts/BaseLayout.astro).                                 */
+  --font-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Breitenachse der Grotesk (62 % bis 125 %). Headlines etwas schmaler,
+     Fließtext normal.                                                     */
+  --stretch-display: 88%;
+  --stretch-text: 100%;
+
+  /* ---- Schriftgrößen (fluid zwischen 360 px und 1600 px Breite) --------- */
+  --fs-meta: 0.78125rem; /* 12.5 px */
+  --fs-small: 0.875rem;
+  --fs-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --fs-lead: clamp(1.25rem, 1.06rem + 0.85vw, 1.875rem);
+  --fs-h3: clamp(1.375rem, 1.12rem + 1.1vw, 2.25rem);
+  --fs-h2: clamp(2.25rem, 1.45rem + 3.6vw, 5rem);
+  --fs-h1: clamp(2.75rem, 1.4rem + 6vw, 8rem);
+  --fs-display: clamp(4rem, 0.4rem + 18vw, 21rem);
+
+  /* ---- Zeilenabstände ---------------------------------------------------- */
+  --lh-tight: 0.9;
+  --lh-heading: 1.02;
+  --lh-snug: 1.25;
+  --lh-text: 1.55;
+
+  /* ---- Laufweiten -------------------------------------------------------- */
+  --track-display: -0.045em;
+  --track-heading: -0.03em;
+  --track-text: -0.005em;
+  --track-meta: 0.01em;
+
+  /* ---- Abstände ----------------------------------------------------------
+     Basis 0.25rem. Abschnittsabstände skalieren mit der Breite.           */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-section: clamp(5rem, 2.8rem + 9vw, 12rem);
+  --space-block: clamp(3rem, 2rem + 4vw, 6.5rem);
+
+  /* ---- Raster ------------------------------------------------------------ */
+  --columns: 12;
+  --gutter: clamp(1rem, 0.7rem + 1vw, 1.75rem);
+  --margin: clamp(1.125rem, 0.4rem + 3vw, 3.5rem);
+  --max-width: 1760px;
+  --measure: 34em; /* maximale Zeilenlänge für Fließtext */
+
+  /* ---- Linien ------------------------------------------------------------ */
+  --rule: 1px solid var(--color-ink);
+  --rule-soft: 1px solid var(--color-line);
+
+  /* ---- Bewegung ---------------------------------------------------------- */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --duration-fast: 160ms;
+  --duration: 320ms;
+  --duration-slow: 700ms;
+
+  /* ---- Header ------------------------------------------------------------ */
+  --header-height: 4.5rem;
+}
+
+@media (max-width: 47.99em) {
+  :root {
+    --columns: 6;
+    --header-height: 6.25rem;
+  }
+}

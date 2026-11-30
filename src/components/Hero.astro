@@ -1,0 +1,207 @@
+---
+/**
+ * Einstieg der Startseite. Typografie statt Bild: eine große Zeile,
+ * ein kurzer Text und ein Inhaltsverzeichnis wie in einem Magazin.
+ */
+import { brand } from '@/config/site';
+import { services } from '@/config/services';
+
+const lines = brand.heroLines;
+// Schriftgröße so begrenzen, dass die längste Zeile bzw. das längste Wort
+// immer in die Breite passt, unabhängig vom gewählten Markentext.
+const longestLine = Math.max(...lines.map((l) => l.length));
+const longestWord = Math.max(...lines.flatMap((l) => l.split(/\s+/)).map((w) => w.length));
+const year = new Date().getFullYear();
+---
+
+<section class="hero wrap" aria-labelledby="hero-title" style={`--line-chars:${longestLine};--word-chars:${longestWord}`}>
+  <div class="topline grid meta">
+    <p class="edition">Ausgabe {year}</p>
+    <p class="disciplines">
+      {services.map((s, i) => <span>{s.title}{i < services.length - 1 && <span aria-hidden="true">, </span>}</span>)}
+    </p>
+  </div>
+
+  <h1 id="hero-title" class="display title">
+    {
+      lines.map((line, i) => (
+        <span class:list={['line', `line-${i + 1}`, { last: i === lines.length - 1 }]} style={`--i:${i}`}>
+          <span class="rise" style={`--i:${i}`}>{line}</span>
+        </span>
+      ))
+    }
+  </h1>
+
+  <div class="below grid">
+    <p class="intro lead rise" style="--i:2">{brand.heroIntro}</p>
+
+    <nav class="contents" aria-label="Inhalt dieser Seite">
+      <p class="meta meta--soft">Inhalt</p>
+      <ol role="list">
+        {
+          [
+            { label: 'Ausgewählte Arbeiten', href: '#arbeiten' },
+            { label: 'Leistungen', href: '#leistungen' },
+            { label: 'Über mich', href: '#ueber' },
+            { label: 'Kontakt', href: '#kontakt' },
+          ].map((item, i) => (
+            <li>
+              <a class="link-quiet" href={item.href}>
+                <span class="meta">{String(i + 1).padStart(2, '0')}</span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </div>
+
+  <a class="jump meta" href="#arbeiten">
+    <span class="arrow" aria-hidden="true">↓</span> Zu den Arbeiten
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+    padding-bottom: var(--space-section);
+  }
+
+  .topline {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+    row-gap: var(--space-2);
+  }
+  .edition {
+    grid-column: 1 / span 3;
+  }
+  .disciplines {
+    grid-column: 4 / -1;
+    color: var(--color-ink-soft);
+  }
+
+  /* ---- Große Zeile ------------------------------------------------------ */
+  .title {
+    --fit: calc((min(100vw, var(--max-width)) - 2 * var(--margin)) / (var(--line-chars) * 0.42));
+    font-size: min(var(--fs-display), var(--fit));
+    margin-top: clamp(2rem, 1rem + 5vw, 6rem);
+    margin-left: -0.055em; /* optischer Randausgleich */
+  }
+
+  .line {
+    display: block;
+  }
+
+  .line-1 {
+    font-weight: 300;
+  }
+
+  .last {
+    font-weight: 700;
+    padding-left: calc(100% / 12 * 4);
+    margin-top: 0.03em;
+  }
+
+  /* ---- Text und Inhaltsverzeichnis ---------------------------------------- */
+  .below {
+    margin-top: clamp(2.5rem, 1rem + 5vw, 6rem);
+    row-gap: var(--space-7);
+    align-items: end;
+  }
+
+  .intro {
+    grid-column: 5 / span 5;
+    max-width: 24em;
+  }
+
+  .contents {
+    grid-column: 1 / span 3;
+    grid-row: 1;
+  }
+
+  .contents ol {
+    margin-top: var(--space-3);
+    border-top: var(--rule-soft);
+  }
+
+  .contents li {
+    border-bottom: var(--rule-soft);
+  }
+
+  .contents a {
+    display: grid;
+    grid-template-columns: 2.5em 1fr;
+    align-items: baseline;
+    padding-block: var(--space-2);
+    text-underline-offset: 0.25em;
+  }
+
+  .contents a .meta {
+    color: var(--color-ink-soft);
+  }
+
+  .jump {
+    position: absolute;
+    right: var(--margin);
+    bottom: calc(var(--space-section) - 0.25rem);
+    text-decoration: none;
+    display: inline-flex;
+    gap: 0.6em;
+    align-items: baseline;
+  }
+
+  .jump .arrow {
+    color: var(--color-accent);
+    display: inline-block;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .jump:hover .arrow {
+    transform: translateY(0.2em);
+  }
+
+  @media (max-width: 63.99em) {
+    .intro {
+      grid-column: 5 / -1;
+    }
+    .contents {
+      grid-column: 1 / span 4;
+    }
+    .jump {
+      display: none;
+    }
+  }
+
+  /* Mobil: eigenes Layout. Zeilen dürfen umbrechen, jedes Wort steht groß. */
+  @media (max-width: 47.99em) {
+    .hero {
+      padding-top: var(--space-6);
+    }
+    .edition {
+      grid-column: 1 / span 2;
+    }
+    .disciplines {
+      grid-column: 3 / -1;
+    }
+    .title {
+      --fit: calc((100vw - 2 * var(--margin)) / (var(--word-chars) * 0.62));
+      font-size: min(26vw, var(--fit));
+      margin-top: var(--space-7);
+      line-height: 0.88;
+    }
+    .last {
+      padding-left: 0;
+      margin-top: 0.06em;
+    }
+    .intro,
+    .contents {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .below {
+      margin-top: var(--space-6);
+    }
+  }
+</style>

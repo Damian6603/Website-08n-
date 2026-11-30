@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContactBlock from '@/components/ContactBlock.astro';
+import { contact } from '@/config/site';
+---
+
+<BaseLayout title="Kontakt" description={`Projekt anfragen oder einfach Hallo sagen: ${contact.email}`}>
+  <section class="wrap page" aria-label="Kontakt">
+    <div class="grid top meta"><p>Kontakt</p></div>
+    <div class="inner">
+      <ContactBlock headingLevel="h1" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+  }
+  .top {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+  }
+  .top p {
+    grid-column: 1 / -1;
+  }
+  .inner {
+    margin-top: clamp(2rem, 1rem + 4vw, 5rem);
+  }
+</style>

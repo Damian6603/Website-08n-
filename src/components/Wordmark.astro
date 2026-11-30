@@ -1,0 +1,24 @@
+---
+/** Typografische Wortmarke. Ersetzt sich automatisch mit der aktiven Marke. */
+import { brand } from '@/config/site';
+const [a, b] = brand.wordmark;
+---
+
+<span class="wordmark"><span class="a">{a}</span><span class="b">{b}</span></span>
+
+<style>
+  .wordmark {
+    font-family: var(--font-sans);
+    font-size: 1.3125rem;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-stretch: 92%;
+    white-space: nowrap;
+  }
+  .a {
+    font-weight: 400;
+  }
+  .b {
+    font-weight: 750;
+  }
+</style>

@@ -1,0 +1,262 @@
+---
+/**
+ * Setzt die frei kombinierbaren Inhaltsblöcke einer Projektseite.
+ * Neue Blocktypen: Schema in src/content.config.ts erweitern und hier ergänzen.
+ */
+import type { Project } from '@/lib/projects';
+import Media from '../Media.astro';
+import VideoBlock from './VideoBlock.astro';
+import { paragraphs } from '@/lib/text';
+
+interface Props {
+  blocks: Project['data']['blocks'];
+}
+const { blocks } = Astro.props;
+
+const imageSizes = {
+  full: '100vw',
+  wide: '(min-width: 48em) 92vw, 100vw',
+  medium: '(min-width: 48em) 62vw, 100vw',
+  small: '(min-width: 48em) 42vw, 84vw',
+};
+const gallerySizes = {
+  2: '(min-width: 48em) 46vw, 50vw',
+  3: '(min-width: 48em) 30vw, 50vw',
+  4: '(min-width: 48em) 23vw, 50vw',
+};
+---
+
+<div class="blocks">
+  {
+    blocks.map((block) => {
+      switch (block.type) {
+        case 'text':
+          return (
+            <section class="b-text wrap grid">
+              <h2 class="label meta">{block.label}</h2>
+              <div class="content">
+                {block.heading && <p class="heading h3">{block.heading}</p>}
+                <div class="prose">
+                  {paragraphs(block.text).map((p) => (
+                    <p>{p}</p>
+                  ))}
+                </div>
+              </div>
+            </section>
+          );
+        case 'image':
+          return (
+            <div
+              class:list={[
+                'b-image',
+                `size-${block.size}`,
+                `align-${block.align}`,
+                block.size === 'full' ? 'bleed' : 'wrap grid',
+              ]}
+            >
+              <Media {...block.media} sizes={imageSizes[block.size]} class="item" />
+            </div>
+          );
+        case 'pair':
+          return (
+            <div class:list={['b-pair wrap grid', { offset: block.offset }]}>
+              {block.items.map((m) => (
+                <Media {...m} sizes="(min-width: 48em) 46vw, 100vw" class="item" />
+              ))}
+            </div>
+          );
+        case 'gallery':
+          return (
+            <div class="b-gallery wrap" style={`--cols:${block.columns}`}>
+              {block.items.map((m) => (
+                <Media {...m} sizes={gallerySizes[block.columns]} />
+              ))}
+            </div>
+          );
+        case 'video':
+          return (
+            <div class="b-video wrap grid">
+              <div class="item">
+                <VideoBlock {...block} />
+              </div>
+            </div>
+          );
+        case 'statement':
+          return (
+            <div class="b-statement wrap grid">
+              <p class="h2 text">{block.text}</p>
+            </div>
+          );
+        case 'results':
+          return (
+            <section class="b-results wrap grid">
+              <h2 class="label meta">{block.label}</h2>
+              <ul role="list" class="list">
+                {block.items.map((item) => (
+                  <li class="lead">{item}</li>
+                ))}
+              </ul>
+            </section>
+          );
+      }
+    })
+  }
+</div>
+
+<style>
+  .blocks {
+    display: grid;
+    row-gap: var(--space-block);
+  }
+
+  /* Text: Bezeichnung links, Inhalt rechts */
+  .label {
+    grid-column: 1 / span 3;
+    font-weight: 400;
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+    align-self: start;
+  }
+  .content {
+    grid-column: 5 / span 7;
+    display: grid;
+    gap: var(--space-5);
+    border-top: var(--rule-soft);
+    padding-top: var(--space-3);
+  }
+  .heading {
+    font-weight: 500;
+    max-width: 22em;
+  }
+  .b-text,
+  .b-results {
+    margin-block: var(--space-6);
+  }
+
+  /* Bild */
+  .bleed {
+    width: 100%;
+  }
+  .size-wide :global(.item) {
+    grid-column: 1 / -1;
+  }
+  .size-medium.align-left :global(.item) {
+    grid-column: 1 / span 8;
+  }
+  .size-medium.align-center :global(.item) {
+    grid-column: 3 / span 8;
+  }
+  .size-medium.align-right :global(.item) {
+    grid-column: 5 / -1;
+  }
+  .size-small.align-left :global(.item) {
+    grid-column: 1 / span 5;
+  }
+  .size-small.align-center :global(.item) {
+    grid-column: 4 / span 6;
+  }
+  .size-small.align-right :global(.item) {
+    grid-column: 8 / -1;
+  }
+  .bleed :global(figcaption) {
+    padding-inline: var(--margin);
+  }
+
+  /* Bildpaar */
+  .b-pair {
+    row-gap: var(--space-5);
+    align-items: start;
+  }
+  .b-pair :global(.item:first-child) {
+    grid-column: 1 / span 6;
+  }
+  .b-pair :global(.item:last-child) {
+    grid-column: 7 / span 6;
+  }
+  .b-pair.offset :global(.item:first-child) {
+    grid-column: 1 / span 5;
+  }
+  .b-pair.offset :global(.item:last-child) {
+    grid-column: 7 / span 6;
+    margin-top: 28%;
+  }
+
+  /* Galerie */
+  .b-gallery {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: var(--gutter);
+    align-items: start;
+  }
+
+  /* Video */
+  .b-video .item {
+    grid-column: 1 / -1;
+  }
+
+  /* Statement */
+  .b-statement .text {
+    grid-column: 2 / span 10;
+    font-weight: 400;
+    max-width: 18em;
+    margin-block: var(--space-6);
+  }
+
+  /* Ergebnisse */
+  .list {
+    grid-column: 5 / span 7;
+    border-top: var(--rule-soft);
+  }
+  .list li {
+    border-bottom: var(--rule-soft);
+    padding-block: var(--space-4);
+  }
+
+  @media (max-width: 63.99em) {
+    .label {
+      grid-column: 1 / span 4;
+    }
+    .content,
+    .list {
+      grid-column: 5 / -1;
+    }
+  }
+
+  /* Mobil: eigener Rhythmus mit wechselnden Einzügen */
+  @media (max-width: 47.99em) {
+    .label,
+    .content,
+    .list {
+      grid-column: 1 / -1;
+    }
+    .label {
+      margin-bottom: var(--space-4);
+    }
+    .size-medium :global(.item),
+    .size-wide :global(.item) {
+      grid-column: 1 / -1 !important;
+    }
+    .size-small.align-left :global(.item),
+    .size-small.align-center :global(.item) {
+      grid-column: 1 / span 5 !important;
+    }
+    .size-small.align-right :global(.item) {
+      grid-column: 2 / -1 !important;
+    }
+    .b-pair :global(.item:first-child),
+    .b-pair.offset :global(.item:first-child) {
+      grid-column: 1 / span 5;
+    }
+    .b-pair :global(.item:last-child),
+    .b-pair.offset :global(.item:last-child) {
+      grid-column: 2 / -1;
+      margin-top: 0;
+    }
+    .b-gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .b-statement .text {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

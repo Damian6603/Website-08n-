@@ -1,0 +1,94 @@
+---
+import ContactForm from './ContactForm.astro';
+import { contact } from '@/config/site';
+
+interface Props {
+  headingLevel?: 'h1' | 'h2';
+}
+const { headingLevel: H = 'h2' } = Astro.props;
+---
+
+<div class="contact">
+  <H class="headline"><span class="l1">Was machen wir</span> <span class="l2">zusammen?</span></H>
+  <div class="grid body">
+    <div class="direct">
+      <p class="meta meta--soft">Direkt</p>
+      <p class="email h3"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+      {contact.phone && <p class="phone"><a class="link-quiet" href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a></p>}
+      <p class="note">
+        Erzähl mir kurz, worum es geht. Eine fertige Ausschreibung brauchst du dafür nicht.{' '}
+        {contact.responseNote}
+      </p>
+    </div>
+    <div class="form-wrap">
+      <p class="meta meta--soft form-label">Oder über das Formular</p>
+      <ContactForm />
+    </div>
+  </div>
+</div>
+
+<style>
+  .headline {
+    font-size: clamp(3rem, 0.6rem + 9.2vw, 11.5rem);
+    line-height: 0.92;
+    letter-spacing: var(--track-display);
+    font-weight: 500;
+    margin-left: -0.05em;
+  }
+  .headline span {
+    display: block;
+  }
+  .l2 {
+    padding-left: calc(100% / 12 * 4);
+  }
+  @media (max-width: 47.99em) {
+    .headline {
+      font-size: clamp(2.75rem, 13.5vw, 5rem);
+    }
+    .l2 {
+      padding-left: 0;
+    }
+  }
+  .body {
+    margin-top: var(--space-block);
+    row-gap: var(--space-8);
+  }
+  .direct {
+    grid-column: 1 / span 5;
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+  .email {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .email a {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.14em;
+  }
+  .note {
+    max-width: 26em;
+    color: var(--color-ink-soft);
+    margin-top: var(--space-3);
+  }
+  .form-wrap {
+    grid-column: 7 / -1;
+  }
+  .form-label {
+    margin-bottom: var(--space-5);
+  }
+  @media (max-width: 63.99em) {
+    .direct {
+      grid-column: 1 / -1;
+    }
+    .form-wrap {
+      grid-column: 1 / span 10;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .form-wrap {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

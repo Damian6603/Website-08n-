@@ -1,0 +1,83 @@
+---
+# VORLAGE FÜR EIN NEUES PROJEKT
+# 1. Diese Datei kopieren und umbenennen, z. B. „kaffeeroesterei-muster.md“.
+#    Der Dateiname wird zur Adresse: /arbeiten/kaffeeroesterei-muster
+# 2. Bilder in src/assets/projekte/<projektname>/ ablegen.
+# 3. Felder ausfüllen, nicht benötigte Blöcke löschen.
+
+title: Projektname
+client: Name des Auftraggebers
+year: 2026
+services: [branding, grafikdesign]   # Slugs aus src/config/services.ts:
+                                     # branding, grafikdesign, fotografie, social-media, web
+summary: Ein bis zwei Sätze für Übersichten und Suchmaschinen.
+order: 10            # kleinere Zahl = weiter vorn
+featured: true       # auf der Startseite zeigen
+hidden: false        # true = ausblenden, ohne zu löschen
+placeholder: false   # true = sichtbar als Platzhalter markiert
+
+cover:
+  src: ../../assets/projekte/projektname/cover.jpg
+  alt: Was auf dem Bild zu sehen ist, in einem Satz
+  ratio: 16/9        # optional; ohne Angabe gilt das Bildformat bzw. der Rhythmus der Übersicht
+
+teaser:              # optional: Darstellung in der Übersicht
+  size: large        # large | medium | small
+  align: left        # left | center | right
+
+credits:             # optional
+  - "Text: Name"
+link: https://example.com   # optional
+
+blocks:
+  - type: text
+    label: Ausgangssituation
+    heading: Optionale Zwischenüberschrift
+    text: |
+      Absätze durch eine Leerzeile trennen.
+
+      Zweiter Absatz.
+
+  - type: image
+    size: wide       # full (randabfallend) | wide | medium | small
+    align: center    # left | center | right (für medium und small)
+    media:
+      src: ../../assets/projekte/projektname/01.jpg
+      alt: Bildbeschreibung
+      ratio: 3/2     # optional
+      caption: Optionale Bildunterschrift
+
+  - type: pair
+    offset: true     # zweites Bild versetzt
+    items:
+      - src: ../../assets/projekte/projektname/02.jpg
+        alt: Bildbeschreibung
+      - src: ../../assets/projekte/projektname/03.jpg
+        alt: Bildbeschreibung
+
+  - type: gallery
+    columns: 3       # 2 | 3 | 4
+    items:
+      - src: ../../assets/projekte/projektname/04.jpg
+        alt: Bildbeschreibung
+      - src: ../../assets/projekte/projektname/05.jpg
+        alt: Bildbeschreibung
+
+  - type: video
+    title: Beschreibung des Videos
+    src: /videos/projektname.mp4          # Datei in /public/videos/
+    # embed: https://vimeo.com/123456789  # alternativ YouTube oder Vimeo
+    poster: ../../assets/projekte/projektname/poster.jpg
+    ratio: 16/9
+
+  - type: statement
+    text: Ein Satz, der die Idee auf den Punkt bringt.
+
+  - type: results
+    label: Ergebnis
+    items:
+      - Nur echte, belegbare Ergebnisse.
+---
+
+Projektbeschreibung: ein kurzer Absatz, der das Projekt zusammenfasst.
+Hier ist normales Markdown möglich (**fett**, Links, Listen).

@@ -1,0 +1,61 @@
+---
+/** Kopf einer Unterseite: Bezeichnung, große Überschrift, optionaler Einleitungstext. */
+interface Props {
+  label: string;
+  title: string;
+  intro?: string;
+}
+const { label, title, intro } = Astro.props;
+---
+
+<header class="page-header wrap">
+  <div class="grid top">
+    <p class="meta label">{label}</p>
+  </div>
+  <h1 class="h1 title"><span class="rise">{title}</span></h1>
+  {intro && (
+    <div class="grid">
+      <p class="lead intro rise" style="--i:1">{intro}</p>
+    </div>
+  )}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+    padding-bottom: var(--space-block);
+  }
+  .top {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+  }
+  .label {
+    grid-column: 1 / -1;
+  }
+  .title {
+    font-weight: 500;
+    margin-top: clamp(2rem, 1rem + 4vw, 5rem);
+    margin-left: -0.05em;
+    max-width: 14ch;
+  }
+  .title .rise {
+    display: inline-block;
+  }
+  .intro {
+    grid-column: 5 / span 6;
+    margin-top: var(--space-7);
+    max-width: 26em;
+  }
+  @media (max-width: 63.99em) {
+    .intro {
+      grid-column: 3 / -1;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .intro {
+      grid-column: 1 / -1;
+      margin-top: var(--space-5);
+    }
+  }
+</style>

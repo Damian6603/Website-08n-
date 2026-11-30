@@ -1,0 +1,44 @@
+---
+/** Einfache Statusseite (z. B. nach dem Formularversand ohne JavaScript). */
+interface Props {
+  label: string;
+  title: string;
+}
+const { label, title } = Astro.props;
+---
+
+<section class="wrap notice">
+  <div class="grid top meta"><p>{label}</p></div>
+  <h1 class="h1 title">{title}</h1>
+  <div class="grid"><div class="text lead"><slot /></div></div>
+</section>
+
+<style>
+  .notice {
+    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+  }
+  .top {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+  }
+  .top p {
+    grid-column: 1 / -1;
+  }
+  .title {
+    font-weight: 500;
+    margin-top: clamp(2rem, 1rem + 4vw, 5rem);
+    max-width: 14ch;
+  }
+  .text {
+    grid-column: 5 / span 6;
+    margin-top: var(--space-7);
+    display: grid;
+    gap: var(--space-4);
+    max-width: 26em;
+  }
+  @media (max-width: 63.99em) {
+    .text {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+# Kopieren nach .dev.vars für lokale Tests mit „wrangler pages dev“.
+# .dev.vars wird nicht ins Repository übernommen.
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxx
+CONTACT_TO=hallo@deine-domain.de
+CONTACT_FROM=Website <formular@deine-domain.de>
+# TURNSTILE_SECRET=

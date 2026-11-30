@@ -1,0 +1,55 @@
+---
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { contact, person, brand } from '@/config/site';
+---
+
+<LegalLayout title="Impressum" draft={true}>
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <address>
+    <p>
+      {person.name}<br />
+      {brand.name !== person.name && <>{brand.name}<br /></>}
+      [Straße und Hausnummer]<br />
+      [Postleitzahl und Ort]<br />
+      [Land]
+    </p>
+  </address>
+
+  <h2>Kontakt</h2>
+  <p>
+    E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a><br />
+    Telefon: {contact.phone || '[Telefonnummer]'}
+  </p>
+
+  <h2>Umsatzsteuer</h2>
+  <p>
+    Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz: [USt-IdNr., falls vorhanden.
+    Bei Kleinunternehmerregelung diesen Abschnitt entfernen oder anpassen.]
+  </p>
+
+  <h2>Berufsbezeichnung</h2>
+  <p>[Staatlich geprüfter Grafikdesigner, verliehen in: Bundesland. Angabe prüfen.]</p>
+
+  <h2>Verantwortlich für den Inhalt</h2>
+  <p>{person.name}, Anschrift wie oben.</p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>
+    Ich bin nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
+    Verbraucherschlichtungsstelle teilzunehmen. [Angabe prüfen.]
+  </p>
+
+  <h2>Haftung für Links</h2>
+  <p>
+    Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss
+    habe. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber
+    verantwortlich.
+  </p>
+
+  <h2>Urheberrecht</h2>
+  <p>
+    Die Inhalte dieser Website, insbesondere Texte, Fotografien und Gestaltung, unterliegen dem
+    deutschen Urheberrecht. Jede Verwertung außerhalb der Grenzen des Urheberrechts bedarf der
+    schriftlichen Zustimmung.
+  </p>
+</LegalLayout>

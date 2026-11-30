@@ -1,0 +1,228 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Media from '@/components/Media.astro';
+import CaseBlocks from '@/components/case/CaseBlocks.astro';
+import { getProjects, projectUrl, serviceLabels, pad, type Project } from '@/lib/projects';
+import { brand } from '@/config/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      index,
+      next: projects[(index + 1) % projects.length],
+      total: projects.length,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  index: number;
+  next: Project;
+  total: number;
+}
+
+const { project, index, next, total } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+
+const ogImage = data.cover.src
+  ? (await getImage({ src: data.cover.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src
+  : undefined;
+
+const facts = [
+  { label: 'Auftraggeber', value: data.client },
+  { label: 'Jahr', value: data.year },
+  { label: 'Leistungen', value: serviceLabels(project).join(', ') },
+  ...(data.credits.length ? [{ label: 'Beteiligt', value: data.credits.join(', ') }] : []),
+];
+---
+
+<BaseLayout
+  title={data.seo.title ?? data.title}
+  description={data.seo.description ?? data.summary}
+  image={ogImage}
+  type="article"
+  noindex={data.placeholder}
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: data.title,
+    description: data.summary,
+    dateCreated: data.year,
+    creator: { '@type': 'Organization', name: brand.name },
+  }}
+>
+  <article>
+    <header class="case-head wrap">
+      <div class="grid top meta">
+        <a class="link-quiet back" href="/arbeiten">← Arbeiten</a>
+        <span class="count">{pad(index + 1)} / {pad(total)}</span>
+      </div>
+
+      <h1 class="h1 title"><span class="rise">{data.title}</span></h1>
+
+      <div class="grid intro-grid">
+        <dl class="facts">
+          {facts.map((f) => (
+            <div>
+              <dt class="meta meta--soft">{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+          {data.link && (
+            <div>
+              <dt class="meta meta--soft">Online</dt>
+              <dd><a href={data.link} rel="noopener" target="_blank">{new URL(data.link).hostname.replace(/^www\./, '')}</a></dd>
+            </div>
+          )}
+        </dl>
+        <div class="description">
+          {data.placeholder && <p class="placeholder-note">Platzhalter: Alle Inhalte dieses Projekts sind vorläufig.</p>}
+          <div class="lead summary prose"><Content /></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="cover wrap">
+      <Media src={data.cover.src} alt={data.cover.alt} ratio={data.cover.ratio ?? '16/9'} caption={data.cover.caption} sizes="(min-width: 48em) 92vw, 100vw" eager />
+    </div>
+
+    <div class="body">
+      <CaseBlocks blocks={data.blocks} />
+    </div>
+  </article>
+
+  {next.id !== project.id && (
+    <nav class="next wrap" aria-label="Nächstes Projekt">
+      <a href={projectUrl(next)} class="next-link">
+        <span class="meta next-label">Nächstes Projekt <span aria-hidden="true">→</span></span>
+        <span class="h1 next-title">{next.data.title}</span>
+        <span class="meta meta--soft next-meta">{serviceLabels(next).join(', ')} · {next.data.year}</span>
+      </a>
+    </nav>
+  )}
+</BaseLayout>
+
+<style>
+  .case-head {
+    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+  }
+  .top {
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+  }
+  .back {
+    grid-column: 1 / span 4;
+  }
+  .count {
+    grid-column: 9 / -1;
+    justify-self: end;
+    color: var(--color-ink-soft);
+  }
+  .title {
+    font-weight: 500;
+    margin-top: clamp(2rem, 1rem + 4vw, 5rem);
+    margin-left: -0.05em;
+    max-width: 16ch;
+  }
+  .title .rise {
+    display: inline-block;
+  }
+  .intro-grid {
+    margin-top: var(--space-block);
+    row-gap: var(--space-7);
+  }
+  .facts {
+    grid-column: 1 / span 4;
+    display: grid;
+    align-content: start;
+  }
+  .facts > div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: var(--space-3);
+    align-items: baseline;
+    border-top: var(--rule-soft);
+    padding-block: var(--space-3);
+  }
+  .facts > div:last-child {
+    border-bottom: var(--rule-soft);
+  }
+  .description {
+    grid-column: 6 / span 6;
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+  .summary :global(p) {
+    max-width: 26em;
+  }
+  .cover {
+    margin-top: var(--space-block);
+  }
+  .body {
+    margin-top: var(--space-block);
+  }
+
+  .next {
+    margin-top: var(--space-section);
+  }
+  .next-link {
+    display: grid;
+    gap: var(--space-4);
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+    text-decoration: none;
+  }
+  .next-title {
+    font-weight: 500;
+    margin-top: var(--space-6);
+    max-width: 16ch;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.1em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color var(--duration-fast) var(--ease);
+  }
+  .next-link:hover .next-title,
+  .next-link:focus-visible .next-title {
+    text-decoration-color: var(--color-accent);
+  }
+  .next-label span {
+    display: inline-block;
+    transition: transform var(--duration) var(--ease);
+  }
+  .next-link:hover .next-label span {
+    transform: translateX(0.3em);
+  }
+
+  @media (max-width: 63.99em) {
+    .facts {
+      grid-column: 1 / span 5;
+    }
+    .description {
+      grid-column: 7 / -1;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .facts,
+    .description {
+      grid-column: 1 / -1;
+    }
+    .description {
+      grid-row: 1;
+    }
+    .facts > div {
+      grid-template-columns: 7rem 1fr;
+    }
+    .cover {
+      padding-inline: 0;
+    }
+  }
+</style>

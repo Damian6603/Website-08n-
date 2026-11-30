@@ -1,0 +1,148 @@
+---
+/**
+ * Typografische Übersicht der Leistungen: Nummer, Titel, Kurztext.
+ * Bewusst ohne Icons. `detailed` zeigt zusätzlich Beschreibung und Liste.
+ */
+import { services } from '@/config/services';
+import { pad } from '@/lib/projects';
+
+interface Props {
+  detailed?: boolean;
+}
+const { detailed = false } = Astro.props;
+---
+
+<ol role="list" class:list={['services', { detailed }]}>
+  {
+    services.map((service, i) => (
+      <li class="row grid" id={detailed ? service.slug : undefined}>
+        <span class="num meta">{pad(i + 1)}</span>
+        <h3 class="title h3">
+          {detailed ? service.title : (
+            <a class="link-quiet stretch" href={`/leistungen#${service.slug}`}>{service.title}</a>
+          )}
+        </h3>
+        {detailed ? (
+          <div class="body">
+            <p class="lead-ish">{service.description}</p>
+            <ul role="list" class="items meta">
+              {service.items.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        ) : (
+          <p class="summary">{service.summary}</p>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .services {
+    counter-reset: none;
+  }
+
+  .row {
+    position: relative;
+    border-top: var(--rule-soft);
+    padding-block: var(--space-5) var(--space-6);
+    align-items: baseline;
+    row-gap: var(--space-3);
+  }
+
+  .row:last-child {
+    border-bottom: var(--rule-soft);
+  }
+
+  .num {
+    grid-column: 1 / span 1;
+    color: var(--color-ink-soft);
+    transition: color var(--duration-fast) var(--ease);
+  }
+
+  .title {
+    grid-column: 2 / span 5;
+    font-weight: 500;
+  }
+
+  .summary {
+    grid-column: 8 / span 4;
+    color: var(--color-ink-soft);
+    max-width: 26em;
+  }
+
+  .stretch {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+  }
+
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .row:hover .num {
+    color: var(--color-accent);
+  }
+  .row:hover .stretch {
+    text-decoration-color: var(--color-accent);
+  }
+
+  /* Ausführliche Variante (Leistungsseite) */
+  .detailed .row {
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .detailed .title {
+    font-size: var(--fs-h2);
+    letter-spacing: var(--track-heading);
+    grid-column: 2 / span 6;
+  }
+
+  .body {
+    grid-column: 8 / -1;
+    display: grid;
+    gap: var(--space-5);
+    padding-top: 0.6em;
+  }
+
+  .lead-ish {
+    max-width: 30em;
+  }
+
+  .items {
+    border-top: var(--rule-soft);
+  }
+
+  .items li {
+    border-bottom: var(--rule-soft);
+    padding-block: var(--space-2);
+  }
+
+  @media (max-width: 63.99em) {
+    .title,
+    .detailed .title {
+      grid-column: 2 / span 6;
+    }
+    .summary,
+    .body {
+      grid-column: 2 / -1;
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    .num {
+      grid-column: 1 / -1;
+    }
+    .title,
+    .detailed .title,
+    .summary,
+    .body {
+      grid-column: 1 / -1;
+    }
+    .row {
+      row-gap: var(--space-2);
+    }
+  }
+</style>

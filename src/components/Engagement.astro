@@ -1,0 +1,77 @@
+---
+/** Zwei Wege der Zusammenarbeit, jeweils mit direktem Weg zur Anfrage. */
+import { engagementModels } from '@/config/services';
+---
+
+<div class="engagement grid">
+  <p class="intro h3">Ein einzelnes Projekt oder eine längere Zusammenarbeit. Beides ist möglich.</p>
+  {
+    engagementModels.map((model) => (
+      <div class="model">
+        <h3 class="meta label">{model.label}</h3>
+        <p>{model.text}</p>
+        <a class="cta" href={`/kontakt?anliegen=${model.topic}#formular`}>
+          {model.cta}<span aria-hidden="true"> →</span>
+        </a>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .engagement {
+    row-gap: var(--space-7);
+  }
+  .intro {
+    grid-column: 2 / span 6;
+    font-weight: 400;
+  }
+  .model {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    grid-column: span 3;
+    max-width: 24em;
+  }
+  .model:nth-of-type(1) {
+    grid-column: 7 / span 3;
+  }
+  .model:nth-of-type(2) {
+    grid-column: 10 / span 3;
+  }
+  .label {
+    font-weight: 500;
+    border-top: var(--rule);
+    padding-top: var(--space-3);
+  }
+  .cta {
+    justify-self: start;
+    font-weight: 500;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 79.99em) {
+    .intro {
+      grid-column: 2 / span 10;
+    }
+    .model:nth-of-type(1) {
+      grid-column: 2 / span 5;
+    }
+    .model:nth-of-type(2) {
+      grid-column: 7 / span 5;
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    .engagement {
+      row-gap: var(--space-6);
+    }
+    .intro,
+    .model:nth-of-type(1),
+    .model:nth-of-type(2) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
