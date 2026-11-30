@@ -1,7 +1,9 @@
 ---
 /**
- * Startseite als Stapel gepunkteter Blätter. Jedes Blatt bleibt beim Scrollen
+ * Startseite als Stapel von Blättern. Jedes Blatt bleibt beim Scrollen
  * liegen, das nächste gleitet darüber (siehe components/marker/MarkerTrail.astro).
+ * Reihenfolge, Reiter, Papier, Überschriften und Sichtbarkeit der Blätter:
+ * src/data/home.json (im Admin-Panel unter „Startseite“).
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/Hero.astro';
@@ -13,106 +15,121 @@ import AboutTeaser from '@/components/AboutTeaser.astro';
 import ContactBlock from '@/components/ContactBlock.astro';
 import NoList from '@/components/NoList.astro';
 import SheetIndex from '@/components/marker/SheetIndex.astro';
-import { noes } from '@/config/noes';
-import { homeSheets } from '@/config/sheets';
+import { homeSections, homeSheets } from '@/config/sheets';
 import { getFeaturedProjects, getProjects } from '@/lib/projects';
 
 const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
-const sections = homeSheets;
+const pad = (n: number) => String(n).padStart(2, '0');
+const paperClass = {
+  paper: '',
+  dotted: 'dotted',
+  dark: 'sheet--dark',
+  white: 'sheet--white',
+  stone: 'sheet--stone',
+} as const;
 ---
 
 <BaseLayout sheet={false}>
-  <SheetIndex items={[...sections]} />
-  <div class="stack">
-    <section class="sheet dotted hero-sheet" id="start" aria-labelledby="hero-title">
-      <a class="sheet-tab" href="#start" style="--tab-i:0" tabindex="-1" aria-hidden="true"><span>01</span><b>Hallo</b></a>
-      <Hero />
-    </section>
-
-    <section class="sheet" id="anders" aria-labelledby="h-anders">
-      <a class="sheet-tab" href="#anders" style="--tab-i:1" tabindex="-1" aria-hidden="true"><span>02</span><b>08/15? Nö.</b></a>
-      <div class="wrap">
-        <div class="reveal">
-          <SectionHead compact number="01" label="08/15? Nö." title={noes.title} mark="nicht" markType="circle" id="h-anders" />
-        </div>
-        <div class="after-head">
-          <NoList />
-        </div>
-      </div>
-    </section>
-
-    <section class="sheet sheet--dark" id="leistungen" aria-labelledby="h-leistungen">
-      <a class="sheet-tab" href="#leistungen" style="--tab-i:2" tabindex="-1" aria-hidden="true"><span>03</span><b>Leistungen</b></a>
-      <div class="wrap">
-        <div class="reveal">
-          <SectionHead
-            compact
-            number="02"
-            label="Leistungen"
-            title="Was ich für dich mache"
-            mark="dich"
-            id="h-leistungen"
-            link={{ href: '/leistungen', label: 'Alle Leistungen' }}
-          />
-        </div>
-        <div class="after-head reveal">
-          <ServiceList />
-        </div>
-        <div class="after-block reveal">
-          <Engagement />
-        </div>
-      </div>
-    </section>
-
-    <section class="sheet sheet--white" id="arbeiten" aria-labelledby="h-arbeiten">
-      <a class="sheet-tab" href="#arbeiten" style="--tab-i:3" tabindex="-1" aria-hidden="true"><span>04</span><b>Portfolio</b></a>
-      <div class="wrap">
-        <div class="reveal">
-          <SectionHead
-            compact
-            number="03"
-            label="Portfolio"
-            title="Ein paar Arbeiten"
-            mark="Arbeiten"
-            id="h-arbeiten"
-            link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
-          />
-        </div>
-        <div class="after-head reveal">
-          <ProjectCards projects={projects.slice(0, 3)} columns={3} />
-        </div>
-        <p class="all reveal">
-          <a href="/arbeiten" class="btn">Alle {total} Projekte ansehen <span class="arrow" aria-hidden="true">→</span></a>
-        </p>
-      </div>
-    </section>
-
-    <section class="sheet sheet--stone" id="ueber" aria-labelledby="h-ueber">
-      <a class="sheet-tab" href="#ueber" style="--tab-i:4" tabindex="-1" aria-hidden="true"><span>05</span><b>Über mich</b></a>
-      <div class="wrap">
-        <SectionHead compact number="04" label="Über mich" id="h-ueber" />
-        <div class="after-head reveal">
-          <AboutTeaser portrait={false} />
-        </div>
-      </div>
-    </section>
-
-    <section class="sheet dotted" id="kontakt" aria-labelledby="h-kontakt">
-      <a class="sheet-tab" href="#kontakt" style="--tab-i:5" tabindex="-1" aria-hidden="true"><span>06</span><b>Kontakt</b></a>
-      <div class="wrap">
-        <SectionHead compact number="05" label="Kontakt" id="h-kontakt" />
-        <div class="after-head">
-          <ContactBlock />
-        </div>
-      </div>
-    </section>
+  <SheetIndex items={homeSheets} />
+  <div class="stack" style={`--tab-n:${Math.max(1, homeSections.length - 1)}`}>
+    {
+      homeSections.map((s, i) => {
+        const hid = s.type === 'hero' ? 'hero-title' : `h-${s.id}`;
+        return (
+          <section
+            class:list={['sheet', paperClass[s.paper] ?? '', { 'hero-sheet': s.type === 'hero' }]}
+            id={s.id}
+            aria-labelledby={hid}
+          >
+            <a class="sheet-tab" href={`#${s.id}`} style={`--tab-i:${i}`} tabindex="-1" aria-hidden="true">
+              <span>{pad(i + 1)}</span>
+              <b>{s.tab}</b>
+            </a>
+            {s.type === 'hero' && <Hero />}
+            {s.type !== 'hero' && (
+              <div class="wrap">
+                {s.type === 'noes' && (
+                  <>
+                    <div class="reveal">
+                      <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
+                    </div>
+                    <div class="after-head">
+                      <NoList />
+                    </div>
+                  </>
+                )}
+                {s.type === 'services' && (
+                  <>
+                    <div class="reveal">
+                      <SectionHead
+                        compact
+                        label={s.tab}
+                        title={s.title}
+                        mark={s.mark}
+                        markType={s.markType}
+                        id={hid}
+                        link={{ href: '/leistungen', label: s.linkLabel || 'Alle Leistungen' }}
+                      />
+                    </div>
+                    <div class="after-head reveal">
+                      <ServiceList />
+                    </div>
+                    <div class="after-block reveal">
+                      <Engagement />
+                    </div>
+                  </>
+                )}
+                {s.type === 'work' && (
+                  <>
+                    <div class="reveal">
+                      <SectionHead
+                        compact
+                        label={s.tab}
+                        title={s.title}
+                        mark={s.mark}
+                        markType={s.markType}
+                        id={hid}
+                        link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
+                      />
+                    </div>
+                    <div class="after-head reveal">
+                      <ProjectCards projects={projects.slice(0, s.count || 3)} columns={3} />
+                    </div>
+                    <p class="all reveal">
+                      <a href="/arbeiten" class="btn">
+                        Alle {total} Projekte ansehen <span class="arrow" aria-hidden="true">→</span>
+                      </a>
+                    </p>
+                  </>
+                )}
+                {s.type === 'about' && (
+                  <>
+                    <SectionHead compact label={s.tab} id={hid} />
+                    <div class="after-head reveal">
+                      <AboutTeaser portrait={false} heading={s.title} />
+                    </div>
+                  </>
+                )}
+                {s.type === 'contact' && (
+                  <>
+                    <SectionHead compact label={s.tab} id={hid} />
+                    <div class="after-head">
+                      <ContactBlock />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      })
+    }
   </div>
 </BaseLayout>
 
 <style>
   .stack {
-    --tab-n: 5;
     padding-top: calc(var(--tab-h) + var(--sheet-inset));
   }
   @media (max-width: 63.99em) {

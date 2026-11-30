@@ -1,94 +1,14 @@
 /**
  * Texte für „Über mich“ (Startseite und Über-Seite).
- * Persönlich, direkt, ohne Floskeln. Platzhalter sind markiert.
+ * Inhalte: src/data/about.json (im Admin-Panel unter „Über mich“).
  */
-import { brand, person } from './site';
+import { person } from './site';
+import data from '@/data/about.json';
 import portrait from '@/assets/portrait.jpg';
 
 export const about = {
-  /** Porträt: Bild in src/assets/ ablegen und hier importieren, z. B.
-   *  import portrait from '@/assets/portrait.jpg';  →  portrait: portrait
-   *  Solange leer, erscheint ein Platzhalter. */
+  /** Porträt: Bild in src/assets/ ablegen und hier importieren. */
   portrait: portrait as ImageMetadata | undefined,
   portraitAlt: `Porträt von ${person.name}`,
-
-  heading: 'Hallo, ich bin Damian.',
-
-  lead: 'Grafikdesigner mit Erfahrung in Print, Web und Social Media. Dazu kommen Fotografie, Video und Schnitt. Für mich gehört das zusammen, und ich mache am liebsten alles davon.',
-
-  body: [
-    'Mich interessiert, warum etwas so aussieht, wie es aussieht. Bevor ich loslege, will ich verstehen, wer hinter einem Projekt steht und wen es erreichen soll. Dann wird es genau: Schrift, Raster, Bild, Text.',
-    'Ich arbeite gern selbstständig und genauso gern im Team. Neben der Gestaltung plane und organisiere ich Events, vom ersten Plakat bis zum Ablauf vor Ort.',
-  ],
-
-  /** Haltung in eigenen Worten (aus dem Portfolio). */
-  quote:
-    'Ich glaube nicht an Gestaltung ohne Sinn. Gute Ideen entstehen dort, wo Strategie, Ästhetik und echte Geschichten aufeinandertreffen.',
-
-  /** Arbeitsweise (aus dem Portfolio). */
-  principles: [
-    {
-      title: 'Strategisch',
-      text: 'Ich denke Gestaltung nicht nur visuell, sondern ganzheitlich. Jede Entscheidung folgt einem Ziel: klar, nachvollziehbar und mit Blick auf Wirkung, Zielgruppe und Marke.',
-    },
-    {
-      title: 'Kreativ',
-      text: 'Ich denke anders, stelle Fragen und suche Wege abseits von Standards. So entstehen Ideen, die überraschen, Charakter haben und im Kopf bleiben.',
-    },
-    {
-      title: 'Wirksam',
-      text: 'Design muss funktionieren. Mein Anspruch ist es, Lösungen zu schaffen, die nicht nur gut aussehen, sondern sichtbar etwas bewegen.',
-    },
-    {
-      title: 'Durchdacht',
-      text: 'Gute Gestaltung steckt im Detail. Von der ersten Idee bis zur Umsetzung hat jedes Element einen Zweck. Nichts ist zufällig.',
-    },
-  ],
-
-  /** Haltung zu KI (aus dem Portfolio). */
-  ai: {
-    heading: 'Und KI?',
-    text: [
-      'Künstliche Intelligenz nutze ich gezielt, um zeitintensive Fleißarbeiten effizienter umzusetzen und Prozesse für Kundinnen und Kunden wirtschaftlicher zu gestalten. Dadurch lassen sich Zeit und Kosten reduzieren, ohne Kompromisse bei Qualität und Individualität.',
-      'Der kreative Kern meiner Arbeit bleibt dabei unverändert: Konzepte, Ideen, Gestaltungssysteme und gestalterische Entscheidungen entstehen vollständig aus meinem eigenen kreativen Prozess. KI dient ausschließlich als unterstützendes Werkzeug, nicht als kreative Instanz.',
-    ],
-  },
-
-  /** Werkzeuge (aus dem Portfolio). */
-  tools: [
-    'Adobe Illustrator',
-    'Adobe Photoshop',
-    'Adobe InDesign',
-    'Adobe Lightroom',
-    'Affinity Publisher',
-    'Affinity Designer',
-    'Figma',
-    'Shopify',
-    'DaVinci Resolve',
-    'Microsoft Office',
-    'Meta Business Suite',
-  ],
-
-  /** Rollen, wie im Portfolio genannt. */
-  roles: ['Grafikdesigner', 'Fotograf', 'Marketingmanager'],
-
-  /** Weitere Absätze für die Über-Seite. */
-  background: {
-    heading: 'Werdegang',
-    text: 'Gelernt habe ich Gestaltung an der Akademie für Kommunikation, parallel dazu habe ich schon selbstständig für Kunden gearbeitet. Heute verbinde ich Grafik, Fotografie und Marketing, im Studio und direkt in Unternehmen.',
-    /** Stationen aus dem Lebenslauf, neueste zuerst. */
-    stations: [
-      { period: 'seit 10/2026', place: 'Förderverein für krebskranke Kinder e. V. Freiburg', role: 'Social Media Manager' },
-      { period: '2025 – 2026', place: 'Edelpink & Goldgrün', role: 'Marketingmanager (B2B)' },
-      { period: '2025 – 2026', place: 'Foto Raabe GmbH', role: 'Fotograf im Außendienst' },
-      { period: '2022 – 2025', place: 'Akademie für Kommunikation', role: 'Ausbildung zum staatlich geprüften Grafikdesigner' },
-      { period: '2022 – 2025', place: 'IMATE', role: 'Selbstständiger Grafiker und Marketingmanager' },
-    ],
-  },
-
-  /** Ausblick, ehrlich formuliert: heute eine Person, später vielleicht mehr. */
-  studio: {
-    heading: 'Studio heißt hier: eine Person.',
-    text: `${brand.name} ist keine Agentur mit Abteilungen. Hinter dem Namen stehe ich, und du weißt immer, wer an deinem Projekt arbeitet. Wenn das Studio wächst, steht es hier.`,
-  },
+  ...data,
 };

@@ -1,0 +1,39 @@
+{
+  "sections": [
+    { "type": "hero", "id": "start", "tab": "Hallo", "paper": "dotted", "visible": true },
+    {
+      "type": "noes",
+      "id": "anders",
+      "tab": "08/15? Nö.",
+      "paper": "paper",
+      "visible": true,
+      "title": "Was du bei mir nicht bekommst.",
+      "mark": "nicht",
+      "markType": "circle"
+    },
+    {
+      "type": "services",
+      "id": "leistungen",
+      "tab": "Leistungen",
+      "paper": "dark",
+      "visible": true,
+      "title": "Was ich für dich mache",
+      "mark": "dich",
+      "markType": "underline",
+      "linkLabel": "Alle Leistungen"
+    },
+    {
+      "type": "work",
+      "id": "arbeiten",
+      "tab": "Portfolio",
+      "paper": "white",
+      "visible": true,
+      "title": "Ein paar Arbeiten",
+      "mark": "Arbeiten",
+      "markType": "underline",
+      "count": 3
+    },
+    { "type": "about", "id": "ueber", "tab": "Über mich", "paper": "stone", "visible": true, "title": "So arbeite ich." },
+    { "type": "contact", "id": "kontakt", "tab": "Kontakt", "paper": "dotted", "visible": true }
+  ]
+}

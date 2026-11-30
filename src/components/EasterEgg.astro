@@ -1,0 +1,241 @@
+---
+/**
+ * Easter Egg: Wer irgendwo auf der Seite „0815“ tippt (oder im Einstieg auf
+ * das kleine „nö“ klickt), bekommt ein Blatt auf den Tisch geworfen.
+ * Darauf steht 08/15, der Korrekturstift streicht die 15 und notiert „nö“.
+ * Ein Klick, Esc oder ein paar Sekunden Warten werfen das Blatt wieder weg.
+ */
+---
+
+<script>
+  const SECRET = '0815';
+  let typed = '';
+  let open = false;
+
+  const show = () => {
+    if (open) return;
+    open = true;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const layer = document.createElement('div');
+    layer.className = 'egg';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-label', 'Nicht ganz 08/15');
+    layer.innerHTML = `
+      <div class="egg-sheet dotted">
+        <span class="egg-top">Korrekturabzug · Blatt 08/15</span>
+        <p class="egg-big">08/<span class="egg-fix">15<span class="egg-strike"></span><span class="egg-note">nö</span></span></p>
+        <p class="egg-line">Hier gibt es kein 08/15. Versprochen.</p>
+        <span class="egg-sign">D.</span>
+      </div>`;
+    document.body.appendChild(layer);
+    requestAnimationFrame(() => layer.classList.add('is-in'));
+
+    let timer = 0;
+    const close = () => {
+      window.clearTimeout(timer);
+      layer.classList.add('is-out');
+      window.removeEventListener('keydown', onKey);
+      window.setTimeout(
+        () => {
+          layer.remove();
+          open = false;
+        },
+        still ? 0 : 650,
+      );
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    layer.addEventListener('click', close);
+    window.addEventListener('keydown', onKey);
+    timer = window.setTimeout(close, 4200);
+  };
+
+  window.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key).slice(-SECRET.length);
+    if (typed === SECRET) {
+      typed = '';
+      show();
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-egg]').forEach((el) => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', show);
+  });
+</script>
+
+<style is:global>
+  .egg {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--color-desk) 0%, transparent);
+    transition: background-color 0.35s var(--ease);
+    cursor: pointer;
+  }
+  .egg.is-in {
+    background: color-mix(in srgb, var(--color-desk) 80%, transparent);
+  }
+  .egg.is-out {
+    background: color-mix(in srgb, var(--color-desk) 0%, transparent);
+  }
+
+  .egg-sheet {
+    --dot-gap: 18px;
+    position: relative;
+    width: min(88vw, 34rem);
+    aspect-ratio: 210 / 297;
+    max-height: 86svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    background-color: #fbfaf7;
+    color: #171717;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.12),
+      0 40px 80px -30px rgb(0 0 0 / 0.55);
+    transform: translateY(-120vh) rotate(-14deg);
+  }
+  .egg.is-in .egg-sheet {
+    animation: egg-drop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+  }
+  .egg.is-out .egg-sheet {
+    animation: egg-toss 0.6s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+  }
+  @keyframes egg-drop {
+    from {
+      transform: translateY(-120vh) rotate(-14deg);
+    }
+    to {
+      transform: translateY(0) rotate(-3deg);
+    }
+  }
+  @keyframes egg-toss {
+    from {
+      transform: translateY(0) rotate(-3deg);
+    }
+    to {
+      transform: translate(70vw, 30vh) rotate(38deg);
+    }
+  }
+
+  .egg-top {
+    position: absolute;
+    top: clamp(1.25rem, 1rem + 1vw, 2rem);
+    left: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    right: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #171717;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: #5c5c57;
+  }
+  .egg-big {
+    font-size: clamp(5rem, 3rem + 9vw, 10rem);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: var(--track-display);
+  }
+  .egg-fix {
+    position: relative;
+    display: inline-block;
+  }
+  .egg-strike {
+    position: absolute;
+    left: -8%;
+    width: 116%;
+    top: 47%;
+    height: 0.085em;
+    background: var(--color-accent);
+    border-radius: 0.05em 0.12em 0.04em 0.1em;
+    transform: rotate(-5deg) scaleX(0);
+    transform-origin: left center;
+  }
+  .egg-note {
+    position: absolute;
+    left: 50%;
+    bottom: 80%;
+    font-size: 0.42em;
+    font-weight: 650;
+    font-stretch: 85%;
+    letter-spacing: -0.02em;
+    color: var(--color-accent);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-30%) translateY(0.2em) rotate(-8deg);
+  }
+  .egg-line {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    opacity: 0;
+  }
+  .egg-sign {
+    position: absolute;
+    right: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+    bottom: clamp(1.25rem, 1rem + 1vw, 2rem);
+    font-size: 2rem;
+    font-weight: 300;
+    font-style: italic;
+    opacity: 0;
+    transform: rotate(-6deg);
+  }
+  .egg.is-in .egg-strike {
+    animation: egg-strike 0.45s cubic-bezier(0.6, 0, 0.3, 1) 0.75s forwards;
+  }
+  .egg.is-in .egg-note {
+    animation: egg-pop 0.4s var(--ease) 1.15s forwards;
+  }
+  .egg.is-in .egg-line {
+    animation: egg-fade 0.4s var(--ease) 1.5s forwards;
+  }
+  .egg.is-in .egg-sign {
+    animation: egg-fade 0.4s var(--ease) 1.8s forwards;
+  }
+  @keyframes egg-strike {
+    to {
+      transform: rotate(-5deg) scaleX(1);
+    }
+  }
+  @keyframes egg-pop {
+    to {
+      opacity: 1;
+      transform: translateX(-30%) rotate(-8deg);
+    }
+  }
+  @keyframes egg-fade {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .egg-sheet,
+    .egg.is-in .egg-sheet,
+    .egg.is-out .egg-sheet {
+      animation: none;
+      transform: rotate(-3deg);
+    }
+    .egg.is-in .egg-strike,
+    .egg.is-in .egg-note,
+    .egg.is-in .egg-line,
+    .egg.is-in .egg-sign {
+      animation: none;
+      opacity: 1;
+    }
+    .egg.is-in .egg-strike {
+      transform: rotate(-5deg);
+    }
+    .egg.is-in .egg-note {
+      transform: translateX(-30%) rotate(-8deg);
+    }
+  }
+</style>

@@ -1,0 +1,54 @@
+{
+  "page": {
+    "title": "Pakete",
+    "intro": "Feste Pakete mit klarem Umfang und Zeitraum. Du weißt vorher genau, was drin ist. Passt keins genau? Dann bauen wir eins, das passt."
+  },
+  "items": [
+    {
+      "slug": "social-media-3-monate",
+      "title": "Social Media",
+      "duration": "3 Monate",
+      "forWhom": "Platzhalter: Für wen das Paket gedacht ist, aus dem A4-Angebot übernehmen.",
+      "includes": [
+        "Platzhalter: Leistung aus dem Angebot",
+        "Platzhalter: Leistung aus dem Angebot",
+        "Platzhalter: Leistung aus dem Angebot",
+        "Platzhalter: Leistung aus dem Angebot"
+      ],
+      "steps": [
+        "Kennenlernen",
+        "Strategie und Plan",
+        "Umsetzung",
+        "Auswertung"
+      ],
+      "price": "",
+      "placeholder": true
+    },
+    {
+      "slug": "paket-2",
+      "title": "Weiteres Paket",
+      "duration": "Zeitraum folgt",
+      "forWhom": "Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.",
+      "includes": [
+        "Platzhalter: Leistung aus dem Angebot",
+        "Platzhalter: Leistung aus dem Angebot",
+        "Platzhalter: Leistung aus dem Angebot"
+      ],
+      "price": "",
+      "placeholder": true
+    },
+    {
+      "slug": "paket-3",
+      "title": "Weiteres Paket",
+      "duration": "Zeitraum folgt",
+      "forWhom": "Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.",
+      "includes": [
+        "Platzhalter: Leistung aus dem Angebot",
+        "Platzhalter: Leistung aus dem Angebot",
+        "Platzhalter: Leistung aus dem Angebot"
+      ],
+      "price": "",
+      "placeholder": true
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "hero": {
+    "lines": [
+      "Nicht ganz",
+      "08/15."
+    ],
+    "correction": {
+      "mark": "15",
+      "note": "nö"
+    },
+    "intro": "Grafikdesigner aus Bühl. Ich gestalte Marken, Plakate und Verpackungen, fotografiere, schneide Videos und kümmere mich um Social Media. Kurz gesagt: Ich kreiere mit allen Mitteln."
+  },
+  "descriptor": "Unabhängiges Kreativstudio von Damian Demsky",
+  "person": {
+    "name": "Damian Demsky",
+    "title": "Staatlich geprüfter Grafikdesigner",
+    "place": "Bühl, Baden",
+    "now": [
+      "Offen für neue Projekte",
+      "Social Media für den Förderverein für krebskranke Kinder Freiburg"
+    ]
+  },
+  "contact": {
+    "email": "hello@damian-demsky.de",
+    "phone": "",
+    "location": "",
+    "responseNote": "Ich antworte in der Regel innerhalb von zwei Werktagen."
+  },
+  "social": [
+    {
+      "label": "Instagram",
+      "url": ""
+    },
+    {
+      "label": "Behance",
+      "url": ""
+    },
+    {
+      "label": "LinkedIn",
+      "url": ""
+    }
+  ],
+  "navigation": [
+    {
+      "label": "Start",
+      "href": "/"
+    },
+    {
+      "label": "Portfolio",
+      "href": "/arbeiten"
+    },
+    {
+      "label": "Leistungen",
+      "href": "/leistungen"
+    },
+    {
+      "label": "Pakete",
+      "href": "/pakete"
+    },
+    {
+      "label": "Über",
+      "href": "/ueber"
+    },
+    {
+      "label": "Kontakt",
+      "href": "/kontakt"
+    }
+  ]
+}

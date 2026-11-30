@@ -15,9 +15,9 @@ interface Props {
 }
 const { rail = false } = Astro.props;
 
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
-const links = navigation.filter((item) => item.href !== '/kontakt');
+const links = navigation.filter((item) => item.href !== '/kontakt' && !(item.href === '/' && path === '/'));
 const pad = (n: number) => String(n).padStart(2, '0');
 const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', stone: 'sheet--stone' } as const;
 ---

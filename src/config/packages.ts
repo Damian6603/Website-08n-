@@ -21,52 +21,8 @@ export interface Package {
   placeholder?: boolean;
 }
 
-export const packagesPage = {
-  title: 'Pakete',
-  intro:
-    'Feste Pakete mit klarem Umfang und Zeitraum. Du weißt vorher genau, was drin ist. Passt keins genau? Dann bauen wir eins, das passt.',
-};
+import data from '@/data/packages.json';
 
-export const packages: Package[] = [
-  {
-    slug: 'social-media-3-monate',
-    title: 'Social Media',
-    duration: '3 Monate',
-    forWhom: 'Platzhalter: Für wen das Paket gedacht ist, aus dem A4-Angebot übernehmen.',
-    includes: [
-      'Platzhalter: Leistung aus dem Angebot',
-      'Platzhalter: Leistung aus dem Angebot',
-      'Platzhalter: Leistung aus dem Angebot',
-      'Platzhalter: Leistung aus dem Angebot',
-    ],
-    steps: ['Kennenlernen', 'Strategie und Plan', 'Umsetzung', 'Auswertung'],
-    price: '',
-    placeholder: true,
-  },
-  {
-    slug: 'paket-2',
-    title: 'Weiteres Paket',
-    duration: 'Zeitraum folgt',
-    forWhom: 'Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.',
-    includes: [
-      'Platzhalter: Leistung aus dem Angebot',
-      'Platzhalter: Leistung aus dem Angebot',
-      'Platzhalter: Leistung aus dem Angebot',
-    ],
-    price: '',
-    placeholder: true,
-  },
-  {
-    slug: 'paket-3',
-    title: 'Weiteres Paket',
-    duration: 'Zeitraum folgt',
-    forWhom: 'Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.',
-    includes: [
-      'Platzhalter: Leistung aus dem Angebot',
-      'Platzhalter: Leistung aus dem Angebot',
-      'Platzhalter: Leistung aus dem Angebot',
-    ],
-    price: '',
-    placeholder: true,
-  },
-];
+/** Inhalte: src/data/packages.json (im Admin-Panel unter „Pakete“). */
+export const packagesPage: { title: string; intro: string } = data.page;
+export const packages: Package[] = data.items;

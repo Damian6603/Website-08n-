@@ -8,8 +8,10 @@ interface Props {
   /** Porträt zeigen. Auf der Startseite steht es schon im Einstieg,
    *  dort steht stattdessen nur die Überschrift. */
   portrait?: boolean;
+  /** Überschrift ohne Porträt (Startseite). */
+  heading?: string;
 }
-const { showLink = true, portrait = true } = Astro.props;
+const { showLink = true, portrait = true, heading = 'So arbeite ich.' } = Astro.props;
 ---
 
 <div class="about grid">
@@ -19,7 +21,7 @@ const { showLink = true, portrait = true } = Astro.props;
         <Media src={about.portrait} alt={about.portraitAlt} ratio="4/5" sizes="(min-width: 48em) 36vw, 80vw" />
       </div>
     ) : (
-      <h3 class="h2 heading portrait">So arbeite ich.</h3>
+      <h3 class="h2 heading portrait">{heading}</h3>
     )
   }
   <div class="text">

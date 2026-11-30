@@ -1,5 +1,10 @@
+import data from '@/data/site.json';
+
 /**
  * Zentrale Konfiguration der Website.
+ *
+ * Texte, Kontakt, Navigation und „Gerade“ stehen in src/data/site.json und
+ * lassen sich im Admin-Panel (/admin) ändern. Hier liegt nur, was technisch ist.
  *
  * Alles, was sich an Marke, Kontakt, Navigation und SEO ändern kann, steht hier.
  * Farben und Schriften liegen in src/styles/tokens.css, die Leistungen in
@@ -46,11 +51,10 @@ export const brands: Record<BrandKey, BrandProfile> = {
     name: 'NullAchtNö',
     short: '08/nö',
     wordmark: ['NullAcht', 'Nö'],
-    descriptor: 'Unabhängiges Kreativstudio von Damian Demsky',
-    heroLines: ['Nicht ganz', '08/15.'],
-    heroCorrection: { mark: '15', note: 'nö' },
-    heroIntro:
-      'Grafikdesigner aus Bühl. Ich gestalte Marken, Plakate und Verpackungen, fotografiere, schneide Videos und kümmere mich um Social Media. Kurz gesagt: Ich kreiere mit allen Mitteln.',
+    descriptor: data.descriptor,
+    heroLines: data.hero.lines,
+    heroCorrection: data.hero.correction?.mark ? data.hero.correction : undefined,
+    heroIntro: data.hero.intro,
   },
   demsky: {
     name: 'Damian Demsky',
@@ -69,54 +73,21 @@ export const brand = brands[ACTIVE_BRAND];
 /* Person und Kontakt                                                         */
 /* -------------------------------------------------------------------------- */
 
-export const person = {
-  name: 'Damian Demsky',
-  title: 'Staatlich geprüfter Grafikdesigner',
-  /** Wohnort, erscheint am Porträt auf der Startseite. Leer = ausgeblendet. */
-  place: 'Bühl, Baden',
-  /**
-   * „Gerade“: woran du im Moment arbeitest. Erscheint im Einstieg der
-   * Startseite. Leere Liste = ausgeblendet.
-   */
-  now: [
-    'Offen für neue Projekte',
-    'Social Media für den Förderverein für krebskranke Kinder Freiburg',
-  ],
-};
+export const person = data.person;
 
-export const contact = {
-  /** Adresse aus dem Portfolio. */
-  email: 'hello@damian-demsky.de',
-  /** Optional. Leer lassen, um die Telefonnummer auszublenden. */
-  phone: '',
-  /** Optional, z. B. „Region XY“ oder „Remote und vor Ort“. Leer = ausgeblendet. */
-  location: '',
-  /** Hinweis neben der E-Mail-Adresse. */
-  responseNote: 'Ich antworte in der Regel innerhalb von zwei Werktagen.',
-};
+export const contact = data.contact;
 
 /**
  * Social-Media-Profile. Einträge mit leerer URL werden nicht angezeigt.
  * TODO: echte Profile eintragen.
  */
-export const social: { label: string; url: string }[] = [
-  { label: 'Instagram', url: '' },
-  { label: 'Behance', url: '' },
-  { label: 'LinkedIn', url: '' },
-];
+export const social: { label: string; url: string }[] = data.social;
 
 /* -------------------------------------------------------------------------- */
 /* Navigation                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export const navigation: { label: string; href: string }[] = [
-  { label: 'Start', href: '/' },
-  { label: 'Portfolio', href: '/arbeiten' },
-  { label: 'Leistungen', href: '/leistungen' },
-  { label: 'Pakete', href: '/pakete' },
-  { label: 'Über', href: '/ueber' },
-  { label: 'Kontakt', href: '/kontakt' },
-];
+export const navigation: { label: string; href: string }[] = data.navigation;
 
 export const legalNavigation: { label: string; href: string }[] = [
   { label: 'Impressum', href: '/impressum' },
