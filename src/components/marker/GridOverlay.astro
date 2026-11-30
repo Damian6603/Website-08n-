@@ -1,0 +1,117 @@
+---
+/**
+ * Gestaltungsraster wie im Layoutprogramm: 12 Spalten (Handy 6) mit Steg und
+ * Rändern der Seite. Legt sich beim ersten Besuch kurz über die Startseite und
+ * lässt sich jederzeit mit der Taste G ein- und ausblenden.
+ */
+interface Props {
+  /** Beim ersten Besuch automatisch kurz zeigen. */
+  intro?: boolean;
+}
+const { intro = false } = Astro.props;
+---
+
+<div class="grid-overlay" aria-hidden="true" data-grid-overlay data-intro={intro ? 'true' : undefined}>
+  <div class="cols">
+    {Array.from({ length: 12 }, (_, i) => <span style={`--i:${i}`} />)}
+  </div>
+  <p class="hint">Raster · 12 Spalten · Taste G</p>
+</div>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-grid-overlay]');
+  if (el) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = (on: boolean) => el.classList.toggle('is-on', on);
+    if (el.hasAttribute('data-intro') && !reduce) {
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem('raster') === '1';
+        sessionStorage.setItem('raster', '1');
+      } catch {}
+      if (!seen) {
+        requestAnimationFrame(() => show(true));
+        setTimeout(() => show(false), 2200);
+      }
+    }
+    document.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (e.key.toLowerCase() !== 'g' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (t.closest('input, textarea, select, [contenteditable]')) return;
+      show(!el.classList.contains('is-on'));
+    });
+  }
+</script>
+
+<style>
+  .grid-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .grid-overlay:global(.is-on) {
+    visibility: visible;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    height: 100%;
+    max-width: var(--max-width);
+    margin-inline: auto;
+    padding-inline: calc(var(--margin) + var(--sheet-inset, 0px));
+  }
+  .cols span {
+    background: rgb(255 80 28 / 0.07);
+    border-inline: 1px solid rgb(255 80 28 / 0.4);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.6s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i) * 40ms);
+  }
+
+  .grid-overlay:global(.is-on) .cols span {
+    transform: scaleY(1);
+  }
+  .grid-overlay:not(:global(.is-on)) .cols span {
+    transform-origin: bottom;
+    transition-delay: calc((11 - var(--i)) * 25ms);
+  }
+  .hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    padding: 0.4em 0.9em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-radius: 999px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s var(--ease) 0.3s;
+  }
+  .grid-overlay:global(.is-on) .hint {
+    opacity: 1;
+  }
+  @media (max-width: 47.99em) {
+    .cols {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .cols span:nth-child(n + 7) {
+      display: none;
+    }
+  }
+  @media (hover: none) {
+    .hint {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cols span {
+      transition: none;
+    }
+  }
+</style>

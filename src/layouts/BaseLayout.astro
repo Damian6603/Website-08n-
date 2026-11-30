@@ -10,6 +10,7 @@ import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import MarkerTrail from '@/components/marker/MarkerTrail.astro';
+import GridOverlay from '@/components/marker/GridOverlay.astro';
 import { brand, seo, person } from '@/config/site';
 
 interface Props {
@@ -94,5 +95,6 @@ const baseSchema = {
     </main>
     <Footer />
     <MarkerTrail />
+    <GridOverlay intro={!sheet} />
   </body>
 </html>
