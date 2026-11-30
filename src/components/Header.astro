@@ -1,27 +1,27 @@
 ---
+/**
+ * Kopfzeile: bleibt beim Scrollen oben stehen. Wortmarke, Navigation und
+ * ein klarer Weg zur Anfrage.
+ */
 import Wordmark from './Wordmark.astro';
 import { brand, navigation } from '@/config/site';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+const links = navigation.filter((item) => item.href !== '/kontakt');
 ---
 
 <header class="header">
-  <div class="wrap grid inner">
+  <div class="wrap inner">
     <a class="home" href="/" aria-label={`${brand.name}, zur Startseite`}>
       <Wordmark />
     </a>
-    <p class="descriptor meta meta--soft">{brand.descriptor}</p>
     <nav class="nav" aria-label="Hauptnavigation">
       <ul role="list">
         {
-          navigation.map((item) => (
+          links.map((item) => (
             <li>
-              <a
-                class="link-quiet"
-                href={item.href}
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-              >
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
@@ -29,35 +29,34 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
         }
       </ul>
     </nav>
+    <a class="btn btn--accent btn--small contact" href="/kontakt" aria-current={isCurrent('/kontakt') ? 'page' : undefined}>
+      Projekt anfragen
+    </a>
   </div>
 </header>
 
 <style>
   .header {
-    position: relative;
-    z-index: 10;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: var(--rule-soft);
   }
 
   .inner {
-    min-height: var(--header-height);
+    display: flex;
     align-items: center;
-    padding-block: var(--space-5);
+    gap: var(--space-6);
+    min-height: 4.25rem;
   }
 
   .home {
-    grid-column: 1 / span 3;
     text-decoration: none;
-    justify-self: start;
+    margin-right: auto;
     padding-block: var(--space-2);
-  }
-
-  .descriptor {
-    grid-column: 4 / span 4;
-  }
-
-  .nav {
-    grid-column: 8 / -1;
-    justify-self: end;
   }
 
   .nav ul {
@@ -67,51 +66,39 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 
   .nav a {
     font-size: var(--fs-body);
-    font-weight: 450;
+    font-weight: 500;
     letter-spacing: -0.01em;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.3em;
+    text-decoration: none;
     padding-block: var(--space-2);
+    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+    background-size: 0 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--duration) var(--ease);
   }
-
-  /* Aktuelle Seite: Orange als Positionsmarke */
+  .nav a:hover,
   .nav a[aria-current='page'] {
-    text-decoration-color: var(--color-accent);
+    background-size: 100% 2px;
   }
 
-  @media (max-width: 63.99em) {
-    .descriptor {
-      display: none;
-    }
-    .home {
-      grid-column: 1 / span 5;
-    }
-    .nav {
-      grid-column: 6 / -1;
-    }
-  }
-
-  /* Mobil: Wortmarke oben, Navigation als eigene Zeile darunter.
-     Alle vier Ziele bleiben sichtbar, kein verstecktes Menü nötig. */
+  /* Mobil: Wortmarke und Button oben, Navigation als Zeile darunter */
   @media (max-width: 47.99em) {
     .inner {
-      padding-block: var(--space-4) 0;
-      row-gap: var(--space-3);
+      flex-wrap: wrap;
+      row-gap: 0;
+      column-gap: var(--space-4);
+      min-height: 0;
+      padding-top: var(--space-3);
     }
-    .home,
     .nav {
-      grid-column: 1 / -1;
-    }
-    .nav {
-      justify-self: stretch;
-      border-top: var(--rule);
+      order: 3;
+      flex-basis: 100%;
     }
     .nav ul {
-      justify-content: space-between;
-      gap: 0;
+      gap: var(--space-6);
     }
     .nav a {
-      display: block;
+      display: inline-block;
       padding-block: var(--space-3);
       font-size: 1rem;
     }

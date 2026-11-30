@@ -41,7 +41,7 @@
   --stretch-text: 100%;
 
   /* ---- Schriftgrößen (fluid zwischen 360 px und 1600 px Breite) --------- */
-  --fs-meta: 0.78125rem; /* 12.5 px */
+  --fs-meta: 0.875rem; /* 14 px */
   --fs-small: 0.875rem;
   --fs-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
   --fs-lead: clamp(1.25rem, 1.06rem + 0.85vw, 1.875rem);
@@ -73,8 +73,8 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --space-9: 6rem;
-  --space-section: clamp(5rem, 2.8rem + 9vw, 12rem);
-  --space-block: clamp(3rem, 2rem + 4vw, 6.5rem);
+  --space-section: clamp(4rem, 2.5rem + 6vw, 8.5rem);
+  --space-block: clamp(2.25rem, 1.75rem + 2.5vw, 4.5rem);
 
   /* ---- Raster ------------------------------------------------------------ */
   --columns: 12;

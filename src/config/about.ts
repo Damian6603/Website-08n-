@@ -65,6 +65,7 @@ export const about = {
     'Figma',
     'Shopify',
     'DaVinci Resolve',
+    'Microsoft Office',
     'Meta Business Suite',
   ],
 
@@ -74,9 +75,16 @@ export const about = {
   /** Weitere Absätze für die Über-Seite. */
   background: {
     heading: 'Werdegang',
-    /** TODO: Ausbildung, Stationen und Schwerpunkte ergänzen. */
-    placeholder: true,
-    text: 'Platzhalter: Hier kurz und sachlich den eigenen Weg beschreiben. Ausbildung zum staatlich geprüften Grafikdesigner, wichtige Stationen, Schwerpunkte und was dich heute antreibt. Drei bis fünf Sätze genügen.',
+    text: 'Gelernt habe ich Gestaltung an der Akademie für Kommunikation, parallel dazu habe ich schon selbstständig für Kunden gearbeitet. Heute verbinde ich Grafik, Fotografie und Marketing, im Studio und direkt in Unternehmen.',
+    /** Stationen aus dem Lebenslauf, neueste zuerst. */
+    stations: [
+      { period: 'seit 10/2026', place: 'Förderverein für krebskranke Kinder e. V. Freiburg', role: 'Social Media Manager' },
+      { period: 'seit 2025', place: 'Edelpink & Goldgrün', role: 'Marketingmanager (B2B)' },
+      { period: '2025 – 2026', place: 'Foto Raabe GmbH', role: 'Fotograf im Außendienst' },
+      { period: '2022 – 2025', place: 'Akademie für Kommunikation', role: 'Ausbildung zum staatlich geprüften Grafikdesigner' },
+      { period: '2022 – 2025', place: 'IMATE', role: 'Selbstständiger Grafiker und Marketingmanager' },
+      { period: 'seit 2022', place: 'DPSG Bühl', role: 'Vorstandschaft, ehrenamtlich' },
+    ],
   },
 
   /** Ausblick, ehrlich formuliert: heute eine Person, später vielleicht mehr. */

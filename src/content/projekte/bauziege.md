@@ -4,6 +4,7 @@ client: Bauziege
 services: [grafikdesign]
 summary: Außenwerbung für einen Renovierungsbetrieb. Bannerwagen, Plakat und Fahrzeugbeschriftung.
 order: 6
+featured: true
 color: "#262626"
 cover:
   src: ../../assets/projekte/bauziege/01.jpg

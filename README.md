@@ -126,9 +126,11 @@ Die Blöcke lassen sich beliebig oft und in jeder Reihenfolge kombinieren. So be
 - `hidden: true` – ausgeblendet, Datei bleibt erhalten
 - `placeholder: true` – sichtbar als Platzhalter markiert und nicht indexiert
 
-In der Übersicht liegt jedes Titelbild auf einer Fläche in der Projektfarbe (`color`, ohne Angabe Steinton). Das erste Projekt läuft über die volle Breite, danach folgen Paare in wechselnder Gewichtung (7/5, 5/7, 6/6). Die Reihenfolge steuert `order`. Im Verzeichnis unter /arbeiten erscheint das Titelbild als kleine Vorschau; die Liste lässt sich nach Leistungen filtern.
+Übersichten zeigen Projekte als gleichmäßiges Kartenraster (Startseite 2 Spalten mit `featured: true`, /arbeiten 3 Spalten mit Filter nach Leistungen). Titelbilder im Querformat füllen die Karte; sehr hohe oder sehr breite Bilder liegen vollständig auf einer Fläche in der Projektfarbe (`color`). Die Reihenfolge steuert `order`.
 
-Auf der Startseite wird in der letzten Headline-Zeile ein Korrekturzeichen gesetzt („15“ gestrichen, „nö“ notiert). Steuerung über `heroCorrection` in src/config/site.ts; Feld entfernen, um es abzuschalten.
+Der Bildstreifen im Einstieg der Startseite nimmt pro hervorgehobenem Projekt das erste Bild aus `blocks`. Das Korrekturzeichen in der Headline („15“ gestrichen, „nö“ notiert) steuert `heroCorrection` in src/config/site.ts; Feld entfernen, um es abzuschalten.
+
+Der Werdegang auf der Über-Seite steht in src/config/about.ts unter `background.stations`.
 
 **Die vier vorhandenen Projekte (Projekt A bis D) sind Platzhalter.** Sie zeigen, was das System kann, und werden durch echte Arbeiten ersetzt oder gelöscht.
 

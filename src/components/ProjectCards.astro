@@ -1,0 +1,348 @@
+---
+/**
+ * Projekte als gleichmäßiges Raster aus Karten: großes Bild, Titel,
+ * Auftraggeber und Leistungen. Optional mit Filter nach Leistungen
+ * (ohne JavaScript bleibt die vollständige Liste stehen).
+ *
+ * Titelbilder in üblichen Querformaten füllen die Karte. Sehr hohe oder
+ * sehr breite Bilder liegen vollständig auf einer Fläche in der Projektfarbe,
+ * damit nichts Wichtiges abgeschnitten wird.
+ */
+import { Picture } from 'astro:assets';
+import { type Project, projectUrl, serviceLabels, pad } from '@/lib/projects';
+import { services } from '@/config/services';
+
+interface Props {
+  projects: Project[];
+  columns?: 2 | 3;
+  filter?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { projects, columns = 2, filter = false, headingLevel: H = 'h3' } = Astro.props;
+
+const CARD_RATIO = 4 / 3;
+const fit = (p: Project) => {
+  const src = p.data.cover.src;
+  if (!src) return 'contain';
+  const r = src.width / src.height;
+  return r >= 1.15 && r <= 1.55 ? 'cover' : 'contain';
+};
+const usedServices = services
+  .map((s) => ({ ...s, count: projects.filter((p) => p.data.services.includes(s.slug)).length }))
+  .filter((s) => s.count > 0);
+const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 92vw' : '(min-width: 48em) 46vw, 92vw';
+---
+
+<div class="cards-root" data-cards>
+  {
+    filter && (
+      <div class="filter" role="group" aria-label="Nach Leistung filtern" hidden data-filter>
+        <button type="button" class="chip" aria-pressed="true" data-service="">
+          Alle <span class="n">{projects.length}</span>
+        </button>
+        {usedServices.map((s) => (
+          <button type="button" class="chip" aria-pressed="false" data-service={s.slug}>
+            {s.title} <span class="n">{s.count}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <ol class:list={["cards", `cols-${columns}`]} role="list">
+    {
+      projects.map((p, i) => {
+        const { data } = p;
+        const mode = fit(p);
+        const src = data.cover.src;
+        return (
+          <li
+            class:list={['card', `fit-${mode}`]}
+            style={data.color ? `--project:${data.color}` : undefined}
+            data-services={data.services.join(' ')}
+          >
+            <div class="img" style={`aspect-ratio:${CARD_RATIO}`}>
+              {src ? (
+                <Picture
+                  src={src}
+                  alt={data.cover.alt}
+                  widths={[480, 768, 1080].filter((w) => w <= src.width).concat(src.width < 480 ? [src.width] : [])}
+                  sizes={sizes}
+                  formats={['avif', 'webp']}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="ph" role="img" aria-label={`Bildplatzhalter: ${data.cover.alt}`}>
+                  Bild folgt
+                </span>
+              )}
+              <span class="num" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <span class="go" aria-hidden="true">
+                Projekt ansehen <span class="arrow">→</span>
+              </span>
+            </div>
+            <div class="body">
+              <H class="title">
+                <a class="stretch" href={projectUrl(p)}>
+                  {data.title}
+                </a>
+              </H>
+              <p class="client">
+                {data.client}
+                {data.year && <span> · {data.year}</span>}
+              </p>
+              <ul class="tags" role="list" aria-label="Leistungen">
+                {serviceLabels(p).map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+              {data.placeholder && <p class="placeholder-note">Platzhalter</p>}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+  {filter && <p class="empty" hidden data-empty>Keine Projekte in dieser Kategorie.</p>}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cards]').forEach((root) => {
+    const bar = root.querySelector<HTMLElement>('[data-filter]');
+    if (!bar) return;
+    const cards = [...root.querySelectorAll<HTMLElement>('li[data-services]')];
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    bar.hidden = false;
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const slug = btn.dataset.service ?? '';
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        let visible = 0;
+        cards.forEach((card) => {
+          const show = !slug || (card.dataset.services ?? '').split(' ').includes(slug);
+          card.hidden = !show;
+          if (show) visible++;
+        });
+        if (empty) empty.hidden = visible > 0;
+      }),
+    );
+  });
+</script>
+
+<style>
+  /* ---- Filter ----------------------------------------------------------------- */
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-7);
+  }
+  .filter[hidden] {
+    display: none;
+  }
+  .chip {
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--color-ink);
+    background: transparent;
+    border: 1.5px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0.55em 1.05em;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      border-color var(--duration-fast) var(--ease),
+      color var(--duration-fast) var(--ease);
+  }
+  .chip .n {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--color-ink-soft);
+    margin-left: 0.3em;
+  }
+  .chip:hover {
+    border-color: var(--color-ink);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .chip[aria-pressed='true'] .n {
+    color: var(--color-accent);
+  }
+
+  /* ---- Raster ----------------------------------------------------------------- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  }
+  .cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-4);
+  }
+  .card[hidden] {
+    display: none;
+  }
+
+  /* ---- Bild ------------------------------------------------------------------- */
+  .img {
+    position: relative;
+    overflow: hidden;
+    background: var(--project, var(--color-stone));
+  }
+  .img :global(picture) {
+    display: contents;
+  }
+  .fit-cover .img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fit-contain .img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8%;
+  }
+  .fit-contain .img :global(img) {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.14),
+      0 20px 40px -20px rgb(0 0 0 / 0.5);
+  }
+  .img :global(img) {
+    transition: transform var(--duration-slow) var(--ease);
+  }
+  .ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-ink-soft);
+  }
+
+  .num {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    padding: 0.2em 0.55em;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-radius: 999px;
+  }
+
+  .go {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    font-weight: 550;
+    background: var(--color-accent);
+    color: #171717;
+    transform: translateY(101%);
+    transition: transform var(--duration) var(--ease);
+  }
+
+  /* ---- Text ------------------------------------------------------------------- */
+  .body {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+  .title {
+    font-size: clamp(1.5rem, 1.05rem + 1.4vw, 2.5rem);
+    font-weight: 550;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .title a {
+    text-decoration: none;
+  }
+  .client {
+    color: var(--color-ink-soft);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-1);
+  }
+  .tags li {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    padding: 0.2em 0.65em;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+  }
+
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .stretch:focus-visible {
+    outline: none;
+  }
+  .stretch:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  @media (hover: hover) {
+    .card:hover .img :global(img) {
+      transform: scale(1.04);
+    }
+    .card:hover .go {
+      transform: none;
+    }
+    .card:hover .title a {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.12em;
+      text-decoration-color: var(--color-accent);
+    }
+  }
+  .card:focus-within .go {
+    transform: none;
+  }
+
+  .empty {
+    padding-block: var(--space-6);
+    color: var(--color-ink-soft);
+  }
+
+  @media (max-width: 63.99em) {
+    .cards.cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 47.99em) {
+    .cards.cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
