@@ -43,4 +43,30 @@ export const packages: Package[] = [
     price: '',
     placeholder: true,
   },
+  {
+    slug: 'paket-2',
+    title: 'Weiteres Paket',
+    duration: 'Zeitraum folgt',
+    forWhom: 'Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.',
+    includes: [
+      'Platzhalter: Leistung aus dem Angebot',
+      'Platzhalter: Leistung aus dem Angebot',
+      'Platzhalter: Leistung aus dem Angebot',
+    ],
+    price: '',
+    placeholder: true,
+  },
+  {
+    slug: 'paket-3',
+    title: 'Weiteres Paket',
+    duration: 'Zeitraum folgt',
+    forWhom: 'Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.',
+    includes: [
+      'Platzhalter: Leistung aus dem Angebot',
+      'Platzhalter: Leistung aus dem Angebot',
+      'Platzhalter: Leistung aus dem Angebot',
+    ],
+    price: '',
+    placeholder: true,
+  },
 ];

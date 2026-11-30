@@ -32,7 +32,12 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
         {
           links.map((item) => (
             <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <a
+                href={item.href}
+                class:list={{ 'to-start': item.href === '/' && path !== '/' }}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.href === '/' && path !== '/' && <span class="back" aria-hidden="true">←</span>}
                 {item.label}
               </a>
             </li>
@@ -116,6 +121,29 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
   .nav a:hover,
   .nav a[aria-current='page'] {
     color: var(--color-ink);
+  }
+  /* Auf Unterseiten: Zurück zur Startseite, sichtbar als eigener Knopf */
+  .nav a.to-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.4em 0.8em;
+    margin-block: 0.2rem;
+    border: 1.5px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
+    border-radius: var(--sheet-radius);
+    color: var(--color-ink);
+  }
+  .nav a.to-start::after {
+    content: none;
+  }
+  .nav a.to-start:hover {
+    border-color: var(--color-ink);
+  }
+  .nav a.to-start .back {
+    transition: transform var(--duration) var(--ease);
+  }
+  .nav a.to-start:hover .back {
+    transform: translateX(-0.2em);
   }
   .nav a:hover::after,
   .nav a[aria-current='page']::after {
@@ -209,11 +237,15 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
       flex-basis: 100%;
     }
     .nav ul {
-      gap: var(--space-5);
+      gap: var(--space-3);
+      align-items: center;
     }
     .nav a {
       padding-block: var(--space-3);
-      font-size: 1rem;
+      font-size: 0.9375rem;
+    }
+    .nav a.to-start {
+      padding: 0.35em 0.6em;
     }
   }
 </style>
