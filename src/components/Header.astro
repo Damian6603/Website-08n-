@@ -1,14 +1,18 @@
 ---
 /**
- * Kopfzeile: liegt auf dem Schreibtisch und bleibt beim Scrollen oben.
- * Wortmarke, Navigation und Anfrage-Button in einer Zeile.
+ * Kopfzeile: ein Papierstreifen, der oben auf dem Schreibtisch liegt.
+ * Links die Wortmarke, in der Mitte die Navigation mit einem Feld, das der
+ * Maus folgt und auf der aktuellen Seite ruht, rechts die Anfrage.
+ * Auf dem Handy öffnet „Menü“ ein Blatt mit großen Links.
  * Auf der Startseite hängt darunter die Reiterleiste: die Register-Reiter
  * aller Blätter, der Reiter des aktuellen Blatts liegt vorne in dessen
  * Papierfarbe (gesteuert vom Script in marker/MarkerTrail.astro).
  */
 import Wordmark from './Wordmark.astro';
-import { brand, navigation } from '@/config/site';
+import { brand, navigation, contact } from '@/config/site';
 import { homeSheets } from '@/config/sheets';
+import { packages } from '@/config/packages';
+import { getProjects } from '@/lib/projects';
 
 interface Props {
   rail?: boolean;
@@ -16,38 +20,75 @@ interface Props {
 const { rail = false } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
-const links = navigation.filter((item) => item.href !== '/kontakt' && !(item.href === '/' && path === '/'));
+const isHome = path === '/';
+const isCurrent = (href: string) => (href === '/' ? isHome : path === href || path.startsWith(`${href}/`));
+const links = navigation.filter((item) => item.href !== '/kontakt' && !(item.href === '/' && isHome));
+const counts: Record<string, number> = {
+  '/arbeiten': (await getProjects()).length,
+  '/pakete': packages.length,
+};
 const pad = (n: number) => String(n).padStart(2, '0');
 const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', stone: 'sheet--stone' } as const;
 ---
 
-<header class:list={['header', { 'has-rail': rail }]}>
-  <div class="wrap inner">
+<header class:list={['header', { 'has-rail': rail }]} data-header>
+  <div class="bar">
     <a class="home" href="/" aria-label={`${brand.name}, zur Startseite`}>
       <Wordmark />
     </a>
-    <nav class="nav" aria-label="Hauptnavigation">
+
+    <nav class="nav" aria-label="Hauptnavigation" data-nav>
+      <span class="ink" aria-hidden="true" data-ink></span>
       <ul role="list">
         {
           links.map((item) => (
             <li>
               <a
                 href={item.href}
-                class:list={{ 'to-start': item.href === '/' && path !== '/' }}
+                class:list={{ 'to-start': item.href === '/' }}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
-                {item.href === '/' && path !== '/' && <span class="back" aria-hidden="true">←</span>}
-                {item.label}
+                {item.href === '/' && <span class="back" aria-hidden="true">←</span>}
+                <span class="label">{item.label}</span>
+                {counts[item.href] !== undefined && <sup class="count">{counts[item.href]}</sup>}
               </a>
             </li>
           ))
         }
       </ul>
     </nav>
+
     <a class="cta" href="/kontakt" aria-current={isCurrent('/kontakt') ? 'page' : undefined}>
-      Projekt anfragen <span class="arrow" aria-hidden="true">→</span>
+      <span class="cta-long">Projekt anfragen</span><span class="cta-short">Anfragen</span>
+      <span class="arrow" aria-hidden="true">→</span>
     </a>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+      <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-label">Menü</span>
+    </button>
+  </div>
+
+  <div class="menu dotted" id="menu" hidden data-menu>
+    <nav aria-label="Menü">
+      <ol role="list" class="menu-list">
+        {
+          navigation.map((item, i) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                <span class="menu-n">{pad(i + 1)}</span>
+                <span class="menu-t">{item.label}</span>
+                {counts[item.href] !== undefined && <sup class="count">{counts[item.href]}</sup>}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="menu-foot">
+      <a class="btn" href="/kontakt">Projekt anfragen <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="menu-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+    </div>
   </div>
   {
     rail && (
@@ -69,19 +110,87 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
   }
 </header>
 
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  // Markierfeld: folgt der Maus, ruht auf der aktuellen Seite
+  const nav = header?.querySelector<HTMLElement>('[data-nav]');
+  const ink = nav?.querySelector<HTMLElement>('[data-ink]');
+  if (nav && ink) {
+    const items = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.to-start)')];
+    const current = items.find((a) => a.getAttribute('aria-current') === 'page');
+    const place = (a?: HTMLElement) => {
+      if (!a) {
+        ink.style.opacity = '0';
+        return;
+      }
+      const r = a.getBoundingClientRect();
+      const n = nav.getBoundingClientRect();
+      ink.style.opacity = '1';
+      ink.style.transform = `translateX(${r.left - n.left}px)`;
+      ink.style.width = `${r.width}px`;
+    };
+    const rest = () => {
+      items.forEach((a) => a.classList.toggle('is-inked', a === current));
+      place(current);
+    };
+    items.forEach((a) =>
+      a.addEventListener('mouseenter', () => {
+        items.forEach((b) => b.classList.toggle('is-inked', b === a));
+        place(a);
+      }),
+    );
+    nav.addEventListener('mouseleave', rest);
+    window.addEventListener('resize', rest);
+    document.fonts?.ready.then(rest);
+    rest();
+    requestAnimationFrame(() => nav.classList.add('is-ready'));
+  }
+
+  // Menü auf dem Handy
+  const btn = header?.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = header?.querySelector<HTMLElement>('[data-menu]');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) set(false);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') set(false);
+    });
+    window.matchMedia('(min-width: 48em)').addEventListener('change', () => set(false));
+  }
+</script>
+
 <style>
   .header {
     position: sticky;
     top: 0;
     z-index: 20;
     background: var(--color-desk);
+    padding-top: 0.5rem;
   }
 
-  .inner {
+  /* ---- Papierstreifen ------------------------------------------------------ */
+  .bar {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
-    gap: clamp(1.5rem, 0.5rem + 2.5vw, 3.5rem);
-    min-height: 4rem;
+    gap: clamp(1rem, 0.25rem + 2vw, 2.5rem);
+    margin-inline: var(--sheet-inset);
+    min-height: 3.5rem;
+    padding: 0.375rem 0.375rem 0.375rem clamp(0.875rem, 0.5rem + 1vw, 1.5rem);
+    background: #fbfaf7;
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 1px rgb(23 23 23 / 0.06),
+      0 1px 2px rgb(0 0 0 / 0.06),
+      0 10px 24px -16px rgb(0 0 0 / 0.35);
   }
 
   .home {
@@ -90,54 +199,77 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     padding-block: var(--space-2);
   }
 
-  /* Navigation als ruhige Gruppe, aktuelle Seite mit Strich darunter */
+  /* ---- Navigation mit Markierfeld ----------------------------------------- */
+  .nav {
+    position: relative;
+  }
   .nav ul {
+    position: relative;
     display: flex;
-    gap: clamp(1.25rem, 0.5rem + 1.4vw, 2.25rem);
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .ink {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 2.5rem;
+    margin-top: -1.25rem;
+    width: 0;
+    background: var(--color-desk);
+    border-radius: 7px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav.is-ready .ink {
+    transition:
+      transform 0.35s cubic-bezier(0.3, 0.9, 0.3, 1),
+      width 0.35s cubic-bezier(0.3, 0.9, 0.3, 1),
+      opacity 0.2s var(--ease);
   }
   .nav a {
     position: relative;
-    display: inline-block;
-    padding-block: var(--space-2);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    height: 2.5rem;
+    padding-inline: 0.9rem;
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: 550;
     letter-spacing: -0.01em;
-    color: color-mix(in srgb, var(--color-ink) 72%, transparent);
+    color: var(--color-ink);
     text-decoration: none;
-    transition: color var(--duration-fast) var(--ease);
+    border-radius: 7px;
+    transition: color 0.2s var(--ease);
   }
-  .nav a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0.2rem;
-    height: 2px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--duration) var(--ease);
+  /* ohne JavaScript: aktuelle Seite direkt eingefärbt */
+  .nav a {
+    color: color-mix(in srgb, var(--color-ink) 70%, transparent);
   }
-  .nav a:hover,
+  .nav a.is-inked,
   .nav a[aria-current='page'] {
     color: var(--color-ink);
   }
-  /* Auf Unterseiten: Zurück zur Startseite, sichtbar als eigener Knopf */
-  .nav a.to-start {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    padding: 0.4em 0.8em;
-    margin-block: 0.2rem;
-    border: 1.5px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
-    border-radius: var(--sheet-radius);
-    color: var(--color-ink);
+  :global(html:not(.js)) .nav a[aria-current='page'] {
+    background: var(--color-desk);
   }
-  .nav a.to-start::after {
-    content: none;
+  .count {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--color-accent);
+    vertical-align: super;
+    line-height: 0;
+    margin-left: 0.05em;
+  }
+  .nav a.to-start {
+    margin-right: 0.5rem;
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px rgb(23 23 23 / 0.18);
   }
   .nav a.to-start:hover {
-    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
   }
   .nav a.to-start .back {
     transition: transform var(--duration) var(--ease);
@@ -145,37 +277,145 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
   .nav a.to-start:hover .back {
     transform: translateX(-0.2em);
   }
-  .nav a:hover::after,
-  .nav a[aria-current='page']::after {
-    transform: none;
-  }
 
-  /* Anfrage: dunkle Taste, eckig wie die Blätter, statt orangefarbener Pille */
+  /* ---- Anfrage ------------------------------------------------------------- */
   .cta {
     display: inline-flex;
     align-items: center;
     gap: 0.6em;
-    padding: 0.65em 1.05em;
+    height: 2.75rem;
+    padding-inline: 1.15rem;
     font-size: 0.9375rem;
     font-weight: 600;
     letter-spacing: -0.01em;
-    line-height: 1;
     white-space: nowrap;
     text-decoration: none;
     color: var(--color-paper);
     background: var(--color-ink);
-    border-radius: var(--sheet-radius);
+    border-radius: 7px;
     transition: background-color var(--duration-fast) var(--ease);
   }
   .cta .arrow {
     color: var(--color-accent);
     transition: transform var(--duration) var(--ease);
   }
+  .cta:hover {
+    background: #000;
+  }
   .cta:hover .arrow {
     transform: translateX(0.25em);
   }
-  .cta:hover {
-    background: #000;
+  .cta-short {
+    display: none;
+  }
+
+  /* ---- Menü (Handy) -------------------------------------------------------- */
+  .menu-btn {
+    display: none;
+    align-items: center;
+    gap: 0.55rem;
+    height: 2.75rem;
+    padding-inline: 0.9rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-desk);
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .menu-icon {
+    position: relative;
+    width: 1rem;
+    height: 0.6rem;
+  }
+  .menu-icon i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: currentColor;
+    border-radius: 1px;
+    transition: transform var(--duration) var(--ease), top var(--duration) var(--ease);
+  }
+  .menu-icon i:first-child {
+    top: 0;
+  }
+  .menu-icon i:last-child {
+    top: calc(100% - 1.5px);
+  }
+  .menu-btn[aria-expanded='true'] .menu-icon i:first-child {
+    top: calc(50% - 0.75px);
+    transform: rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .menu-icon i:last-child {
+    top: calc(50% - 0.75px);
+    transform: rotate(-45deg);
+  }
+
+  .menu {
+    position: absolute;
+    z-index: 1;
+    left: var(--sheet-inset);
+    right: var(--sheet-inset);
+    top: calc(100% - 0.25rem);
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
+    max-height: calc(100svh - 5rem);
+    overflow-y: auto;
+    animation: menu-in 0.35s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .menu[hidden] {
+    display: none;
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem) rotate(-0.6deg);
+    }
+  }
+  .menu-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.55rem;
+    border-bottom: var(--rule-soft);
+    text-decoration: none;
+  }
+  .menu-n {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-ink-soft);
+    min-width: 1.75rem;
+  }
+  .menu-t {
+    font-size: clamp(2rem, 1.4rem + 3vw, 2.75rem);
+    font-weight: 550;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  .menu-list a[aria-current='page'] .menu-t {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
+    text-decoration-color: var(--color-accent);
+  }
+  .menu-list .count {
+    font-size: 0.8125rem;
+  }
+  .menu-foot {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+  .menu-mail {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-ink-soft);
   }
 
   /* ---- Reiterleiste (nur Startseite, ab Tablet quer) ------------------------- */
@@ -223,29 +463,37 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     }
   }
 
-  /* Mobil: Wortmarke und Button oben, Navigation als Zeile darunter */
-  @media (max-width: 47.99em) {
-    .inner {
-      flex-wrap: wrap;
-      row-gap: 0;
-      column-gap: var(--space-4);
-      min-height: 0;
-      padding-top: var(--space-3);
-    }
-    .nav {
-      order: 3;
-      flex-basis: 100%;
-    }
-    .nav ul {
-      gap: var(--space-3);
-      align-items: center;
-    }
+  /* ---- Tablet: etwas enger ----------------------------------------------- */
+  @media (max-width: 63.99em) {
     .nav a {
-      padding-block: var(--space-3);
-      font-size: 0.9375rem;
+      padding-inline: 0.65rem;
     }
-    .nav a.to-start {
-      padding: 0.35em 0.6em;
+    .cta-long {
+      display: none;
+    }
+    .cta-short {
+      display: inline;
+    }
+  }
+
+  /* ---- Handy: Wortmarke, Anfrage, Menü --------------------------------------- */
+  @media (max-width: 47.99em) {
+    .nav {
+      display: none;
+    }
+    .menu-btn {
+      display: inline-flex;
+    }
+    .bar {
+      gap: 0.375rem;
+    }
+    .cta {
+      padding-inline: 0.9rem;
+    }
+  }
+  @media (min-width: 48em) {
+    .menu {
+      display: none !important;
     }
   }
 </style>
