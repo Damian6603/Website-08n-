@@ -458,6 +458,12 @@ collections:
         label: Link
         widget: string
         hint: z. B. /arbeiten
+      - name: small
+        label: Klein darstellen
+        widget: boolean
+        required: false
+        default: false
+        hint: Für Extras wie „Kein Budget?“. Erscheint als kleiner, gestrichelter Punkt.
   - name: noes
     label: „Was du nicht bekommst“
     file: src/data/noes.json

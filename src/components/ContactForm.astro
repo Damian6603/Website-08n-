@@ -103,6 +103,23 @@ import { contact, contactForm } from '@/config/site';
       if (radio) radio.checked = true;
     }
     const paket = (params.get('paket') ?? '').slice(0, 120);
+    // Vom Plakat-Baukasten: Nachricht vorbereiten
+    if (!paket && params.get('von') === 'baukasten') {
+      const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
+      if (!msg.value) {
+        msg.value = [
+          `Hallo Damian,`,
+          ``,
+          `ich habe mir im Plakat-Baukasten schon etwas zusammengebaut und hätte das gern in richtig gut.`,
+          ``,
+          `Es geht um:`,
+          ``,
+          `Wann brauche ich es:`,
+          ``,
+          `Viele Grüße`,
+        ].join('\n');
+      }
+    }
     if (paket) {
       const [area, tier] = paket.includes(': ') ? paket.split(': ') : ['', paket];
       form.querySelector<HTMLInputElement>('[data-paket]')!.value = paket;

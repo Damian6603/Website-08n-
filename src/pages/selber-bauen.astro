@@ -1,0 +1,71 @@
+---
+/**
+ * „Kein Budget? Bau's dir selbst.“ Plakat-Baukasten im NullAchtNö-Stil.
+ * Läuft komplett im Browser, siehe src/components/PosterEditor.astro.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import PosterEditor from '@/components/PosterEditor.astro';
+
+---
+
+<BaseLayout title="Kein Budget? Bau's dir selbst" description="Kostenloser Plakat-Baukasten: Vorlagen, Schriften, Farben und Formen im NullAchtNö-Stil. Direkt im Browser, ohne Anmeldung.">
+  <PageHeader label="Plakat-Baukasten · kostenlos" title="Kein Budget? Bau's dir selbst." intro="Ein kleiner Plakat-Baukasten mit meinen Schriften und Farben. Für alles, wofür es (noch) nicht für einen Designer reicht. Kostet nichts und lädt nichts hoch. Dein Entwurf bleibt nur in deinem Browser." />
+
+  <section class="wrap pe-section" aria-label="Plakat-Editor">
+    <PosterEditor />
+  </section>
+
+  <section class="wrap pe-cta">
+    <div class="pe-cta-box">
+      <p class="meta">Und wenn's mehr werden soll</p>
+      <h2>Gefällt dir, was du gebaut hast? Dann machen wir's richtig.</h2>
+      <p>Der Baukasten kann ein paar Sachen. Ich kann den Rest: eine eigene Idee, Schrift, Bildsprache und Druckdaten, die in der Druckerei keine Fragen aufwerfen.</p>
+      <a class="pe-cta-btn" href="/kontakt?anliegen=projekt&von=baukasten">Ich will's in echt</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pe-section {
+    padding-top: var(--space-block);
+  }
+  .pe-cta {
+    padding-block: var(--space-section);
+  }
+  .pe-cta-box {
+    max-width: 46rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: 0.75rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .pe-cta-box .meta {
+    color: var(--color-night-soft);
+  }
+  .pe-cta-box h2 {
+    margin-top: var(--space-3);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: var(--track-heading);
+  }
+  .pe-cta-box p:not(.meta) {
+    margin-top: var(--space-4);
+    color: var(--color-night-soft);
+    line-height: var(--lh-text);
+  }
+  .pe-cta-btn {
+    display: inline-block;
+    margin-top: var(--space-5);
+    padding: 0.85rem 1.3rem;
+    border-radius: 0.4rem;
+    background: var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .pe-cta-btn:hover {
+    background: #ff6a3d;
+  }
+</style>

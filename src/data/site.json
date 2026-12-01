@@ -65,6 +65,11 @@
       "href": "/pakete"
     },
     {
+      "label": "Kein Budget?",
+      "href": "/selber-bauen",
+      "small": true
+    },
+    {
       "label": "Über",
       "href": "/ueber"
     },

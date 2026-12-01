@@ -1,0 +1,2609 @@
+---
+/**
+ * Plakat-Baukasten. Ein kleiner Editor im NullAchtNö-Stil. Alles läuft im
+ * Browser: nichts wird hochgeladen, der Entwurf bleibt nur auf dem Gerät.
+ *
+ * Aufbau: links der Werkzeugkasten (Vorlagen, Elemente, Plakat, Ebenen),
+ * in der Mitte die Bühne, rechts der Stil des gewählten Elements. Auf dem
+ * Handy klebt die Bühne oben, darunter eine Tab-Leiste.
+ */
+---
+
+<div class="pe" data-pe data-tab="vorlagen">
+  <!-- Bühne -->
+  <div class="pe-stage-col">
+    <div class="pe-bar">
+      <button type="button" class="pe-ico" data-act="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">↶</button>
+      <button type="button" class="pe-ico" data-act="redo" title="Wiederholen (Strg+Shift+Z)" aria-label="Wiederholen">↷</button>
+      <span class="pe-sep"></span>
+      <button type="button" class="pe-pill" data-act="dice-color" title="Neue Farbwelt">⚄<span class="t"> Farben</span></button>
+      <button type="button" class="pe-pill" data-act="dice-layout" title="Formen neu verteilen">✣<span class="t"> Layout</span></button>
+      <button type="button" class="pe-pill" data-act="pen" aria-pressed="false" title="Freihand zeichnen">✎<span class="t"> Stift</span></button>
+      <span class="pe-grow"></span>
+      <div class="pe-export">
+        <button type="button" class="pe-pill pe-pill--go" data-act="export-menu" aria-expanded="false">Fertig ↓</button>
+        <div class="pe-menu" data-export-menu hidden>
+          <button type="button" data-act="png"><strong>PNG</strong><span>beste Qualität, 2000 px</span></button>
+          <button type="button" data-act="jpg"><strong>JPG</strong><span>kleiner, für Mails</span></button>
+          <button type="button" data-act="share" hidden><strong>Teilen</strong><span>direkt vom Handy</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pe-stage" data-stage>
+      <canvas class="pe-canvas" data-canvas tabindex="0" aria-label="Plakatfläche. Antippen wählt aus, ziehen verschiebt."></canvas>
+      <div class="pe-float" data-float hidden>
+        <button type="button" data-act="edit-text" data-only="text" title="Text ändern">✎ Text</button>
+        <span class="pe-float-sw" data-float-sw></span>
+        <button type="button" data-act="dup" title="Doppeln">⧉</button>
+        <button type="button" data-act="up" title="Nach vorne">↑</button>
+        <button type="button" data-act="down" title="Nach hinten">↓</button>
+        <button type="button" data-act="del" title="Löschen" class="warn">✕</button>
+      </div>
+      <div class="pe-inline" data-inline hidden>
+        <textarea rows="3" data-inline-text aria-label="Text"></textarea>
+        <button type="button" data-act="inline-done">Fertig</button>
+      </div>
+      <div class="pe-penbar" data-penbar hidden>
+        <span>Stift aktiv: einfach aufs Plakat malen.</span>
+        <span class="pe-pen-sw" data-pen-sw></span>
+        <input type="range" min="3" max="40" value="10" data-pen-width aria-label="Stiftdicke" />
+        <button type="button" data-act="pen">Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs (Handy: alle; Desktop: nur Werkzeugkasten) -->
+  <nav class="pe-tabs" aria-label="Werkzeuge">
+    <button type="button" data-tab-btn="vorlagen">Vorlagen</button>
+    <button type="button" data-tab-btn="elemente">Elemente</button>
+    <button type="button" data-tab-btn="plakat">Plakat</button>
+    <button type="button" data-tab-btn="ebenen">Ebenen</button>
+    <button type="button" data-tab-btn="stil" class="m-only">Stil</button>
+  </nav>
+
+  <!-- Werkzeugkasten -->
+  <div class="pe-tools">
+    <section class="pe-panel" data-panel="vorlagen">
+      <h3 class="pe-h">Vorlagen</h3>
+      <div class="pe-tpls" data-templates></div>
+    </section>
+
+    <section class="pe-panel" data-panel="elemente">
+      <h3 class="pe-h">Text</h3>
+      <div class="pe-add">
+        <button type="button" data-add="heading"><b>Aa</b>Titel</button>
+        <button type="button" data-add="text"><span>¶</span>Text</button>
+        <button type="button" data-add="meta"><span class="mono">01</span>Klein</button>
+        <button type="button" data-add="quote"><span>„“</span>Zitat</button>
+      </div>
+      <h3 class="pe-h">Formen</h3>
+      <div class="pe-add" data-shape-icons>
+        <button type="button" data-add="rect"><i class="ic ic-rect"></i>Fläche</button>
+        <button type="button" data-add="circle"><i class="ic ic-circle"></i>Kreis</button>
+        <button type="button" data-add="triangle"><i class="ic ic-tri"></i>Dreieck</button>
+        <button type="button" data-add="half"><i class="ic ic-half"></i>Bogen</button>
+        <button type="button" data-add="star"><i class="ic ic-star">✸</i>Stern</button>
+        <button type="button" data-add="frame"><i class="ic ic-frame"></i>Rahmen</button>
+        <button type="button" data-add="line"><i class="ic ic-line"></i>Linie</button>
+        <button type="button" data-add="wave"><i class="ic">〰</i>Welle</button>
+        <button type="button" data-add="plus"><i class="ic">＋</i>Plus</button>
+        <button type="button" data-add="dots"><i class="ic ic-dots"></i>Punkte</button>
+      </div>
+      <h3 class="pe-h">Handgemacht</h3>
+      <div class="pe-add">
+        <button type="button" data-add="ring"><i class="ic ic-ring"></i>Kringel</button>
+        <button type="button" data-add="scribble"><i class="ic">≈</i>Unterstrich</button>
+        <button type="button" data-add="arrow"><span>↗</span>Pfeil</button>
+        <button type="button" data-add="stamp"><i class="ic ic-stamp"></i>Stempel</button>
+        <button type="button" data-add="tearoff"><i class="ic ic-tear"></i>Abreißer</button>
+        <button type="button" data-act="pen"><span>✎</span>Stift</button>
+        <label class="pe-upload"><input type="file" accept="image/*" data-upload hidden /><span>▣</span>Bild</label>
+      </div>
+      <p class="meta pe-note">Dein Bild bleibt auf deinem Gerät. Nichts wird hochgeladen.</p>
+    </section>
+
+    <section class="pe-panel" data-panel="plakat">
+      <h3 class="pe-h">Format</h3>
+      <div class="pe-chips" data-formats></div>
+      <h3 class="pe-h">Farbwelt</h3>
+      <div class="pe-palettes" data-palettes></div>
+      <h3 class="pe-h">Hintergrund</h3>
+      <div class="pe-chips" data-patterns></div>
+      <h3 class="pe-h">Hilfen</h3>
+      <label class="pe-check"><input type="checkbox" data-opt="margins" checked /> Satzspiegel einblenden</label>
+      <label class="pe-check"><input type="checkbox" data-opt="snap" checked /> Einrasten an Hilfslinien</label>
+      <button type="button" class="pe-pill pe-reset" data-act="reset">Neu anfangen</button>
+    </section>
+
+    <section class="pe-panel" data-panel="ebenen">
+      <h3 class="pe-h">Ebenen <span class="meta">oben liegt vorne</span></h3>
+      <ol class="pe-layers" data-layers></ol>
+    </section>
+  </div>
+
+  <!-- Stil -->
+  <aside class="pe-style" data-panel="stil">
+    <div class="pe-empty" data-empty>
+      <p class="pe-h">Stil</p>
+      <p>Tipp etwas auf dem Plakat an. Hier kannst du es dann verändern.</p>
+      <ul class="meta">
+        <li>Doppelklick auf Text: direkt schreiben</li>
+        <li>Pfeiltasten: fein verschieben</li>
+        <li>Shift beim Drehen: in 15°-Schritten</li>
+        <li>Entf: löschen, Strg+D: doppeln</li>
+      </ul>
+    </div>
+    <div class="pe-props" data-props hidden>
+      <p class="pe-h"><span data-kind-name></span></p>
+
+      <div class="pe-sec" data-f="text">
+        <textarea rows="3" data-p="text" aria-label="Text"></textarea>
+      </div>
+      <div class="pe-sec" data-f="font">
+        <span class="lbl">Schrift</span>
+        <div class="pe-seg">
+          <button type="button" data-set="font:sans">Grotesk</button>
+          <button type="button" data-set="font:mono">Mono</button>
+        </div>
+      </div>
+      <div class="pe-sec" data-f="tstyle">
+        <span class="lbl">Stil</span>
+        <div class="pe-seg">
+          <button type="button" data-set="tstyle:fill">Voll</button>
+          <button type="button" data-set="tstyle:outline">Kontur</button>
+          <button type="button" data-set="tstyle:marker">Marker</button>
+          <button type="button" data-set="tstyle:strike">Gestrichen</button>
+        </div>
+      </div>
+      <label class="pe-sec pe-range" data-f="size"><span class="lbl">Größe <output data-out="size"></output></span><input type="range" min="12" max="480" data-p="size" /></label>
+      <label class="pe-sec pe-range" data-f="weight"><span class="lbl">Stärke <output data-out="weight"></output></span><input type="range" min="100" max="900" step="50" data-p="weight" /></label>
+      <label class="pe-sec pe-range" data-f="stretch"><span class="lbl">Breite <output data-out="stretch"></output></span><input type="range" min="0" max="5" step="1" data-p="stretch" /></label>
+      <label class="pe-sec pe-range" data-f="track"><span class="lbl">Laufweite <output data-out="track"></output></span><input type="range" min="-80" max="300" step="5" data-p="track" /></label>
+      <label class="pe-sec pe-range" data-f="lh"><span class="lbl">Zeilenabstand <output data-out="lh"></output></span><input type="range" min="0.7" max="2" step="0.02" data-p="lh" /></label>
+      <div class="pe-sec" data-f="align">
+        <span class="lbl">Ausrichtung</span>
+        <div class="pe-seg">
+          <button type="button" data-set="align:left" aria-label="Links">⇤</button>
+          <button type="button" data-set="align:center" aria-label="Mitte">↔</button>
+          <button type="button" data-set="align:right" aria-label="Rechts">⇥</button>
+          <button type="button" data-toggle="upper" aria-label="Großbuchstaben">AA</button>
+        </div>
+      </div>
+
+      <div class="pe-sec" data-f="filltype">
+        <span class="lbl">Füllung</span>
+        <div class="pe-seg">
+          <button type="button" data-set="filltype:fill">Fläche</button>
+          <button type="button" data-set="filltype:outline">Kontur</button>
+        </div>
+      </div>
+      <label class="pe-sec pe-range" data-f="sw"><span class="lbl">Strichstärke <output data-out="sw"></output></span><input type="range" min="2" max="60" data-p="sw" /></label>
+      <label class="pe-sec pe-range" data-f="points"><span class="lbl">Zacken <output data-out="points"></output></span><input type="range" min="5" max="32" data-p="points" /></label>
+
+      <div class="pe-sec" data-f="filter">
+        <span class="lbl">Bildeffekt</span>
+        <div class="pe-seg">
+          <button type="button" data-set="filter:none">Original</button>
+          <button type="button" data-set="filter:bw">S/W</button>
+          <button type="button" data-set="filter:duo">Duoton</button>
+          <button type="button" data-set="filter:halftone">Raster</button>
+        </div>
+      </div>
+      <div class="pe-sec" data-f="mask">
+        <span class="lbl">Form</span>
+        <div class="pe-seg">
+          <button type="button" data-set="mask:rect">Eckig</button>
+          <button type="button" data-set="mask:circle">Rund</button>
+          <button type="button" data-set="mask:arch">Bogen</button>
+        </div>
+      </div>
+
+      <div class="pe-sec" data-f="color">
+        <span class="lbl" data-color-lbl>Farbe</span>
+        <div class="pe-swatches" data-swatches></div>
+      </div>
+
+      <label class="pe-sec pe-range" data-f="opacity"><span class="lbl">Deckkraft <output data-out="opacity"></output></span><input type="range" min="0.1" max="1" step="0.05" data-p="opacity" /></label>
+      <div class="pe-sec" data-f="blend">
+        <span class="lbl">Mischen</span>
+        <div class="pe-seg">
+          <button type="button" data-set="blend:source-over">Normal</button>
+          <button type="button" data-set="blend:multiply">Multiplizieren</button>
+          <button type="button" data-set="blend:difference">Umkehren</button>
+        </div>
+      </div>
+      <label class="pe-sec pe-range" data-f="rot"><span class="lbl">Drehung <output data-out="rot"></output></span><input type="range" min="-180" max="180" data-p="rot" /></label>
+
+      <div class="pe-actions">
+        <button type="button" class="pe-pill" data-act="center">Mittig</button>
+        <button type="button" class="pe-pill" data-act="dup">Doppeln</button>
+        <button type="button" class="pe-pill" data-act="lock">Sperren</button>
+        <button type="button" class="pe-pill warn" data-act="del">Löschen</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<style>
+  /* ---------- Grundgerüst ---------- */
+  .pe {
+    --pe-h: max(40rem, calc(100svh - var(--header-height) - 1.5rem));
+    --pe-line: var(--color-line);
+    display: grid;
+    grid-template-columns: 17.5rem minmax(0, 1fr) 19rem;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'tabs stage style'
+      'tools stage style';
+    gap: 0 var(--space-4);
+    height: var(--pe-h);
+    position: sticky;
+    top: calc(var(--header-height) + 0.5rem);
+  }
+  .pe-stage-col {
+    grid-area: stage;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pe-tabs {
+    grid-area: tabs;
+  }
+  .pe-tools {
+    grid-area: tools;
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 0.25rem;
+    scrollbar-width: thin;
+  }
+  .pe-style {
+    grid-area: style;
+    overflow-y: auto;
+    min-height: 0;
+    padding: var(--space-4);
+    border: 1.5px solid var(--color-ink);
+    border-radius: 0.75rem;
+    background: var(--color-paper);
+    scrollbar-width: thin;
+  }
+  .m-only {
+    display: none;
+  }
+  .pe-panel {
+    display: none;
+  }
+  .pe[data-tab='vorlagen'] [data-panel='vorlagen'],
+  .pe[data-tab='elemente'] [data-panel='elemente'],
+  .pe[data-tab='plakat'] [data-panel='plakat'],
+  .pe[data-tab='ebenen'] [data-panel='ebenen'] {
+    display: block;
+  }
+  @media (max-width: 1180px) {
+    .pe {
+      grid-template-columns: 15.5rem minmax(0, 1fr) 17rem;
+    }
+  }
+
+  /* Handy und Tablet: Bühne klebt oben, darunter Tabs und Panel */
+  @media (max-width: 960px) {
+    .pe {
+      display: block;
+      height: auto;
+      position: static;
+    }
+    .pe-stage-col {
+      position: sticky;
+      top: var(--header-height);
+      z-index: 5;
+      height: 52svh;
+      background: var(--color-paper);
+      padding-bottom: 0.4rem;
+    }
+    .pe-tabs {
+      position: sticky;
+      top: calc(var(--header-height) + 52svh);
+      z-index: 4;
+      background: var(--color-paper);
+      padding-block: 0.4rem;
+      border-bottom: 1.5px solid var(--pe-line);
+    }
+    .m-only {
+      display: inline-block;
+    }
+    .pe-tools,
+    .pe-style {
+      overflow: visible;
+      padding: var(--space-4) 0 var(--space-7);
+      border: 0;
+      background: none;
+    }
+    .pe-style {
+      display: none;
+    }
+    .pe[data-tab='stil'] .pe-style {
+      display: block;
+    }
+    .pe[data-tab='stil'] .pe-tools {
+      display: none;
+    }
+    .pe-empty ul {
+      display: none;
+    }
+  }
+
+  /* ---------- Bühne ---------- */
+  .pe-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+  }
+  .pe-grow {
+    flex: 1;
+  }
+  .pe-sep {
+    width: 1px;
+    height: 1.4rem;
+    background: var(--pe-line);
+    margin-inline: 0.15rem;
+  }
+  .pe-ico,
+  .pe-pill {
+    height: 2.2rem;
+    padding: 0 0.8rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 550;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pe-ico {
+    width: 2.2rem;
+    padding: 0;
+    font-size: 1.05rem;
+  }
+  .pe-ico:hover,
+  .pe-pill:hover {
+    background: var(--color-stone);
+  }
+  .pe-pill[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .pe-pill--go {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .pe-pill--go:hover {
+    background: #000;
+  }
+  .pe-pill.warn,
+  .pe-float .warn {
+    border-color: var(--color-accent);
+    color: #b8320a;
+  }
+  @media (max-width: 560px) {
+    .pe-bar {
+      flex-wrap: nowrap;
+    }
+    .pe-pill {
+      padding: 0 0.7rem;
+      font-size: 0.85rem;
+    }
+    .pe-pill .t {
+      display: none;
+    }
+  }
+  .pe-export {
+    position: relative;
+  }
+  .pe-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    z-index: 40;
+    display: grid;
+    min-width: 13rem;
+    padding: 0.35rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 0.6rem;
+    background: var(--color-paper);
+    box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.4);
+  }
+  .pe-menu[hidden] {
+    display: none;
+  }
+  .pe-menu button {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.55rem 0.7rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+  .pe-menu button:hover {
+    background: var(--color-stone);
+  }
+  .pe-menu span {
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+  }
+  .pe-menu [hidden] {
+    display: none;
+  }
+
+  .pe-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle, rgba(0, 0, 0, 0.09) 1px, transparent 1.4px) 0 0 / 16px 16px,
+      var(--color-stone);
+  }
+  .pe-canvas {
+    display: block;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.12),
+      0 24px 50px -22px rgba(0, 0, 0, 0.5);
+    touch-action: none;
+  }
+  .pe-canvas:focus {
+    outline: none;
+  }
+  .pe.is-pen .pe-canvas {
+    cursor: crosshair;
+  }
+
+  /* Schwebende Leiste am Element */
+  .pe-float {
+    position: absolute;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+    transform: translate(-50%, 0);
+    white-space: nowrap;
+  }
+  .pe-float[hidden] {
+    display: none;
+  }
+  .pe-float button {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.55rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-paper);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .pe-float button:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .pe-float .warn {
+    color: #ff8a5c;
+  }
+  .pe-float-sw,
+  .pe-pen-sw {
+    display: flex;
+    gap: 0.2rem;
+    padding-inline: 0.3rem;
+  }
+  .pe-float-sw :global(button),
+  .pe-pen-sw :global(button) {
+    min-width: 0;
+    width: 1.3rem;
+    height: 1.3rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+  }
+  .pe-float-sw :global(button[aria-pressed='true']),
+  .pe-pen-sw :global(button[aria-pressed='true']) {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+  .pe-inline {
+    position: absolute;
+    z-index: 31;
+    display: grid;
+    gap: 0.35rem;
+    width: min(22rem, calc(100% - 1rem));
+    padding: 0.5rem;
+    border-radius: 0.6rem;
+    background: var(--color-ink);
+    transform: translateX(-50%);
+    box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.55);
+  }
+  .pe-inline[hidden] {
+    display: none;
+  }
+  .pe-inline textarea {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 0;
+    border-radius: 0.4rem;
+    font: inherit;
+    font-size: 1rem;
+    resize: vertical;
+  }
+  .pe-inline button {
+    justify-self: end;
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-accent);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pe-penbar {
+    position: absolute;
+    left: 50%;
+    bottom: 0.75rem;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.8rem;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .pe-penbar[hidden] {
+    display: none;
+  }
+  .pe-penbar input {
+    width: 5rem;
+    accent-color: var(--color-accent);
+  }
+  .pe-penbar > button {
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (max-width: 560px) {
+    .pe-penbar > span:first-child {
+      display: none;
+    }
+  }
+
+  /* ---------- Tabs und Panels ---------- */
+  .pe-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.6rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pe-tabs button {
+    flex: 0 0 auto;
+    padding: 0.42rem 0.55rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+  }
+  .pe-tabs button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .pe-tabs button.has-dot::after {
+    content: '';
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: 0.3rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+    vertical-align: middle;
+  }
+  .pe-h {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: 0.95rem;
+    font-weight: 650;
+    letter-spacing: var(--track-heading);
+  }
+  .pe-panel > .pe-h:first-child,
+  .pe-props > .pe-h:first-child,
+  .pe-empty > .pe-h:first-child {
+    margin-top: 0;
+  }
+  .pe-h .meta {
+    margin-left: 0.3rem;
+    font-weight: 400;
+    font-size: 0.72rem;
+    color: var(--color-ink-soft);
+  }
+
+  .pe-tpls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  @media (max-width: 960px) {
+    .pe-tpls {
+      grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    }
+  }
+  .pe-tpls :global(button) {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pe-tpls :global(canvas) {
+    width: 100%;
+    height: auto;
+    border-radius: 0.3rem;
+    box-shadow:
+      0 0 0 1.5px var(--pe-line),
+      0 8px 16px -10px rgba(0, 0, 0, 0.4);
+    transition: transform 0.15s;
+  }
+  .pe-tpls :global(button:hover canvas) {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+
+  .pe-add {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+  }
+  @media (max-width: 960px) {
+    .pe-add {
+      grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+    }
+  }
+  .pe-add button,
+  .pe-upload {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.25rem;
+    min-height: 3.6rem;
+    padding: 0.45rem 0.15rem;
+    border: 1.5px solid var(--pe-line);
+    border-radius: 0.5rem;
+    background: transparent;
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      transform 0.15s;
+  }
+  .pe-add button:hover,
+  .pe-upload:hover {
+    border-color: var(--color-ink);
+    transform: translateY(-1px);
+  }
+  .pe-add b,
+  .pe-add span,
+  .pe-add .ic {
+    font-size: 1.05rem;
+    line-height: 1;
+    height: 1.1rem;
+    font-style: normal;
+  }
+  .pe-add .mono {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  .ic {
+    display: grid;
+    place-items: center;
+    width: 1.1rem;
+  }
+  .ic-rect {
+    background: var(--color-ink);
+  }
+  .ic-circle {
+    background: var(--color-ink);
+    border-radius: 50%;
+  }
+  .ic-tri {
+    background: var(--color-ink);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .ic-half {
+    background: var(--color-ink);
+    border-radius: 1.1rem 1.1rem 0 0;
+    height: 0.6rem !important;
+    margin-top: 0.5rem;
+  }
+  .ic-star {
+    color: var(--color-accent);
+    font-size: 1.3rem !important;
+  }
+  .ic-frame {
+    border: 2px solid var(--color-ink);
+  }
+  .ic-line {
+    height: 3px !important;
+    margin-block: calc(0.55rem - 1.5px);
+    background: var(--color-ink);
+  }
+  .ic-ring {
+    border: 2.5px solid var(--color-accent);
+    border-radius: 50%;
+    transform: scaleX(1.25) rotate(-8deg);
+  }
+  .ic-dots {
+    background: radial-gradient(circle, var(--color-ink) 1.2px, transparent 1.6px) 0 0 / 5px 5px;
+  }
+  .ic-stamp {
+    border: 2px solid var(--color-accent);
+    border-radius: 3px;
+    transform: rotate(-10deg);
+  }
+  .ic-tear {
+    border-top: 2px dashed var(--color-ink);
+    background: repeating-linear-gradient(90deg, var(--color-ink) 0 1px, transparent 1px 4px);
+    opacity: 0.8;
+  }
+  .pe-note {
+    margin-top: var(--space-3);
+    font-size: 0.7rem;
+    color: var(--color-ink-soft);
+  }
+
+  .pe-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .pe-chips :global(button),
+  .pe-seg button {
+    padding: 0.4rem 0.7rem;
+    border: 1.5px solid var(--pe-line);
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 550;
+    cursor: pointer;
+  }
+  .pe-chips :global(button[aria-pressed='true']),
+  .pe-seg button[aria-pressed='true'] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .pe-palettes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+  }
+  .pe-palettes :global(button) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.4;
+    padding: 0;
+    border: 1.5px solid var(--pe-line);
+    border-radius: 0.45rem;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .pe-palettes :global(button[aria-pressed='true']) {
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .pe-palettes :global(i) {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .pe-palettes :global(i:nth-child(1)) {
+    left: 14%;
+    top: 22%;
+    width: 30%;
+    aspect-ratio: 1;
+  }
+  .pe-palettes :global(i:nth-child(2)) {
+    left: 38%;
+    top: 22%;
+    width: 30%;
+    aspect-ratio: 1;
+  }
+  .pe-palettes :global(span) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.1rem 0.3rem;
+    font-size: 0.6rem;
+    font-family: var(--font-mono);
+    text-align: left;
+    background: rgba(255, 255, 255, 0.75);
+    color: #171717;
+  }
+  .pe-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.3rem;
+    font-size: 0.85rem;
+  }
+  .pe-check input {
+    accent-color: var(--color-ink);
+  }
+  .pe-reset {
+    margin-top: var(--space-4);
+  }
+
+  .pe-layers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  .pe-layers :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.35rem 0.3rem 0.6rem;
+    border: 1.5px solid var(--pe-line);
+    border-radius: 0.45rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    background: var(--color-paper);
+  }
+  .pe-layers :global(li.is-sel) {
+    border-color: var(--color-accent);
+    background: #fff4ef;
+  }
+  .pe-layers :global(li.is-hidden) {
+    opacity: 0.45;
+  }
+  .pe-layers :global(.ly-name) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pe-layers :global(.ly-dot) {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    flex: 0 0 auto;
+  }
+  .pe-layers :global(button) {
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.3rem;
+    background: none;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--color-ink-soft);
+  }
+  .pe-layers :global(button:hover) {
+    background: var(--color-stone);
+    color: var(--color-ink);
+  }
+  .pe-layers :global(.empty) {
+    font-size: 0.82rem;
+    color: var(--color-ink-soft);
+    border-style: dashed;
+    cursor: default;
+  }
+
+  /* ---------- Stil ---------- */
+  .pe-empty p:not(.pe-h) {
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+    line-height: 1.45;
+  }
+  .pe-empty ul {
+    margin-top: var(--space-4);
+    padding-left: 1rem;
+    font-size: 0.72rem;
+    color: var(--color-ink-soft);
+    line-height: 1.8;
+  }
+  .pe-props[hidden] {
+    display: none;
+  }
+  .pe-sec {
+    display: grid;
+    gap: 0.3rem;
+    margin-bottom: 0.8rem;
+  }
+  .pe-sec[hidden] {
+    display: none;
+  }
+  .lbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--color-ink-soft);
+  }
+  .lbl output {
+    color: var(--color-ink);
+  }
+  .pe-sec textarea {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1.5px solid var(--pe-line);
+    border-radius: 0.45rem;
+    font: inherit;
+    font-size: 0.95rem;
+    background: #fff;
+    resize: vertical;
+  }
+  .pe-range input {
+    width: 100%;
+    accent-color: var(--color-ink);
+  }
+  .pe-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .pe-seg button {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.76rem;
+  }
+  .pe-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .pe-swatches :global(button) {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    padding: 0;
+  }
+  .pe-swatches :global(button[aria-pressed='true']) {
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .pe-swatches :global(.pe-sw-sep) {
+    width: 1px;
+    background: var(--pe-line);
+    margin-inline: 0.1rem;
+  }
+  .pe-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    margin-top: var(--space-4);
+  }
+</style>
+
+<script>
+  /* ================================================================
+     Daten
+     ================================================================ */
+  type Kind =
+    | 'heading' | 'text' | 'meta' | 'quote'
+    | 'rect' | 'circle' | 'triangle' | 'half' | 'star' | 'frame' | 'line' | 'wave' | 'plus' | 'dots'
+    | 'ring' | 'scribble' | 'arrow' | 'stamp' | 'tearoff' | 'draw' | 'image';
+  type Role = 'fg' | 'accent' | 'bg2' | 'bg';
+  type El = {
+    id: number; kind: Kind; x: number; y: number; w: number; h: number; rot: number;
+    role?: Role; color?: string; opacity?: number; blend?: string; hidden?: boolean; locked?: boolean;
+    text?: string; size?: number; weight?: number; font?: 'sans' | 'mono'; align?: 'left' | 'center' | 'right';
+    upper?: boolean; lh?: number; track?: number; stretch?: number; tstyle?: 'fill' | 'outline' | 'marker' | 'strike';
+    filltype?: 'fill' | 'outline'; sw?: number; points?: number; seed?: number;
+    pts?: number[]; src?: string; filter?: 'none' | 'bw' | 'duo' | 'halftone'; mask?: 'rect' | 'circle' | 'arch';
+  };
+  type Palette = { name: string; bg: string; fg: string; accent: string; bg2: string };
+  type State = { H: number; pal: number; pattern: string; els: El[] };
+
+  const PALETTES: Palette[] = [
+    { name: 'Papier', bg: '#f5f3ee', fg: '#171717', accent: '#ff501c', bg2: '#e8e4db' },
+    { name: 'Nacht', bg: '#171717', fg: '#f5f3ee', accent: '#ff501c', bg2: '#3b3b39' },
+    { name: 'Signal', bg: '#ff501c', fg: '#171717', accent: '#f5f3ee', bg2: '#ff8a5c' },
+    { name: 'Wald', bg: '#24493c', fg: '#f5f3ee', accent: '#f2b8c6', bg2: '#2f5d4d' },
+    { name: 'Violett', bg: '#2b1f63', fg: '#f5f3ee', accent: '#ff501c', bg2: '#3d2f80' },
+    { name: 'Sand', bg: '#e9dcc4', fg: '#3a1a1c', accent: '#2b1f63', bg2: '#d8c6a5' },
+    { name: 'Rosé', bg: '#f2b8c6', fg: '#3a1a1c', accent: '#ff501c', bg2: '#f7d3dc' },
+    { name: 'Zitrone', bg: '#ffd23f', fg: '#171717', accent: '#2f6fd6', bg2: '#ffe27a' },
+  ];
+  const EXTRA = ['#ffffff', '#171717', '#898984', '#ff501c', '#f2b8c6', '#ffd23f', '#2f6fd6', '#24493c'];
+  const FORMATS = [
+    { name: 'A-Plakat', h: 1414 },
+    { name: 'A quer', h: 707 },
+    { name: 'Quadrat', h: 1000 },
+    { name: 'Post 4:5', h: 1250 },
+    { name: 'Story 9:16', h: 1778 },
+    { name: 'Banner 3:1', h: 333 },
+  ];
+  const PATTERNS = [
+    { id: 'none', name: 'Ohne' },
+    { id: 'dots', name: 'Punkte' },
+    { id: 'grid', name: 'Raster' },
+    { id: 'lines', name: 'Linien' },
+    { id: 'grain', name: 'Korn' },
+  ];
+  const STRETCH = ['extra-condensed', 'condensed', 'semi-condensed', 'normal', 'semi-expanded', 'expanded'];
+  const STRETCH_LBL = ['62 %', '75 %', '88 %', '100 %', '112 %', '125 %'];
+  const W = 1000;
+  const MARGIN = 60;
+  const SANS = '"Archivo Variable", "Helvetica Neue", Arial, sans-serif';
+  const MONO = '"IBM Plex Mono", ui-monospace, monospace';
+  const NAMES: Record<Kind, string> = {
+    heading: 'Titel', text: 'Text', meta: 'Kleingedrucktes', quote: 'Zitat', rect: 'Fläche', circle: 'Kreis',
+    triangle: 'Dreieck', half: 'Bogen', star: 'Stern', frame: 'Rahmen', line: 'Linie', wave: 'Welle', plus: 'Plus',
+    dots: 'Punkte', ring: 'Kringel', scribble: 'Unterstrich', arrow: 'Pfeil', stamp: 'Stempel', tearoff: 'Abreißer',
+    draw: 'Zeichnung', image: 'Bild',
+  };
+  const TEXTY = new Set<Kind>(['heading', 'text', 'meta', 'quote']);
+  const FILLABLE = new Set<Kind>(['rect', 'circle', 'triangle', 'half', 'star']);
+  const STROKED = new Set<Kind>(['frame', 'line', 'wave', 'plus', 'ring', 'scribble', 'arrow', 'draw']);
+
+  let nextId = 1;
+  const make = (kind: Kind, o: Partial<El> = {}): El => {
+    const T = { font: 'sans' as const, align: 'left' as const, role: 'fg' as Role, stretch: 3, tstyle: 'fill' as const };
+    const base: Record<Kind, Partial<El>> = {
+      heading: { ...T, w: 820, h: 200, text: 'Dein Titel', size: 150, weight: 800, lh: 0.9, track: -35 },
+      text: { ...T, w: 620, h: 120, text: 'Hier stehen in zwei, drei Sätzen die Infos, die man wirklich braucht.', size: 34, weight: 400, lh: 1.3, track: 0 },
+      meta: { ...T, font: 'mono', w: 560, h: 40, text: 'Datum · Ort · Uhrzeit', size: 24, weight: 500, upper: true, lh: 1.4, track: 40 },
+      quote: { ...T, w: 760, h: 200, text: '„Ein Satz, der hängen bleibt.“', size: 72, weight: 300, lh: 1.05, track: -20 },
+      rect: { w: 420, h: 280, role: 'accent', filltype: 'fill', sw: 10 },
+      circle: { w: 320, h: 320, role: 'accent', filltype: 'fill', sw: 10 },
+      triangle: { w: 340, h: 300, role: 'accent', filltype: 'fill', sw: 10 },
+      half: { w: 420, h: 210, role: 'accent', filltype: 'fill', sw: 10 },
+      star: { w: 300, h: 300, role: 'accent', filltype: 'fill', sw: 8, points: 16 },
+      frame: { w: 600, h: 400, role: 'fg', sw: 8 },
+      line: { w: 640, h: 10, role: 'fg', sw: 10 },
+      wave: { w: 560, h: 70, role: 'accent', sw: 10 },
+      plus: { w: 120, h: 120, role: 'fg', sw: 22 },
+      dots: { w: 420, h: 300, role: 'fg' },
+      ring: { w: 380, h: 200, role: 'accent', sw: 9, seed: Math.random() * 1000 },
+      scribble: { w: 420, h: 50, role: 'accent', sw: 9, seed: Math.random() * 1000 },
+      arrow: { w: 300, h: 140, role: 'accent', sw: 9, seed: Math.random() * 1000 },
+      stamp: { w: 320, h: 130, text: 'Neu', role: 'accent' },
+      tearoff: { w: 880, h: 220, text: '0176 · 000 00 00', role: 'fg' },
+      draw: { role: 'accent', sw: 10, pts: [] },
+      image: { w: 500, h: 380, filter: 'none', mask: 'rect' },
+    };
+    return { id: nextId++, kind, x: W / 2, y: 500, rot: 0, opacity: 1, blend: 'source-over', ...base[kind], ...o } as El;
+  };
+
+  /* Vorlagen, gezeichnet für Hochformat 1000 × 1414 */
+  const TEMPLATES: { id: string; name: string; pal: number; pattern?: string; h?: number; els: () => El[] }[] = [
+    {
+      id: 'fest', name: 'Sommerfest', pal: 0,
+      els: () => [
+        make('dots', { x: 760, y: 300, w: 380, h: 420 }),
+        make('heading', { x: 470, y: 560, w: 860, text: 'Sommer\nfest', size: 186, weight: 850, upper: true, lh: 0.84 }),
+        make('line', { x: 500, y: 900, w: 880, h: 10 }),
+        make('meta', { x: 330, y: 970, w: 520, text: 'Sa · 12. Juli · ab 18 Uhr', size: 28 }),
+        make('ring', { x: 300, y: 970, w: 520, h: 120, rot: -3 }),
+        make('text', { x: 400, y: 1110, w: 660, text: 'Musik, Essen, lange Tische. Bring Freunde mit, wir bringen den Rest.', size: 36 }),
+        make('meta', { x: 330, y: 1300, w: 520, text: 'Ort, Straße 1 · Eintritt frei', size: 22 }),
+      ],
+    },
+    {
+      id: 'konzert', name: 'Konzert', pal: 1, pattern: 'grain',
+      els: () => [
+        make('heading', { x: 500, y: 470, w: 900, text: 'Laut\nNacht', size: 300, weight: 900, upper: true, stretch: 0, lh: 0.8, align: 'center', track: -20 }),
+        make('star', { x: 790, y: 210, w: 250, h: 250, rot: 12, points: 18 }),
+        make('meta', { x: 790, y: 210, w: 200, text: 'Eintritt\nfrei', size: 30, align: 'center', role: 'bg', rot: 12 }),
+        make('line', { x: 500, y: 830, w: 880, h: 6 }),
+        make('text', { x: 500, y: 960, w: 820, text: 'Band Eins · Band Zwei\nDJ Drei', size: 58, weight: 700, align: 'center', stretch: 1, upper: true, lh: 1.05 }),
+        make('meta', { x: 500, y: 1200, w: 800, text: 'Fr 14.03. · Einlass 20 Uhr · Ort', size: 26, align: 'center' }),
+      ],
+    },
+    {
+      id: 'neu', name: 'Angebot', pal: 2,
+      els: () => [
+        make('circle', { x: 700, y: 420, w: 640, h: 640, role: 'bg2' }),
+        make('heading', { x: 450, y: 420, w: 800, text: 'Neu\nbei uns.', size: 190, weight: 750, lh: 0.88 }),
+        make('stamp', { x: 760, y: 760, w: 300, h: 120, rot: -12, text: 'Ab Montag', role: 'fg' }),
+        make('text', { x: 380, y: 1000, w: 620, text: 'Hier steht in zwei Sätzen, was du anbietest und warum man vorbeikommen sollte.', size: 38 }),
+        make('arrow', { x: 760, y: 1120, w: 260, h: 140, rot: 10, role: 'fg' }),
+        make('meta', { x: 330, y: 1300, w: 520, text: 'Dein Laden · deine-adresse.de', size: 22 }),
+      ],
+    },
+    {
+      id: 'sale', name: 'Rabatt', pal: 7,
+      els: () => [
+        make('star', { x: 500, y: 560, w: 860, h: 860, points: 24, role: 'bg2' }),
+        make('heading', { x: 500, y: 560, w: 900, text: '−30 %', size: 260, weight: 900, align: 'center', stretch: 1 }),
+        make('scribble', { x: 500, y: 700, w: 520, h: 50, role: 'accent' }),
+        make('meta', { x: 500, y: 180, w: 700, text: 'Nur dieses Wochenende', size: 30, align: 'center' }),
+        make('text', { x: 500, y: 1120, w: 760, text: 'Auf alles, was nicht festgeschraubt ist.', size: 46, weight: 600, align: 'center' }),
+        make('meta', { x: 500, y: 1300, w: 700, text: 'Dein Laden · Straße 1', size: 22, align: 'center' }),
+      ],
+    },
+    {
+      id: 'workshop', name: 'Workshop', pal: 5,
+      els: () => [
+        make('half', { x: 500, y: 1310, w: 900, h: 450, role: 'bg2' }),
+        make('meta', { x: 330, y: 160, w: 520, text: 'Workshop', size: 30 }),
+        make('heading', { x: 480, y: 400, w: 840, text: 'Siebdruck\nfür alle.', size: 150, weight: 700, lh: 0.92 }),
+        make('text', { x: 380, y: 760, w: 640, text: 'Samstag, 10 bis 16 Uhr\nMaterial inklusive\nHöchstens 8 Plätze', size: 44, lh: 1.35 }),
+        make('stamp', { x: 720, y: 1050, w: 340, h: 130, rot: 8, text: 'Anmelden', role: 'accent' }),
+        make('plus', { x: 160, y: 1040, w: 90, h: 90, role: 'accent', sw: 18 }),
+      ],
+    },
+    {
+      id: 'gesucht', name: 'Gesucht', pal: 0, pattern: 'lines',
+      els: () => [
+        make('heading', { x: 480, y: 260, w: 860, text: 'Gesucht:', size: 170, weight: 850 }),
+        make('scribble', { x: 380, y: 360, w: 620, h: 50 }),
+        make('text', { x: 480, y: 600, w: 820, text: 'Schlagzeug für Band ohne Schlagzeug. Wir proben dienstags, sind nett und meistens pünktlich.', size: 48, weight: 500, lh: 1.25 }),
+        make('arrow', { x: 740, y: 920, w: 260, h: 160, rot: 70 }),
+        make('tearoff', { x: 500, y: 1240, w: 900, h: 260, text: '0176 · 000 00 00' }),
+      ],
+    },
+    {
+      id: 'zitat', name: 'Zitat', pal: 3,
+      els: () => [
+        make('heading', { x: 260, y: 330, w: 400, text: '„', size: 420, weight: 800, role: 'accent', lh: 0.8 }),
+        make('quote', { x: 500, y: 700, w: 840, text: 'Gutes Design ist, wenn keiner fragt, warum es so aussieht.', size: 84, lh: 1.08 }),
+        make('line', { x: 160, y: 1080, w: 120, h: 8, role: 'accent' }),
+        make('meta', { x: 380, y: 1140, w: 640, text: 'Name, Ort', size: 26 }),
+      ],
+    },
+    {
+      id: 'statement', name: 'Nö.', pal: 1,
+      els: () => [
+        make('meta', { x: 330, y: 160, w: 520, text: '08/15?', size: 34, tstyle: 'strike' }),
+        make('heading', { x: 500, y: 640, w: 900, text: 'Nö.', size: 420, weight: 900, align: 'center', lh: 0.85 }),
+        make('ring', { x: 500, y: 640, w: 760, h: 420, rot: -6 }),
+        make('text', { x: 500, y: 1080, w: 640, text: 'Schreib hier deinen Satz hin. Einen. Der muss sitzen.', size: 40, align: 'center' }),
+        make('line', { x: 500, y: 1240, w: 120, h: 8, role: 'accent' }),
+      ],
+    },
+    { id: 'leer', name: 'Leer', pal: 0, els: () => [] },
+  ];
+
+  /* ================================================================
+     Zeichnen (für Bühne und Vorschaubilder)
+     ================================================================ */
+  const rnd = (seed: number) => () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const lum = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  };
+  const rgb = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+
+  const images = new Map<string, HTMLImageElement>();
+  const fxCache = new Map<string, HTMLCanvasElement>();
+  let grainTile: HTMLCanvasElement | null = null;
+
+  const processed = (e: El, P: Palette): CanvasImageSource | null => {
+    const img = e.src ? images.get(e.src) : undefined;
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    if (!e.filter || e.filter === 'none') return img;
+    const key = `${e.src!.length}|${e.src!.slice(-40)}|${e.filter}|${P.fg}|${P.accent}|${P.bg}`;
+    const hit = fxCache.get(key);
+    if (hit) return hit;
+    const maxW = 1200;
+    const k = Math.min(1, maxW / img.naturalWidth);
+    const cw = Math.round(img.naturalWidth * k), ch = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const x = c.getContext('2d', { willReadFrequently: true })!;
+    x.drawImage(img, 0, 0, cw, ch);
+    const data = x.getImageData(0, 0, cw, ch);
+    const d = data.data;
+    if (e.filter === 'bw' || e.filter === 'duo') {
+      const dark = rgb(lum(P.fg) < lum(P.bg) ? P.fg : P.bg);
+      const light = rgb(e.filter === 'duo' ? P.accent : '#ffffff');
+      for (let i = 0; i < d.length; i += 4) {
+        let l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+        l = Math.min(1, Math.max(0, (l - 0.08) * 1.25));
+        if (e.filter === 'bw') {
+          d[i] = d[i + 1] = d[i + 2] = l * 255;
+        } else {
+          d[i] = dark[0] + (light[0] - dark[0]) * l;
+          d[i + 1] = dark[1] + (light[1] - dark[1]) * l;
+          d[i + 2] = dark[2] + (light[2] - dark[2]) * l;
+        }
+      }
+      x.putImageData(data, 0, 0);
+    } else {
+      // Raster: Punkte, deren Größe der Dunkelheit folgt
+      const cell = Math.max(6, cw / 70);
+      x.clearRect(0, 0, cw, ch);
+      x.fillStyle = P.fg;
+      for (let yy = cell / 2; yy < ch; yy += cell) {
+        const row = Math.round((yy - cell / 2) / cell);
+        for (let xx = cell / 2 + (row % 2 ? cell / 2 : 0); xx < cw; xx += cell) {
+          const i = (Math.min(ch - 1, Math.floor(yy)) * cw + Math.min(cw - 1, Math.floor(xx))) * 4;
+          const l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+          const r = (cell / 2) * Math.sqrt(1 - l) * 1.15;
+          if (r > 0.4) {
+            x.beginPath();
+            x.arc(xx, yy, r, 0, Math.PI * 2);
+            x.fill();
+          }
+        }
+      }
+    }
+    fxCache.set(key, c);
+    return c;
+  };
+
+  const fontOf = (e: El) =>
+    e.font === 'mono'
+      ? `${Math.min(e.weight ?? 400, 500)} ${e.size}px ${MONO}`
+      : `${STRETCH[e.stretch ?? 3]} ${e.weight ?? 400} ${e.size}px ${SANS}`;
+
+  function render(ctx: CanvasRenderingContext2D, st: State, opts: { k: number; sel?: El | null; scale?: number; margins?: boolean; guides?: { x: number[]; y: number[] }; live?: { pts: number[]; sw: number; color: string } | null; watermark?: boolean }) {
+    const P = PALETTES[st.pal];
+    const H = st.H;
+    const colorOf = (e: El) => (e.role ? P[e.role] : e.color ?? P.fg);
+    const c2 = ctx as any;
+    const spacing = (px: number) => {
+      if ('letterSpacing' in c2) c2.letterSpacing = `${px}px`;
+    };
+    const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+    const wrap = (e: El) => {
+      ctx.font = fontOf(e);
+      if ('fontStretch' in c2 && e.font !== 'mono') c2.fontStretch = STRETCH[e.stretch ?? 3];
+      spacing(((e.track ?? 0) / 1000) * (e.size ?? 20));
+      const out: string[] = [];
+      for (const para of (e.upper ? (e.text ?? '').toUpperCase() : e.text ?? '').split('\n')) {
+        let line = '';
+        for (const w of para.split(' ')) {
+          const t = line ? line + ' ' + w : w;
+          if (ctx.measureText(t).width > e.w && line) {
+            out.push(line);
+            line = w;
+          } else line = t;
+        }
+        out.push(line);
+      }
+      return out;
+    };
+    const smooth = (pts: number[], sx: number, sy: number) => {
+      ctx.beginPath();
+      if (pts.length < 4) return;
+      ctx.moveTo(pts[0] * sx, pts[1] * sy);
+      for (let i = 2; i < pts.length - 2; i += 2) {
+        const mx = ((pts[i] + pts[i + 2]) / 2) * sx, my = ((pts[i + 1] + pts[i + 3]) / 2) * sy;
+        ctx.quadraticCurveTo(pts[i] * sx, pts[i + 1] * sy, mx, my);
+      }
+      ctx.lineTo(pts[pts.length - 2] * sx, pts[pts.length - 1] * sy);
+    };
+
+    const drawEl = (e: El) => {
+      if (e.hidden) return;
+      const col = colorOf(e);
+      ctx.save();
+      ctx.globalAlpha = e.opacity ?? 1;
+      ctx.globalCompositeOperation = (e.blend as GlobalCompositeOperation) || 'source-over';
+      ctx.translate(e.x, e.y);
+      ctx.rotate((e.rot * Math.PI) / 180);
+      ctx.fillStyle = col;
+      ctx.strokeStyle = col;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const sw = e.sw ?? 8;
+      const fillOrStroke = () => {
+        if (e.filltype === 'outline') {
+          ctx.lineWidth = sw;
+          ctx.stroke();
+        } else ctx.fill();
+      };
+      switch (e.kind) {
+        case 'heading':
+        case 'text':
+        case 'meta':
+        case 'quote': {
+          const ls = wrap(e);
+          const size = e.size ?? 20;
+          const lh = size * (e.lh ?? 1.2);
+          const h = Math.max(lh * ls.length, size);
+          e.h = h;
+          ctx.textBaseline = 'alphabetic';
+          ctx.textAlign = e.align ?? 'left';
+          const ax = e.align === 'center' ? 0 : e.align === 'right' ? e.w / 2 : -e.w / 2;
+          const accent = e.role === 'accent' ? P.fg : P.accent;
+          ls.forEach((l, i) => {
+            const by = -h / 2 + lh * i + size * 0.8 + (lh - size) / 2;
+            const tw = ctx.measureText(l).width;
+            const x0 = e.align === 'center' ? -tw / 2 : e.align === 'right' ? e.w / 2 - tw : -e.w / 2;
+            if (e.tstyle === 'marker' && l.trim()) {
+              ctx.save();
+              ctx.fillStyle = accent;
+              ctx.globalAlpha *= 0.9;
+              ctx.fillRect(x0 - size * 0.12, by - size * 0.78, tw + size * 0.24, size * 0.96);
+              ctx.restore();
+            }
+            if (e.tstyle === 'outline') {
+              ctx.lineWidth = Math.max(1.5, size * 0.028);
+              ctx.strokeText(l, ax, by);
+            } else ctx.fillText(l, ax, by);
+            if (e.tstyle === 'strike' && l.trim()) {
+              ctx.save();
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = Math.max(3, size * 0.09);
+              ctx.beginPath();
+              ctx.moveTo(x0 - size * 0.08, by - size * 0.28);
+              ctx.lineTo(x0 + tw + size * 0.08, by - size * 0.36);
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+          spacing(0);
+          break;
+        }
+        case 'rect':
+          ctx.beginPath();
+          ctx.rect(-e.w / 2, -e.h / 2, e.w, e.h);
+          fillOrStroke();
+          break;
+        case 'circle':
+          ctx.beginPath();
+          ctx.ellipse(0, 0, e.w / 2, e.h / 2, 0, 0, Math.PI * 2);
+          fillOrStroke();
+          break;
+        case 'triangle':
+          ctx.beginPath();
+          ctx.moveTo(0, -e.h / 2);
+          ctx.lineTo(e.w / 2, e.h / 2);
+          ctx.lineTo(-e.w / 2, e.h / 2);
+          ctx.closePath();
+          fillOrStroke();
+          break;
+        case 'half':
+          ctx.beginPath();
+          ctx.ellipse(0, e.h / 2, e.w / 2, e.h, 0, Math.PI, 0);
+          ctx.closePath();
+          fillOrStroke();
+          break;
+        case 'star': {
+          const n = e.points ?? 16;
+          ctx.beginPath();
+          for (let i = 0; i < n * 2; i++) {
+            const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2;
+            const r = i % 2 ? 0.8 : 1;
+            const px = Math.cos(a) * (e.w / 2) * r, py = Math.sin(a) * (e.h / 2) * r;
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.closePath();
+          fillOrStroke();
+          break;
+        }
+        case 'frame':
+          ctx.lineWidth = sw;
+          ctx.lineJoin = 'miter';
+          ctx.strokeRect(-e.w / 2 + sw / 2, -e.h / 2 + sw / 2, e.w - sw, e.h - sw);
+          break;
+        case 'line':
+          ctx.fillRect(-e.w / 2, -e.h / 2, e.w, e.h);
+          break;
+        case 'wave': {
+          ctx.lineWidth = sw;
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const t = i / 120;
+            const px = -e.w / 2 + t * e.w, py = Math.sin(t * Math.PI * 6) * (e.h / 2 - sw / 2);
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+          break;
+        }
+        case 'plus':
+          ctx.fillRect(-e.w / 2, -sw / 2, e.w, sw);
+          ctx.fillRect(-sw / 2, -e.h / 2, sw, e.h);
+          break;
+        case 'dots': {
+          const gap = 30;
+          for (let y = -e.h / 2 + gap / 2; y < e.h / 2; y += gap)
+            for (let x = -e.w / 2 + gap / 2; x < e.w / 2; x += gap) {
+              ctx.beginPath();
+              ctx.arc(x, y, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          break;
+        }
+        case 'ring': {
+          const r = rnd(Math.floor(e.seed ?? 1));
+          const ph = [r() * 6, r() * 6, r() * 6];
+          ctx.lineWidth = sw;
+          ctx.beginPath();
+          const N = 90;
+          for (let i = 0; i <= N; i++) {
+            const t = (i / N) * Math.PI * 2 * 1.12 - 0.6;
+            const wob = 1 + 0.05 * Math.sin(t * 2 + ph[0]) + 0.03 * Math.sin(t * 3 + ph[1]) + (i / N) * 0.07;
+            const px = Math.cos(t) * (e.w / 2) * wob;
+            const py = Math.sin(t) * (e.h / 2) * wob + Math.sin(t * 1.5 + ph[2]) * 4;
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+          break;
+        }
+        case 'scribble': {
+          const r = rnd(Math.floor(e.seed ?? 1));
+          ctx.lineWidth = sw;
+          ctx.beginPath();
+          const passes = 3;
+          for (let p = 0; p <= passes; p++) {
+            const fwd = p % 2 === 0;
+            const y = -e.h / 2 + (p / passes) * e.h + (r() - 0.5) * 6;
+            const x0 = fwd ? -e.w / 2 + r() * 12 : e.w / 2 - r() * 20;
+            const x1 = fwd ? e.w / 2 - r() * 20 : -e.w / 2 + 20 + r() * 30;
+            p ? ctx.lineTo(x0, y) : ctx.moveTo(x0, y);
+            ctx.quadraticCurveTo(0, y + (r() - 0.5) * 14, x1, y + (r() - 0.5) * 8);
+          }
+          ctx.stroke();
+          break;
+        }
+        case 'arrow': {
+          ctx.lineWidth = sw;
+          const sx = -e.w / 2, sy = e.h * 0.3, ex = e.w / 2 - 6, ey = -e.h * 0.25;
+          const cx = -e.w * 0.05, cy = -e.h * 0.6;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(cx, cy, ex, ey);
+          ctx.stroke();
+          const ang = Math.atan2(ey - cy, ex - cx);
+          const L = Math.max(28, e.w * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(ex - L * Math.cos(ang - 0.5), ey - L * Math.sin(ang - 0.5));
+          ctx.lineTo(ex, ey);
+          ctx.lineTo(ex - L * Math.cos(ang + 0.5), ey - L * Math.sin(ang + 0.5));
+          ctx.stroke();
+          break;
+        }
+        case 'stamp': {
+          const lw = Math.max(4, e.h * 0.05);
+          ctx.lineWidth = lw;
+          ctx.globalAlpha *= 0.92;
+          roundRect(-e.w / 2, -e.h / 2, e.w, e.h, e.h * 0.12);
+          ctx.stroke();
+          ctx.lineWidth = lw * 0.5;
+          roundRect(-e.w / 2 + lw * 2, -e.h / 2 + lw * 2, e.w - lw * 4, e.h - lw * 4, e.h * 0.08);
+          ctx.stroke();
+          const txt = (e.text ?? '').toUpperCase();
+          let fs = e.h * 0.4;
+          ctx.font = `500 ${fs}px ${MONO}`;
+          const tw = ctx.measureText(txt).width;
+          if (tw > e.w * 0.8) {
+            fs *= (e.w * 0.8) / tw;
+            ctx.font = `500 ${fs}px ${MONO}`;
+          }
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(txt, 0, fs * 0.05);
+          break;
+        }
+        case 'tearoff': {
+          const n = Math.max(3, Math.round(e.w / 110));
+          const sw2 = e.w / n;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.beginPath();
+          ctx.moveTo(-e.w / 2, -e.h / 2);
+          ctx.lineTo(e.w / 2, -e.h / 2);
+          for (let i = 1; i < n; i++) {
+            ctx.moveTo(-e.w / 2 + i * sw2, -e.h / 2);
+            ctx.lineTo(-e.w / 2 + i * sw2, e.h / 2);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const fs = Math.min(sw2 * 0.32, 26);
+          ctx.font = `500 ${fs}px ${MONO}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let i = 0; i < n; i++) {
+            ctx.save();
+            ctx.translate(-e.w / 2 + (i + 0.5) * sw2, 0);
+            ctx.rotate(-Math.PI / 2);
+            let t = e.text ?? '';
+            while (t.length > 1 && ctx.measureText(t).width > e.h * 0.88) t = t.slice(0, -1);
+            ctx.fillText(t, 0, 0);
+            ctx.restore();
+          }
+          break;
+        }
+        case 'draw':
+          ctx.lineWidth = sw;
+          smooth(e.pts ?? [], e.w, e.h);
+          ctx.stroke();
+          break;
+        case 'image': {
+          const src = processed(e, P);
+          ctx.beginPath();
+          if (e.mask === 'circle') ctx.ellipse(0, 0, e.w / 2, e.h / 2, 0, 0, Math.PI * 2);
+          else if (e.mask === 'arch') {
+            const r = e.w / 2;
+            ctx.moveTo(-e.w / 2, e.h / 2);
+            ctx.lineTo(-e.w / 2, -e.h / 2 + r);
+            ctx.arc(0, -e.h / 2 + r, r, Math.PI, 0);
+            ctx.lineTo(e.w / 2, e.h / 2);
+            ctx.closePath();
+          } else ctx.rect(-e.w / 2, -e.h / 2, e.w, e.h);
+          ctx.clip();
+          if (src) {
+            // Bild füllt die Form, Seitenverhältnis bleibt
+            const iw = (src as any).naturalWidth || (src as HTMLCanvasElement).width;
+            const ih = (src as any).naturalHeight || (src as HTMLCanvasElement).height;
+            const s = Math.max(e.w / iw, e.h / ih);
+            ctx.drawImage(src, -(iw * s) / 2, -(ih * s) / 2, iw * s, ih * s);
+          } else {
+            ctx.fillStyle = 'rgba(0,0,0,.1)';
+            ctx.fill();
+          }
+          break;
+        }
+      }
+      ctx.restore();
+    };
+
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.scale(opts.k, opts.k);
+    ctx.fillStyle = P.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Hintergrundmuster
+    if (st.pattern && st.pattern !== 'none') {
+      ctx.save();
+      ctx.fillStyle = P.fg;
+      ctx.strokeStyle = P.fg;
+      ctx.globalAlpha = 0.16;
+      if (st.pattern === 'dots') {
+        for (let y = 20; y < H; y += 32) for (let x = 20; x < W; x += 32) {
+          ctx.beginPath();
+          ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (st.pattern === 'grid') {
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 50) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y <= H; y += 50) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+      } else if (st.pattern === 'lines') {
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let y = 44; y <= H; y += 44) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = P.accent;
+        ctx.beginPath();
+        ctx.moveTo(90, 0);
+        ctx.lineTo(90, H);
+        ctx.stroke();
+      } else if (st.pattern === 'grain') {
+        if (!grainTile) {
+          grainTile = document.createElement('canvas');
+          grainTile.width = grainTile.height = 180;
+          const g = grainTile.getContext('2d')!;
+          const id = g.createImageData(180, 180);
+          for (let i = 0; i < id.data.length; i += 4) {
+            const v = Math.random() * 255;
+            id.data[i] = id.data[i + 1] = id.data[i + 2] = v;
+            id.data[i + 3] = Math.random() * 70;
+          }
+          g.putImageData(id, 0, 0);
+        }
+        ctx.globalAlpha = lum(P.bg) < 100 ? 0.5 : 0.7;
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.fillStyle = ctx.createPattern(grainTile, 'repeat')!;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+    }
+
+    st.els.forEach(drawEl);
+
+    if (opts.live && opts.live.pts.length > 3) {
+      ctx.save();
+      ctx.strokeStyle = opts.live.color;
+      ctx.lineWidth = opts.live.sw;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      smooth(opts.live.pts, 1, 1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (opts.watermark !== false) {
+      ctx.font = `400 15px ${MONO}`;
+      ctx.fillStyle = P.fg;
+      ctx.globalAlpha = 0.45;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('gebaut auf damian-demsky.de', W - 28, H - 22);
+      ctx.globalAlpha = 1;
+    }
+
+    const sc = opts.scale ?? 1;
+    if (opts.margins) {
+      ctx.save();
+      ctx.strokeStyle = '#2f9bff';
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1 / sc;
+      ctx.setLineDash([6 / sc, 6 / sc]);
+      ctx.strokeRect(MARGIN, MARGIN, W - MARGIN * 2, H - MARGIN * 2);
+      ctx.restore();
+    }
+    if (opts.guides) {
+      ctx.save();
+      ctx.strokeStyle = '#ff2fa8';
+      ctx.lineWidth = 1.5 / sc;
+      ctx.beginPath();
+      opts.guides.x.forEach((x) => { ctx.moveTo(x, 0); ctx.lineTo(x, H); });
+      opts.guides.y.forEach((y) => { ctx.moveTo(0, y); ctx.lineTo(W, y); });
+      ctx.stroke();
+      ctx.restore();
+    }
+    const e = opts.sel;
+    if (e && !e.hidden) {
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.rotate((e.rot * Math.PI) / 180);
+      ctx.strokeStyle = e.locked ? '#898984' : '#ff501c';
+      ctx.lineWidth = 2 / sc;
+      ctx.setLineDash([8 / sc, 6 / sc]);
+      const pad = 10;
+      ctx.strokeRect(-e.w / 2 - pad, -e.h / 2 - pad, e.w + pad * 2, e.h + pad * 2);
+      ctx.setLineDash([]);
+      if (!e.locked) {
+        const hs = 9 / sc;
+        ctx.fillStyle = '#fff';
+        ctx.lineWidth = 2.5 / sc;
+        for (const [hx, hy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          ctx.beginPath();
+          ctx.rect(hx * (e.w / 2 + pad) - hs, hy * (e.h / 2 + pad) - hs, hs * 2, hs * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        // seitliche Griffe für die Breite
+        for (const hx of [-1, 1]) {
+          ctx.beginPath();
+          roundRect(hx * (e.w / 2 + pad) - hs * 0.55, -hs * 1.6, hs * 1.1, hs * 3.2, hs * 0.5);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(0, e.h / 2 + pad);
+        ctx.lineTo(0, e.h / 2 + pad + 34 / sc);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, e.h / 2 + pad + 34 / sc, hs * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ff501c';
+        ctx.font = `600 ${12 / sc}px ${SANS}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('↻', 0, e.h / 2 + pad + 34 / sc + 0.5 / sc);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* ================================================================
+     Editor
+     ================================================================ */
+  document.querySelectorAll<HTMLElement>('[data-pe]').forEach(async (root) => {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const canvas = $<HTMLCanvasElement>('[data-canvas]');
+    const stage = $('[data-stage]');
+    const ctx = canvas.getContext('2d')!;
+    const floatBar = $('[data-float]');
+    const inline = $('[data-inline]');
+    const inlineText = $<HTMLTextAreaElement>('[data-inline-text]');
+    const STORE = 'nullachtnoe-plakat-v2';
+
+    let st: State = { H: 1414, pal: 0, pattern: 'none', els: [] };
+    let sel: El | null = null;
+    let scale = 1;
+    let tplActive = '';
+    let opt = { margins: true, snap: true };
+    let pen = { on: false, role: 'accent' as Role, sw: 10 };
+    let livePts: number[] | null = null;
+    let guides: { x: number[]; y: number[] } | undefined;
+
+    const P = () => PALETTES[st.pal];
+    const draw = () => render(ctx, st, { k: canvas.width / W, sel, scale, margins: opt.margins && !!sel, guides, live: livePts ? { pts: livePts, sw: pen.sw, color: P()[pen.role] } : null });
+
+    /* ---------- Verlauf und Speichern ---------- */
+    const past: string[] = [];
+    let future: string[] = [];
+    let saveT = 0;
+    const snap = () => JSON.stringify({ st, sel: sel?.id ?? null });
+    const commit = () => {
+      const s = snap();
+      if (past[past.length - 1] === s) return;
+      past.push(s);
+      if (past.length > 80) past.shift();
+      future = [];
+      clearTimeout(saveT);
+      saveT = window.setTimeout(() => {
+        try {
+          localStorage.setItem(STORE, JSON.stringify(st));
+        } catch {}
+      }, 400);
+    };
+    const restore = (s: string) => {
+      const o = JSON.parse(s);
+      st = o.st;
+      sel = st.els.find((e) => e.id === o.sel) ?? null;
+      nextId = Math.max(nextId, ...st.els.map((e) => e.id + 1));
+      sizeCanvas();
+      refresh();
+    };
+    const undo = () => {
+      if (past.length < 2) return;
+      future.push(past.pop()!);
+      restore(past[past.length - 1]);
+    };
+    const redo = () => {
+      const s = future.pop();
+      if (!s) return;
+      past.push(s);
+      restore(s);
+    };
+
+    /* ---------- Größe ---------- */
+    const sizeCanvas = () => {
+      const pad = 24;
+      const aw = stage.clientWidth - pad * 2;
+      const ah = stage.clientHeight - pad * 2;
+      const cssW = Math.max(120, Math.min(aw, (ah * W) / st.H));
+      scale = cssW / W;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssW * (st.H / W)}px`;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssW * dpr * (st.H / W));
+    };
+
+    /* ---------- Treffer ---------- */
+    const toPoster = (ev: { clientX: number; clientY: number }) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: ((ev.clientX - r.left) / r.width) * W, y: ((ev.clientY - r.top) / r.height) * st.H };
+    };
+    const local = (e: El, x: number, y: number) => {
+      const a = (-e.rot * Math.PI) / 180;
+      const dx = x - e.x, dy = y - e.y;
+      return { lx: dx * Math.cos(a) - dy * Math.sin(a), ly: dx * Math.sin(a) + dy * Math.cos(a) };
+    };
+    const hit = (e: El, x: number, y: number) => {
+      const { lx, ly } = local(e, x, y);
+      return Math.abs(lx) <= e.w / 2 + 8 && Math.abs(ly) <= Math.max(e.h, 30) / 2 + 8;
+    };
+    type Handle = 'nw' | 'ne' | 'se' | 'sw' | 'w' | 'e' | 'rot' | null;
+    const handleAt = (e: El, x: number, y: number): Handle => {
+      if (e.locked) return null;
+      const { lx, ly } = local(e, x, y);
+      const pad = 10;
+      const t = 16 / scale;
+      const near = (hx: number, hy: number) => Math.abs(lx - hx) < t && Math.abs(ly - hy) < t;
+      if (near(0, e.h / 2 + pad + 34 / scale)) return 'rot';
+      if (near(-(e.w / 2 + pad), -(e.h / 2 + pad))) return 'nw';
+      if (near(e.w / 2 + pad, -(e.h / 2 + pad))) return 'ne';
+      if (near(e.w / 2 + pad, e.h / 2 + pad)) return 'se';
+      if (near(-(e.w / 2 + pad), e.h / 2 + pad)) return 'sw';
+      if (near(-(e.w / 2 + pad), 0)) return 'w';
+      if (near(e.w / 2 + pad, 0)) return 'e';
+      return null;
+    };
+
+    /* ---------- Einrasten ---------- */
+    const snapMove = (e: El, nx: number, ny: number) => {
+      guides = undefined;
+      if (!opt.snap) return { nx, ny };
+      const th = 7 / scale;
+      const xs = [W / 2, MARGIN, W - MARGIN];
+      const ys = [st.H / 2, MARGIN, st.H - MARGIN];
+      st.els.forEach((o) => {
+        if (o === e || o.hidden) return;
+        xs.push(o.x);
+        ys.push(o.y);
+        if (!o.rot) {
+          xs.push(o.x - o.w / 2, o.x + o.w / 2);
+          ys.push(o.y - o.h / 2, o.y + o.h / 2);
+        }
+      });
+      const gx: number[] = [], gy: number[] = [];
+      const ax = e.rot ? [0] : [0, -e.w / 2, e.w / 2];
+      const ay = e.rot ? [0] : [0, -e.h / 2, e.h / 2];
+      let bx = th, by = th, dx = 0, dy = 0;
+      for (const a of ax) for (const c of xs) { const d = c - (nx + a); if (Math.abs(d) < bx) { bx = Math.abs(d); dx = d; gx[0] = c; } }
+      for (const a of ay) for (const c of ys) { const d = c - (ny + a); if (Math.abs(d) < by) { by = Math.abs(d); dy = d; gy[0] = c; } }
+      guides = { x: bx < th ? gx : [], y: by < th ? gy : [] };
+      return { nx: nx + (bx < th ? dx : 0), ny: ny + (by < th ? dy : 0) };
+    };
+
+    /* ---------- Zeiger ---------- */
+    type Drag = { mode: 'move' | 'rot' | 'corner' | 'side'; h: Handle; sx: number; sy: number; o: El; a0: number; d0: number };
+    let drag: Drag | null = null;
+
+    canvas.addEventListener('pointerdown', (ev) => {
+      canvas.focus({ preventScroll: true });
+      closeInline();
+      closeMenu();
+      const p = toPoster(ev);
+      canvas.setPointerCapture(ev.pointerId);
+      if (pen.on) {
+        livePts = [p.x, p.y];
+        return;
+      }
+      if (sel) {
+        const h = handleAt(sel, p.x, p.y);
+        if (h) {
+          drag = {
+            mode: h === 'rot' ? 'rot' : h === 'w' || h === 'e' ? 'side' : 'corner', h,
+            sx: p.x, sy: p.y, o: JSON.parse(JSON.stringify(sel)),
+            a0: Math.atan2(p.y - sel.y, p.x - sel.x), d0: Math.hypot(p.x - sel.x, p.y - sel.y),
+          };
+          floatBar.hidden = true;
+          return;
+        }
+      }
+      const found = [...st.els].reverse().find((e) => !e.hidden && !e.locked && hit(e, p.x, p.y)) ?? null;
+      sel = found;
+      if (found) drag = { mode: 'move', h: null, sx: p.x, sy: p.y, o: { ...found }, a0: 0, d0: 0 };
+      refresh();
+      if (found) floatBar.hidden = true;
+    });
+
+    canvas.addEventListener('pointermove', (ev) => {
+      const p = toPoster(ev);
+      if (pen.on) {
+        if (livePts) {
+          const lx = livePts[livePts.length - 2], ly = livePts[livePts.length - 1];
+          if (Math.hypot(p.x - lx, p.y - ly) > 3) livePts.push(p.x, p.y);
+          draw();
+        }
+        return;
+      }
+      if (!drag || !sel) {
+        const h = sel ? handleAt(sel, p.x, p.y) : null;
+        const cur: Record<string, string> = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', w: 'ew-resize', e: 'ew-resize', rot: 'grab' };
+        canvas.style.cursor = h ? cur[h] : st.els.some((e) => !e.hidden && !e.locked && hit(e, p.x, p.y)) ? 'move' : 'default';
+        return;
+      }
+      const o = drag.o;
+      if (drag.mode === 'move') {
+        const r = snapMove(sel, o.x + p.x - drag.sx, o.y + p.y - drag.sy);
+        sel.x = r.nx;
+        sel.y = r.ny;
+      } else if (drag.mode === 'rot') {
+        let deg = o.rot + ((Math.atan2(p.y - o.y, p.x - o.x) - drag.a0) * 180) / Math.PI;
+        deg = ((deg + 540) % 360) - 180;
+        if (ev.shiftKey) deg = Math.round(deg / 15) * 15;
+        else for (const s of [-90, 0, 90, 180, -180]) if (Math.abs(deg - s) < 4) deg = s;
+        sel.rot = Math.round(deg);
+      } else if (drag.mode === 'side') {
+        // Breite ändern, gegenüberliegende Kante bleibt stehen
+        const { lx } = local(o, p.x, p.y);
+        const sgn = drag.h === 'e' ? 1 : -1;
+        const nw = Math.max(40, sgn * lx + o.w / 2 - 10);
+        const shift = ((nw - o.w) / 2) * sgn;
+        const a = (o.rot * Math.PI) / 180;
+        sel.w = nw;
+        sel.x = o.x + shift * Math.cos(a);
+        sel.y = o.y + shift * Math.sin(a);
+        if (sel.kind === 'circle' && !ev.shiftKey) sel.h = sel.h;
+      } else {
+        const f = Math.max(0.08, Math.hypot(p.x - o.x, p.y - o.y) / Math.max(1, drag.d0));
+        if (TEXTY.has(sel.kind)) {
+          sel.size = Math.max(10, Math.round((o.size ?? 20) * f));
+          sel.w = Math.max(60, o.w * f);
+        } else {
+          const free = ev.shiftKey ? false : ['rect', 'frame', 'dots', 'line', 'wave', 'tearoff', 'half', 'scribble'].includes(sel.kind);
+          if (free) {
+            const { lx, ly } = local(o, p.x, p.y);
+            sel.w = Math.max(20, Math.abs(lx) * 2 - 20);
+            if (sel.kind !== 'line') sel.h = Math.max(12, Math.abs(ly) * 2 - 20);
+          } else {
+            sel.w = Math.max(20, o.w * f);
+            sel.h = Math.max(12, o.h * f);
+          }
+        }
+      }
+      refreshProps(false);
+      draw();
+    });
+
+    const end = (ev: PointerEvent) => {
+      if (canvas.hasPointerCapture(ev.pointerId)) canvas.releasePointerCapture(ev.pointerId);
+      if (pen.on && livePts) {
+        if (livePts.length >= 6) addDrawing(livePts);
+        livePts = null;
+        draw();
+        return;
+      }
+      if (!drag) return;
+      drag = null;
+      guides = undefined;
+      refresh();
+      commit();
+    };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('dblclick', (ev) => {
+      const p = toPoster(ev);
+      const e = [...st.els].reverse().find((x) => !x.hidden && hit(x, p.x, p.y));
+      if (e && e.text !== undefined) {
+        sel = e;
+        refresh();
+        openInline();
+      }
+    });
+
+    const addDrawing = (pts: number[]) => {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (let i = 0; i < pts.length; i += 2) {
+        minX = Math.min(minX, pts[i]); maxX = Math.max(maxX, pts[i]);
+        minY = Math.min(minY, pts[i + 1]); maxY = Math.max(maxY, pts[i + 1]);
+      }
+      const w = Math.max(20, maxX - minX), h = Math.max(20, maxY - minY);
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const n: number[] = [];
+      for (let i = 0; i < pts.length; i += 2) n.push((pts[i] - cx) / w, (pts[i + 1] - cy) / h);
+      st.els.push(make('draw', { x: cx, y: cy, w, h, pts: n, role: pen.role, sw: pen.sw }));
+      refreshLayers();
+      commit();
+    };
+
+    /* ---------- Tastatur ---------- */
+    root.addEventListener('keydown', (ev) => {
+      const tag = (ev.target as HTMLElement).tagName;
+      const typing = tag === 'TEXTAREA' || (tag === 'INPUT' && (ev.target as HTMLInputElement).type !== 'range' && (ev.target as HTMLInputElement).type !== 'checkbox');
+      const mod = ev.ctrlKey || ev.metaKey;
+      if (mod && ev.key.toLowerCase() === 'z' && !typing) {
+        ev.preventDefault();
+        ev.shiftKey ? redo() : undo();
+        return;
+      }
+      if (typing) {
+        if (ev.key === 'Escape') closeInline();
+        return;
+      }
+      if (!sel) return;
+      if (mod && ev.key.toLowerCase() === 'd') {
+        ev.preventDefault();
+        act('dup');
+        return;
+      }
+      const step = ev.shiftKey ? 20 : 4;
+      const mv: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (mv[ev.key] && document.activeElement === canvas) {
+        ev.preventDefault();
+        sel.x += mv[ev.key][0];
+        sel.y += mv[ev.key][1];
+        refresh();
+        commit();
+      } else if ((ev.key === 'Delete' || ev.key === 'Backspace') && document.activeElement === canvas) {
+        ev.preventDefault();
+        act('del');
+      } else if (ev.key === 'Escape') {
+        sel = null;
+        refresh();
+      }
+    });
+
+    /* ---------- Schwebende Leiste ---------- */
+    const screenBox = (e: El) => {
+      const a = (e.rot * Math.PI) / 180;
+      const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => {
+        const lx = (sx * (e.w + 20)) / 2, ly = (sy * (e.h + 20)) / 2;
+        return [e.x + lx * Math.cos(a) - ly * Math.sin(a), e.y + lx * Math.sin(a) + ly * Math.cos(a)];
+      });
+      const cr = canvas.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      const xs = pts.map((p) => cr.left - sr.left + p[0] * scale), ys = pts.map((p) => cr.top - sr.top + p[1] * scale);
+      return { l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) };
+    };
+    const placeFloat = () => {
+      if (!sel || drag || pen.on || sel.hidden) {
+        floatBar.hidden = true;
+        return;
+      }
+      floatBar.hidden = false;
+      $$('[data-only="text"]').forEach((b) => (b.hidden = sel!.text === undefined));
+      const swBox = $('[data-float-sw]');
+      swBox.innerHTML = '';
+      swBox.hidden = sel.kind === 'image';
+      (['fg', 'accent', 'bg2'] as Role[]).forEach((r) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.style.background = P()[r];
+        b.title = r === 'fg' ? 'Schriftfarbe' : r === 'accent' ? 'Akzent' : 'Zweite Fläche';
+        b.setAttribute('aria-pressed', String(sel!.role === r));
+        b.addEventListener('click', () => setColor({ role: r }));
+        swBox.append(b);
+      });
+      const bx = screenBox(sel);
+      const fw = floatBar.offsetWidth, fh = floatBar.offsetHeight;
+      const sw = stage.clientWidth, sh = stage.clientHeight;
+      let top = bx.t - fh - 10;
+      if (top < 6) top = bx.b + 46;
+      if (top + fh > sh - 6) top = Math.max(6, Math.min(sh - fh - 6, bx.t + 6));
+      const left = Math.max(fw / 2 + 6, Math.min(sw - fw / 2 - 6, (bx.l + bx.r) / 2));
+      floatBar.style.left = `${left}px`;
+      floatBar.style.top = `${top}px`;
+    };
+    const openInline = () => {
+      if (!sel || sel.text === undefined) return;
+      const bx = screenBox(sel);
+      const sh = stage.clientHeight;
+      inline.hidden = false;
+      inlineText.value = sel.text;
+      const ih = inline.offsetHeight;
+      let top = bx.b + 8;
+      if (top + ih > sh - 6) top = Math.max(6, bx.t - ih - 8);
+      const iw = inline.offsetWidth;
+      inline.style.left = `${Math.max(iw / 2 + 6, Math.min(stage.clientWidth - iw / 2 - 6, (bx.l + bx.r) / 2))}px`;
+      inline.style.top = `${top}px`;
+      floatBar.hidden = true;
+      inlineText.focus();
+      inlineText.select();
+    };
+    const closeInline = () => {
+      if (inline.hidden) return;
+      inline.hidden = true;
+      commit();
+      refresh();
+    };
+    inlineText.addEventListener('input', () => {
+      if (!sel) return;
+      sel.text = inlineText.value;
+      draw();
+      refreshProps(false);
+    });
+    inlineText.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) closeInline();
+    });
+
+    /* ---------- Werkzeugkasten ---------- */
+    const setTab = (t: string) => {
+      root.dataset.tab = t;
+      $$('[data-tab-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tabBtn === t)));
+    };
+    $$('[data-tab-btn]').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tabBtn!)));
+    const mobile = () => matchMedia('(max-width: 960px)').matches;
+
+    // Vorlagen mit kleinen Vorschaubildern
+    const tplBox = $('[data-templates]');
+    const tplState = (t: (typeof TEMPLATES)[number]): State => ({ H: t.h ?? 1414, pal: t.pal, pattern: t.pattern ?? 'none', els: t.els() });
+    const paintTemplates = () => {
+      tplBox.innerHTML = '';
+      TEMPLATES.forEach((t) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.tpl = t.id;
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = Math.round(240 * 1.414);
+        render(c.getContext('2d')!, tplState(t), { k: 240 / W, watermark: false });
+        b.append(c, document.createTextNode(t.name));
+        b.addEventListener('click', () => loadTemplate(t.id));
+        tplBox.append(b);
+      });
+    };
+    const loadTemplate = (id: string) => {
+      const t = TEMPLATES.find((x) => x.id === id)!;
+      tplActive = id;
+      st = tplState(t);
+      sel = null;
+      sizeCanvas();
+      refresh();
+      commit();
+    };
+
+    // Elemente
+    $$('[data-add]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const kind = b.dataset.add as Kind;
+        const e = make(kind, { x: W / 2 + (Math.random() - 0.5) * 80, y: st.H / 2 + (Math.random() - 0.5) * 120 });
+        if (st.H < 800 && e.size) e.size = Math.round(e.size * 0.6);
+        st.els.push(e);
+        sel = e;
+        refresh();
+        commit();
+        if (mobile()) setTab('stil');
+      }),
+    );
+    $<HTMLInputElement>('[data-upload]').addEventListener('change', (ev) => {
+      const input = ev.target as HTMLInputElement;
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          // Große Fotos verkleinern, damit Rückgängig und Speichern flott bleiben
+          const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k);
+          c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+          const src = c.toDataURL('image/jpeg', 0.88);
+          const small = new Image();
+          small.onload = () => {
+            images.set(src, small);
+            const w = 560;
+            const e = make('image', { src, w, h: (w * c.height) / c.width, y: st.H / 2 });
+            st.els.push(e);
+            sel = e;
+            refresh();
+            commit();
+            if (mobile()) setTab('stil');
+          };
+          small.src = src;
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Plakat
+    const fmtBox = $('[data-formats]');
+    FORMATS.forEach((f) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = f.name;
+      b.dataset.fmt = String(f.h);
+      b.addEventListener('click', () => {
+        const k = f.h / st.H;
+        st.els.forEach((e) => (e.y *= k));
+        st.H = f.h;
+        sizeCanvas();
+        refresh();
+        commit();
+      });
+      fmtBox.append(b);
+    });
+    const palBox = $('[data-palettes]');
+    PALETTES.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = p.name;
+      b.setAttribute('aria-label', `Farbwelt ${p.name}`);
+      b.style.background = p.bg;
+      b.innerHTML = `<i style="background:${p.fg}"></i><i style="background:${p.accent}"></i><span>${p.name}</span>`;
+      b.addEventListener('click', () => {
+        st.pal = i;
+        refresh();
+        commit();
+      });
+      palBox.append(b);
+    });
+    const patBox = $('[data-patterns]');
+    PATTERNS.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = p.name;
+      b.dataset.pat = p.id;
+      b.addEventListener('click', () => {
+        st.pattern = p.id;
+        refresh();
+        commit();
+      });
+      patBox.append(b);
+    });
+    $$<HTMLInputElement>('[data-opt]').forEach((c) =>
+      c.addEventListener('change', () => {
+        (opt as any)[c.dataset.opt!] = c.checked;
+        draw();
+      }),
+    );
+
+    // Ebenen
+    const layerBox = $('[data-layers]');
+    const refreshLayers = () => {
+      layerBox.innerHTML = '';
+      if (!st.els.length) {
+        const li = document.createElement('li');
+        li.className = 'empty';
+        li.textContent = 'Noch leer. Füg unter „Elemente“ etwas hinzu.';
+        layerBox.append(li);
+        return;
+      }
+      [...st.els].reverse().forEach((e) => {
+        const li = document.createElement('li');
+        li.className = (e === sel ? 'is-sel ' : '') + (e.hidden ? 'is-hidden' : '');
+        const dot = document.createElement('span');
+        dot.className = 'ly-dot';
+        dot.style.background = e.kind === 'image' ? '#ccc' : e.role ? P()[e.role] : e.color ?? P().fg;
+        const name = document.createElement('span');
+        name.className = 'ly-name';
+        name.textContent = e.text ? `${NAMES[e.kind]}: ${e.text.replace(/\n/g, ' ')}` : NAMES[e.kind];
+        const mk = (label: string, title: string, fn: () => void) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.title = title;
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            fn();
+            refresh();
+            commit();
+          });
+          return b;
+        };
+        const i = st.els.indexOf(e);
+        li.append(
+          dot,
+          name,
+          mk('↑', 'Nach vorne', () => i < st.els.length - 1 && ([st.els[i], st.els[i + 1]] = [st.els[i + 1], st.els[i]])),
+          mk('↓', 'Nach hinten', () => i > 0 && ([st.els[i], st.els[i - 1]] = [st.els[i - 1], st.els[i]])),
+          mk(e.hidden ? '◌' : '◉', e.hidden ? 'Einblenden' : 'Ausblenden', () => (e.hidden = !e.hidden)),
+          mk(e.locked ? '🔒' : '🔓', e.locked ? 'Entsperren' : 'Sperren', () => (e.locked = !e.locked)),
+        );
+        li.addEventListener('click', () => {
+          sel = e;
+          refresh();
+          if (mobile()) setTab('stil');
+        });
+        layerBox.append(li);
+      });
+    };
+
+    /* ---------- Stil ---------- */
+    const field = (f: string) => root.querySelector<HTMLElement>(`[data-f="${f}"]`)!;
+    const out = (k: string, v: string) => {
+      const o = root.querySelector<HTMLOutputElement>(`[data-out="${k}"]`);
+      if (o) o.textContent = v;
+    };
+    const setColor = (o: { role?: Role; color?: string }) => {
+      if (!sel) return;
+      if (o.role) {
+        sel.role = o.role;
+        delete sel.color;
+      } else {
+        delete sel.role;
+        sel.color = o.color;
+      }
+      refresh();
+      commit();
+    };
+    const refreshProps = (full = true) => {
+      const has = !!sel;
+      $('[data-props]').hidden = !has;
+      $('[data-empty]').hidden = has;
+      $$('[data-tab-btn="stil"]').forEach((b) => b.classList.toggle('has-dot', has));
+      if (!sel) return;
+      const e = sel;
+      const isText = TEXTY.has(e.kind);
+      $('[data-kind-name]').textContent = NAMES[e.kind] + (e.locked ? ' · gesperrt' : '');
+      field('text').hidden = e.text === undefined;
+      field('font').hidden = !isText;
+      field('tstyle').hidden = !isText;
+      field('size').hidden = !isText;
+      field('weight').hidden = !isText || e.font === 'mono';
+      field('stretch').hidden = !isText || e.font === 'mono';
+      field('track').hidden = !isText;
+      field('lh').hidden = !isText;
+      field('align').hidden = !isText;
+      field('filltype').hidden = !FILLABLE.has(e.kind);
+      field('sw').hidden = !(STROKED.has(e.kind) || (FILLABLE.has(e.kind) && e.filltype === 'outline'));
+      field('points').hidden = e.kind !== 'star';
+      field('filter').hidden = e.kind !== 'image';
+      field('mask').hidden = e.kind !== 'image';
+      field('color').hidden = e.kind === 'image';
+      const ta = root.querySelector<HTMLTextAreaElement>('[data-p="text"]')!;
+      if (full || document.activeElement !== ta) ta.value = e.text ?? '';
+      const set = (k: string, v: number) => {
+        const i = root.querySelector<HTMLInputElement>(`[data-p="${k}"]`);
+        if (i && document.activeElement !== i) i.value = String(v);
+      };
+      set('size', e.size ?? 30); out('size', `${Math.round(e.size ?? 30)}`);
+      set('weight', e.weight ?? 400); out('weight', `${e.weight ?? 400}`);
+      set('stretch', e.stretch ?? 3); out('stretch', STRETCH_LBL[e.stretch ?? 3]);
+      set('track', e.track ?? 0); out('track', `${e.track ?? 0}`);
+      set('lh', e.lh ?? 1.2); out('lh', (e.lh ?? 1.2).toFixed(2));
+      set('sw', e.sw ?? 8); out('sw', `${e.sw ?? 8}`);
+      set('points', e.points ?? 16); out('points', `${e.points ?? 16}`);
+      set('opacity', e.opacity ?? 1); out('opacity', `${Math.round((e.opacity ?? 1) * 100)} %`);
+      set('rot', e.rot); out('rot', `${e.rot}°`);
+      $$('[data-set]').forEach((b) => {
+        const [k, v] = b.dataset.set!.split(':');
+        const cur = (e as any)[k] ?? ({ align: 'left', tstyle: 'fill', filltype: 'fill', filter: 'none', mask: 'rect', blend: 'source-over', font: 'sans' } as any)[k];
+        b.setAttribute('aria-pressed', String(cur === v));
+      });
+      $('[data-toggle="upper"]').setAttribute('aria-pressed', String(!!e.upper));
+      $('[data-act="lock"]').textContent = e.locked ? 'Entsperren' : 'Sperren';
+      if (full) {
+        const box = $('[data-swatches]');
+        box.innerHTML = '';
+        const opts: ({ role?: Role; color?: string; label: string } | 'sep')[] = [
+          { role: 'fg', label: 'Schriftfarbe' }, { role: 'accent', label: 'Akzent' }, { role: 'bg2', label: 'Zweite Fläche' }, { role: 'bg', label: 'Hintergrund' },
+          'sep',
+          ...EXTRA.map((c) => ({ color: c, label: c })),
+        ];
+        opts.forEach((o) => {
+          if (o === 'sep') {
+            const s = document.createElement('span');
+            s.className = 'pe-sw-sep';
+            box.append(s);
+            return;
+          }
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = o.label;
+          b.setAttribute('aria-label', o.label);
+          b.style.background = o.role ? P()[o.role] : o.color!;
+          b.setAttribute('aria-pressed', String(o.role ? e.role === o.role : !e.role && e.color === o.color));
+          b.addEventListener('click', () => setColor(o));
+          box.append(b);
+        });
+      }
+    };
+
+    $$<HTMLInputElement | HTMLTextAreaElement>('[data-p]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        if (!sel) return;
+        const k = inp.dataset.p!;
+        (sel as any)[k] = k === 'text' ? inp.value : Number(inp.value);
+        refreshProps(false);
+        draw();
+        placeFloat();
+      });
+      inp.addEventListener('change', () => {
+        commit();
+        refreshLayers();
+      });
+    });
+    $$('[data-set]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (!sel) return;
+        const [k, v] = b.dataset.set!.split(':');
+        (sel as any)[k] = v;
+        if (k === 'font' && v === 'mono') sel.weight = Math.min(sel.weight ?? 400, 500);
+        refresh();
+        commit();
+      }),
+    );
+    $('[data-toggle="upper"]').addEventListener('click', () => {
+      if (!sel) return;
+      sel.upper = !sel.upper;
+      refresh();
+      commit();
+    });
+
+    /* ---------- Aktionen ---------- */
+    const menu = $('[data-export-menu]');
+    const menuBtn = $('[data-act="export-menu"]');
+    const closeMenu = () => {
+      menu.hidden = true;
+      menuBtn.setAttribute('aria-expanded', 'false');
+    };
+    const shareBtn = $('[data-act="share"]');
+    try {
+      shareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }));
+    } catch {
+      shareBtn.hidden = true;
+    }
+
+    const exportBlob = (type: string) =>
+      new Promise<Blob | null>((res) => {
+        const c = document.createElement('canvas');
+        c.width = 2000;
+        c.height = Math.round((2000 * st.H) / W);
+        render(c.getContext('2d')!, st, { k: 2000 / W });
+        c.toBlob(res, type, 0.92);
+      });
+    const download = async (type: string, ext: string) => {
+      const blob = await exportBlob(type);
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mein-plakat.${ext}`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    };
+
+    const togglePen = () => {
+      pen.on = !pen.on;
+      root.classList.toggle('is-pen', pen.on);
+      $$('[data-act="pen"]').forEach((b) => b.setAttribute('aria-pressed', String(pen.on)));
+      $('[data-penbar]').hidden = !pen.on;
+      if (pen.on) {
+        sel = null;
+        const box = $('[data-pen-sw]');
+        box.innerHTML = '';
+        (['accent', 'fg', 'bg2', 'bg'] as Role[]).forEach((r) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.style.background = P()[r];
+          b.setAttribute('aria-pressed', String(pen.role === r));
+          b.addEventListener('click', () => {
+            pen.role = r;
+            [...box.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          });
+          box.append(b);
+        });
+      }
+      refresh();
+    };
+    $<HTMLInputElement>('[data-pen-width]').addEventListener('input', (ev) => (pen.sw = Number((ev.target as HTMLInputElement).value)));
+
+    const act = (a: string) => {
+      switch (a) {
+        case 'undo': return undo();
+        case 'redo': return redo();
+        case 'pen': return togglePen();
+        case 'export-menu':
+          menu.hidden = !menu.hidden;
+          menuBtn.setAttribute('aria-expanded', String(!menu.hidden));
+          return;
+        case 'png': closeMenu(); return download('image/png', 'png');
+        case 'jpg': closeMenu(); return download('image/jpeg', 'jpg');
+        case 'share':
+          closeMenu();
+          exportBlob('image/png').then((blob) => {
+            if (blob) navigator.share({ files: [new File([blob], 'mein-plakat.png', { type: 'image/png' })], title: 'Mein Plakat' }).catch(() => {});
+          });
+          return;
+        case 'edit-text': return openInline();
+        case 'inline-done': return closeInline();
+        case 'dice-color': {
+          let n = st.pal;
+          while (n === st.pal) n = Math.floor(Math.random() * PALETTES.length);
+          st.pal = n;
+          refresh();
+          commit();
+          return;
+        }
+        case 'dice-layout': {
+          // Text bleibt, wo er ist. Formen und Gesten werden neu verteilt.
+          st.els.forEach((e) => {
+            if (TEXTY.has(e.kind) || e.locked || e.kind === 'image' || e.kind === 'tearoff') return;
+            if (e.kind === 'ring' || e.kind === 'scribble' || e.kind === 'arrow') e.seed = Math.random() * 1000;
+            if (e.kind === 'ring') return;
+            e.x = MARGIN + e.w / 2 * 0.6 + Math.random() * (W - MARGIN * 2 - e.w * 0.6);
+            e.y = MARGIN + Math.random() * (st.H - MARGIN * 2);
+            e.rot = Math.round((Math.random() - 0.5) * (e.kind === 'stamp' || e.kind === 'star' ? 40 : 20));
+          });
+          const pats = ['none', 'none', 'dots', 'grain', 'grid'];
+          if (Math.random() < 0.4) st.pattern = pats[Math.floor(Math.random() * pats.length)];
+          refresh();
+          commit();
+          return;
+        }
+        case 'reset':
+          try {
+            localStorage.removeItem(STORE);
+          } catch {}
+          loadTemplate('fest');
+          setTab('vorlagen');
+          return;
+      }
+      if (!sel) return;
+      const i = st.els.indexOf(sel);
+      if (a === 'del') {
+        st.els.splice(i, 1);
+        sel = null;
+      } else if (a === 'dup') {
+        const c = { ...JSON.parse(JSON.stringify(sel)), id: nextId++, x: sel.x + 30, y: sel.y + 30, locked: false };
+        st.els.splice(i + 1, 0, c);
+        sel = c;
+      } else if (a === 'up' && i < st.els.length - 1) [st.els[i], st.els[i + 1]] = [st.els[i + 1], st.els[i]];
+      else if (a === 'down' && i > 0) [st.els[i], st.els[i - 1]] = [st.els[i - 1], st.els[i]];
+      else if (a === 'center') sel.x = W / 2;
+      else if (a === 'lock') sel.locked = !sel.locked;
+      refresh();
+      commit();
+    };
+    $$('[data-act]').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      act(b.dataset.act!);
+    }));
+    document.addEventListener('click', (ev) => {
+      if (!menu.hidden && !(ev.target as HTMLElement).closest('.pe-export')) closeMenu();
+    });
+
+    /* ---------- Alles auffrischen ---------- */
+    const refresh = () => {
+      $$('[data-tpl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tpl === tplActive)));
+      $$('[data-fmt]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.fmt! === st.H)));
+      $$('[data-pat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pat === st.pattern)));
+      [...palBox.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === st.pal)));
+      refreshProps();
+      refreshLayers();
+      draw();
+      placeFloat();
+    };
+
+    /* ---------- Start ---------- */
+    try {
+      await Promise.all([
+        document.fonts.load(`800 100px "Archivo Variable"`),
+        document.fonts.load(`300 30px "Archivo Variable"`),
+        document.fonts.load(`500 20px "IBM Plex Mono"`),
+        document.fonts.load(`400 20px "IBM Plex Mono"`),
+      ]);
+    } catch {}
+    paintTemplates();
+    setTab('vorlagen');
+    sizeCanvas();
+    let saved: State | null = null;
+    try {
+      const raw = localStorage.getItem(STORE);
+      if (raw) saved = JSON.parse(raw);
+    } catch {}
+    if (saved && Array.isArray(saved.els)) {
+      st = saved;
+      nextId = Math.max(1, ...st.els.map((e) => e.id + 1));
+      await Promise.all(
+        st.els.filter((e) => e.src).map(
+          (e) => new Promise<void>((res) => {
+            const img = new Image();
+            img.onload = img.onerror = () => res();
+            img.src = e.src!;
+            images.set(e.src!, img);
+          }),
+        ),
+      );
+      sizeCanvas();
+      refresh();
+      commit();
+    } else loadTemplate('fest');
+
+    new ResizeObserver(() => {
+      sizeCanvas();
+      draw();
+      placeFloat();
+    }).observe(stage);
+  });
+</script>

@@ -45,7 +45,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
             <li>
               <a
                 href={item.href}
-                class:list={{ 'to-start': item.href === '/' }}
+                class:list={{ 'to-start': item.href === '/', 'is-small': item.small }}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
                 {item.href === '/' && <span class="back" aria-hidden="true">←</span>}
@@ -75,9 +75,9 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
         {
           navigation.map((item, i) => (
             <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              <a href={item.href} class:list={{ 'is-small': item.small }} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 <span class="menu-n">{pad(i + 1)}</span>
-                <span class="menu-t">{item.label}</span>
+                <span class="menu-t">{item.label}{item.small && " →"}</span>
                 {counts[item.href] !== undefined && <sup class="count">{counts[item.href]}</sup>}
               </a>
             </li>
@@ -116,7 +116,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
   const nav = header?.querySelector<HTMLElement>('[data-nav]');
   const ink = nav?.querySelector<HTMLElement>('[data-ink]');
   if (nav && ink) {
-    const items = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.to-start)')];
+    const items = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.to-start):not(.is-small)')];
     const current = items.find((a) => a.getAttribute('aria-current') === 'page');
     const place = (a?: HTMLElement) => {
       if (!a) {
@@ -262,6 +262,34 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     vertical-align: super;
     line-height: 0;
     margin-left: 0.05em;
+  }
+  /* kleiner Extra-Punkt, z. B. „Kein Budget?“ */
+  .nav a.is-small {
+    height: 1.9rem;
+    margin-inline: 0.2rem;
+    padding-inline: 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-ink);
+    border: 1.5px dashed color-mix(in srgb, var(--color-accent) 70%, transparent);
+    border-radius: 999px;
+  }
+  .nav a.is-small:hover,
+  .nav a.is-small[aria-current='page'] {
+    border-style: solid;
+    border-color: var(--color-accent);
+  }
+  .menu-list a.is-small {
+    align-items: center;
+  }
+  .menu-list a.is-small .menu-t {
+    font-size: 0.62em;
+    font-weight: 550;
+    padding: 0.3em 0.9em;
+    border: 1.5px dashed var(--color-accent);
+    border-radius: 999px;
+    text-decoration: none !important;
   }
   .nav a.to-start {
     margin-right: 0.5rem;

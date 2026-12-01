@@ -87,7 +87,8 @@ export const social: { label: string; url: string }[] = data.social;
 /* Navigation                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export const navigation: { label: string; href: string }[] = data.navigation;
+/** `small`: kleiner, ruhiger Menüpunkt (z. B. „Kein Budget?“). */
+export const navigation: { label: string; href: string; small?: boolean }[] = data.navigation;
 
 export const legalNavigation: { label: string; href: string }[] = [
   { label: 'Impressum', href: '/impressum' },

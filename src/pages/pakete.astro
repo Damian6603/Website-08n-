@@ -164,6 +164,10 @@ const ask = (group: string, title: string, unit = '') =>
             Schreib mir <span class="arrow" aria-hidden="true">→</span>
           </a>
         </div>
+        <p class="diy">
+          <span class="meta">Gar kein Budget?</span>
+          <a href="/selber-bauen">Dann bau dir dein Plakat selbst →</a>
+        </p>
       </article>
     </div>
 
@@ -690,6 +694,23 @@ const ask = (group: string, title: string, unit = '') =>
     border-radius: 50%;
   }
 
+  .diy {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1.5px dashed var(--color-line);
+  }
+  .diy .meta {
+    color: var(--color-ink-soft);
+  }
+  .diy a {
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
   .note {
     max-width: 44rem;
     margin-top: var(--space-2);
