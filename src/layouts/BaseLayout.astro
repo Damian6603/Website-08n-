@@ -40,7 +40,7 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? seo.titleTemplate.replace('%s', title) : `${brand.name} · ${brand.descriptor}`;
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site);
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/', Astro.site);
 const ogImage = new URL(image, Astro.site);
 
 const baseSchema = {
