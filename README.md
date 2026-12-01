@@ -147,7 +147,6 @@ Die Seite ist ein Schreibtisch (`--color-desk`), die Inhalte liegen auf Blätter
 - „08/15? Nö.“: src/config/noes.ts. „Gerade“ im Einstieg: `person.now` in src/config/site.ts.
 - Pakete: src/config/packages.ts (Seite /pakete, Pakete als Stapel A4-Blätter zum Durchwischen mit Pfeilen und Punkten; leerer Preis = „Preis auf Anfrage“).
 
-- Gestaltungsraster: legt sich beim ersten Besuch der Startseite kurz über die Seite, Taste G blendet es jederzeit ein (src/components/marker/GridOverlay.astro).
 
 Bei „Bewegung reduzieren“ bleibt nichts kleben und alles ist sofort gezeichnet.
 
