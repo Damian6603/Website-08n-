@@ -11,6 +11,15 @@ routes = [
   { pattern = "www.damian-demsky.de", custom_domain = true },
 ]
 
+# Formular: Empfänger und Absender. Der geheime RESEND_API_KEY steht NICHT hier,
+# sondern nur in Cloudflare (Worker → Settings → Variables and Secrets).
+# Im Dashboard angelegte Variablen bleiben beim Deploy erhalten.
+keep_vars = true
+
+[vars]
+CONTACT_TO = "studio@damian-demsky.de"
+CONTACT_FROM = "Website <formular@damian-demsky.de>"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
