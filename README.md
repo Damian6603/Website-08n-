@@ -1,6 +1,6 @@
 # NullAchtNö / Damian Demsky – Website
 
-Portfolio und Studio-Website. Gebaut mit [Astro](https://astro.build) und TypeScript, ohne UI-Bibliothek, mit fast keinem clientseitigen JavaScript. Läuft kostenlos auf Cloudflare Pages, inklusive Kontaktformular.
+Portfolio und Studio-Website. Gebaut mit [Astro](https://astro.build) und TypeScript, ohne UI-Bibliothek, mit fast keinem clientseitigen JavaScript. Läuft kostenlos auf Cloudflare Workers (statische Dateien plus ein kleiner Worker fürs Kontaktformular).
 
 ---
 
@@ -9,9 +9,10 @@ Portfolio und Studio-Website. Gebaut mit [Astro](https://astro.build) und TypeSc
 ```
 .
 ├── astro.config.mjs          Astro-Konfiguration (Domain, Sitemap)
-├── wrangler.toml             Cloudflare-Pages-Konfiguration
+├── wrangler.toml             Cloudflare-Konfiguration (Worker + statische Dateien aus dist)
+├── worker/index.ts           Worker: liefert dist aus, leitet POST /api/contact an das Formular
 ├── functions/
-│   └── api/contact.ts        Kontaktformular: Serverfunktion (Cloudflare Pages Function)
+│   └── api/contact.ts        Kontaktformular: Prüfung und Versand über Resend
 ├── public/                   Dateien, die unverändert ausgeliefert werden
 │   ├── favicon.svg
 │   ├── og-default.png        Vorschaubild für Social Media / Messenger
@@ -75,7 +76,7 @@ Das Kontaktformular braucht die Serverfunktion. Lokal testen:
 ```bash
 cp .dev.vars.example .dev.vars    # Schlüssel eintragen (siehe Abschnitt 9)
 npm run build
-npx wrangler pages dev dist       # http://localhost:8788
+npx wrangler dev                  # http://localhost:8787
 ```
 
 Ohne eingetragene Schlüssel meldet das Formular ehrlich: „Der Formularversand ist noch nicht eingerichtet.“ Es wird nie ein Erfolg vorgetäuscht.
@@ -186,7 +187,7 @@ Alles Gestalterische steht in **`src/styles/tokens.css`**:
 ### Variante A: über GitHub (empfohlen)
 
 1. Projekt in ein GitHub-Repository hochladen.
-2. Im [Cloudflare-Dashboard](https://dash.cloudflare.com) → **Workers & Pages** → **Erstellen** → **Pages** → **Mit Git verbinden**.
+2. Im [Cloudflare-Dashboard](https://dash.cloudflare.com) → **Workers & Pages** → **Create application** → **From Git repository**. Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`, Build-Variable `NODE_VERSION=22`.
 3. Repository auswählen und einstellen:
    - Framework-Voreinstellung: **Astro**
    - Build-Befehl: `npm run build`
@@ -194,7 +195,7 @@ Alles Gestalterische steht in **`src/styles/tokens.css`**:
    - Umgebungsvariable `NODE_VERSION` = `22`
 4. Speichern. Jede Änderung im Repository wird ab jetzt automatisch veröffentlicht.
 
-Der Ordner `functions/` wird von Cloudflare automatisch als Serverfunktion erkannt; dafür ist nichts weiter nötig.
+`wrangler.toml` sagt Cloudflare, dass `dist` ausgeliefert wird und nur `/api/*` durch den Worker läuft. Die Header aus `public/_headers` gelten auch hier.
 
 ### Variante B: direkt vom Rechner
 
@@ -205,9 +206,9 @@ npm run deploy
 
 ### Eigene Domain
 
-Pages-Projekt → **Benutzerdefinierte Domains** → Domain hinzufügen. Danach die Domain in `astro.config.mjs` (`SITE_URL`) eintragen oder in Cloudflare die Umgebungsvariable `SITE_URL` setzen, z. B. `https://nullachtnoe.de`. Das ist wichtig für Sitemap, Canonical-URLs und Vorschaubilder.
+Worker → **Settings → Domains & Routes** → **Add → Custom domain** → Domain hinzufügen. Danach die Domain in `astro.config.mjs` (`SITE_URL`) eintragen oder in Cloudflare die Umgebungsvariable `SITE_URL` setzen, z. B. `https://nullachtnoe.de`. Das ist wichtig für Sitemap, Canonical-URLs und Vorschaubilder.
 
-Der kostenlose Tarif von Cloudflare Pages reicht für diese Website aus (statische Seiten unbegrenzt, Serverfunktionen mit großzügigem Tageskontingent).
+Der kostenlose Tarif von Cloudflare Workers reicht für diese Website aus (statische Seiten unbegrenzt, Serverfunktionen mit großzügigem Tageskontingent).
 
 ---
 
@@ -230,7 +231,7 @@ Der Versand läuft über [Resend](https://resend.com). Zum Zeitpunkt der Erstell
 
 1. Konto bei Resend anlegen, eigene Domain hinzufügen und die angezeigten DNS-Einträge setzen (bei Cloudflare als DNS-Anbieter in wenigen Minuten erledigt).
 2. API-Schlüssel erzeugen (Berechtigung „Sending access“ genügt).
-3. In Cloudflare: Pages-Projekt → **Einstellungen** → **Variablen und Geheimnisse** für die Produktionsumgebung anlegen:
+3. In Cloudflare: Worker → **Settings → Variables and Secrets** anlegen (RESEND_API_KEY als *Secret*):
 
 | Name               | Wert                                         |
 | ------------------ | -------------------------------------------- |
@@ -272,7 +273,7 @@ Der Versand läuft über [Resend](https://resend.com). Zum Zeitpunkt der Erstell
 ## Sicherheit
 
 - Im Repository liegen keine Passwörter, Tokens oder API-Schlüssel. Geheimnisse (RESEND_API_KEY, TURNSTILE_SECRET) stehen nur in Cloudflare unter *Einstellungen → Variablen und Geheimnisse* und lokal in `.dev.vars` (per `.gitignore` ausgeschlossen).
-- Die Seite ist statisch: keine Datenbank, kein Login auf der Website, nichts, was man „knacken“ könnte. Einzige Server-Funktion ist `functions/api/contact.ts`. Sie nimmt nur Anfragen von der eigenen Domain an, begrenzt Länge und Felder, hat eine Spam-Falle und verschickt reinen Text.
+- Die Seite ist statisch: keine Datenbank, kein Login auf der Website, nichts, was man „knacken“ könnte. Einzige Server-Funktion ist das Formular (`worker/index.ts` → `functions/api/contact.ts`). Sie nimmt nur Anfragen von der eigenen Domain an, begrenzt Länge und Felder, hat eine Spam-Falle und verschickt reinen Text.
 - `public/_headers` setzt eine Content-Security-Policy, HSTS und weitere Schutz-Header. Neue externe Dienste (z. B. ein anderer Video-Anbieter) müssen dort freigegeben werden.
 - Das Admin-Panel hat kein eigenes Passwort. Zugriff gibt es nur mit einem GitHub-Token, der auf dieses eine Repository begrenzt ist. Aktiviere auf GitHub die Zwei-Faktor-Anmeldung, gib Tokens ein Ablaufdatum und lösche sie, wenn du sie nicht mehr brauchst.
 - Gegen Formular-Spam hilft Cloudflare Turnstile (kostenlos, siehe Kontaktformular).

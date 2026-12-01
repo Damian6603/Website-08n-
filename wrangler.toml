@@ -1,5 +1,17 @@
-# Konfiguration für Cloudflare Pages (kostenloser Tarif genügt).
-# Lokaler Test inklusive Kontaktformular:  npm run build && npx wrangler pages dev dist
-name = "nullachtnoe"
-pages_build_output_dir = "dist"
+# Konfiguration für Cloudflare Workers (kostenloser Tarif genügt).
+# Cloudflare baut bei jedem Commit mit `npm run build` und veröffentlicht
+# mit `npx wrangler deploy`. Lokal testen: npm run build && npx wrangler dev
+name = "website-08n"
+main = "worker/index.ts"
 compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
+# Nur das Formular läuft durch den Worker, alles andere kommt direkt als Datei.
+run_worker_first = ["/api/*"]
+
+[observability]
+enabled = true

@@ -6,19 +6,20 @@ Unter **/admin** (z. B. `https://nullachtnoe.de/admin`) bearbeitest du Texte, Bl
 
 1. Du änderst etwas im Panel und klickst auf **Speichern**.
 2. Das Panel speichert die Änderung als Commit im GitHub-Repository `Damian6603/Website-08n-`.
-3. Cloudflare Pages merkt den Commit und baut die Seite neu. Nach etwa einer Minute ist die Änderung online.
+3. Cloudflare merkt den Commit und baut die Seite neu. Nach etwa einer Minute ist die Änderung online.
 
 Wenn eine Eingabe nicht passt, zum Beispiel weil ein Pflichtfeld leer ist, bricht der Bau ab. Die alte Version bleibt dann online, es geht also nichts kaputt. Den Fehler siehst du in Cloudflare unter *Workers & Pages → Projekt → Deployments*.
 
 ## Einmal einrichten
 
-**1. Cloudflare Pages mit GitHub verbinden** (falls noch nicht geschehen)
+**1. Cloudflare mit GitHub verbinden** (falls noch nicht geschehen)
 
-Gehe zu *Workers & Pages → Create → Pages → Connect to Git* und wähle das Repository aus. Trage dann diese Werte ein:
+Gehe zu *Workers & Pages → Create application → From Git repository* und wähle das Repository aus. Trage dann diese Werte ein:
 
-- Framework: Astro
+- Projektname: `website-08n` (muss zu `name` in `wrangler.toml` passen)
 - Build-Befehl: `npm run build`
-- Ausgabeordner: `dist`
+- Deploy-Befehl: `npx wrangler deploy`
+- Unter *Advanced settings → Build variables*: `NODE_VERSION` = `22`
 
 Ab dann löst jeder Commit automatisch einen neuen Bau aus.
 
