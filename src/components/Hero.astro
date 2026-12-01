@@ -66,8 +66,8 @@ const firstName = person.name.split(' ')[0];
             <span class="tape tape--a" aria-hidden="true"></span>
             <span class="tape tape--b" aria-hidden="true"></span>
             <span class="caption meta">
-              {person.name}
-              {person.place && <span> · {person.place}</span>}
+              <span class="cap-name">{person.name}</span>
+              {person.place && <span class="cap-place">{person.place}</span>}
             </span>
           </div>
         </figure>
@@ -204,7 +204,7 @@ const firstName = person.name.split(' ')[0];
     position: relative;
     aspect-ratio: 4 / 5;
     padding: clamp(0.5rem, 0.3rem + 0.6vw, 0.875rem);
-    padding-bottom: clamp(2rem, 1.2rem + 2vw, 3.25rem);
+    padding-bottom: clamp(2.6rem, 1.9rem + 2vw, 3.9rem);
     background: #fbfaf7;
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.12),
@@ -244,9 +244,20 @@ const firstName = person.name.split(' ')[0];
   .caption {
     position: absolute;
     left: clamp(0.5rem, 0.3rem + 0.6vw, 0.875rem);
-    bottom: clamp(0.6rem, 0.4rem + 0.6vw, 1.1rem);
+    right: clamp(0.5rem, 0.3rem + 0.6vw, 0.875rem);
+    bottom: clamp(0.45rem, 0.3rem + 0.5vw, 0.9rem);
+    display: grid;
+    gap: 0.1em;
     color: #5c5c57;
     font-size: clamp(0.6875rem, 0.6rem + 0.25vw, 0.875rem);
+    line-height: 1.25;
+  }
+  .cap-name {
+    color: #171717;
+  }
+  .cap-place {
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
