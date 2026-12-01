@@ -1,9 +1,27 @@
-# Cloudflare Pages: HTTP-Header
+# Cloudflare Pages: HTTP-Header (Sicherheit und Cache)
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
   X-Frame-Options: SAMEORIGIN
+
+# Admin-Panel: lädt Sveltia CMS von unpkg und spricht mit GitHub.
+# Deshalb hier ohne die strenge Richtlinie oben, dafür nie in Suchmaschinen
+# und nie in fremde Seiten eingebettet. Zugang gibt es nur mit GitHub-Token.
+/admin/*
+  ! Content-Security-Policy
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Cache-Control: no-store
+
+/admin
+  ! Content-Security-Policy
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  Cache-Control: no-store
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

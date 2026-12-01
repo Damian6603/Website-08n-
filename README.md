@@ -268,3 +268,11 @@ Der Versand läuft über [Resend](https://resend.com). Zum Zeitpunkt der Erstell
 - **Kundenbereich:** Cloudflare Access (kostenlos bis 50 Nutzer) kann einzelne Bereiche wie `/kunden/*` schützen, ohne eigenen Login zu programmieren.
 - **Mehrsprachigkeit:** Astro unterstützt i18n-Routing; Texte liegen bereits gesammelt in den Konfigurationsdateien.
 - **CMS:** Da Inhalte als Markdown und Konfigurationsdateien vorliegen, lässt sich ein Git-basiertes CMS wie Decap, Keystatic oder TinaCMS ergänzen, ohne das Layout anzufassen.
+
+## Sicherheit
+
+- Im Repository liegen keine Passwörter, Tokens oder API-Schlüssel. Geheimnisse (RESEND_API_KEY, TURNSTILE_SECRET) stehen nur in Cloudflare unter *Einstellungen → Variablen und Geheimnisse* und lokal in `.dev.vars` (per `.gitignore` ausgeschlossen).
+- Die Seite ist statisch: keine Datenbank, kein Login auf der Website, nichts, was man „knacken“ könnte. Einzige Server-Funktion ist `functions/api/contact.ts`. Sie nimmt nur Anfragen von der eigenen Domain an, begrenzt Länge und Felder, hat eine Spam-Falle und verschickt reinen Text.
+- `public/_headers` setzt eine Content-Security-Policy, HSTS und weitere Schutz-Header. Neue externe Dienste (z. B. ein anderer Video-Anbieter) müssen dort freigegeben werden.
+- Das Admin-Panel hat kein eigenes Passwort. Zugriff gibt es nur mit einem GitHub-Token, der auf dieses eine Repository begrenzt ist. Aktiviere auf GitHub die Zwei-Faktor-Anmeldung, gib Tokens ein Ablaufdatum und lösche sie, wenn du sie nicht mehr brauchst.
+- Gegen Formular-Spam hilft Cloudflare Turnstile (kostenlos, siehe Kontaktformular).

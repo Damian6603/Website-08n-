@@ -61,6 +61,16 @@ async function verifyTurnstile(token: string, secret: string, ip: string | null)
 }
 
 export async function onRequestPost({ request, env }: Context): Promise<Response> {
+  // Nur Anfragen von der eigenen Website annehmen (Schutz vor fremden Formularen)
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== new URL(request.url).origin) {
+    return respond(request, 403, false, 'Die Anfrage wurde abgelehnt.');
+  }
+  // Übergroße Anfragen gar nicht erst lesen
+  if (Number(request.headers.get('Content-Length') ?? 0) > 32_000) {
+    return respond(request, 413, false, 'Die Nachricht ist zu lang.');
+  }
+
   let form: FormData;
   try {
     form = await request.formData();
@@ -69,11 +79,13 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   }
 
   const field = (name: string) => String(form.get(name) ?? '').trim();
-  const name = field('name').slice(0, 120);
-  const email = field('email').slice(0, 200);
+  // Zeilenumbrüche aus einzeiligen Feldern entfernen (Betreffzeile bleibt sauber)
+  const line = (name: string) => field(name).replace(/[\r\n\t]+/g, ' ');
+  const name = line('name').slice(0, 120);
+  const email = line('email').slice(0, 200);
   const message = field('message').slice(0, 5000);
   const topic = TOPICS[field('topic')] ?? TOPICS.anderes;
-  const paket = field('paket').slice(0, 120);
+  const paket = line('paket').slice(0, 120);
 
   // Honeypot: Bots füllen das versteckte Feld aus. Still verwerfen,
   // aber nicht als Erfolg melden.
