@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Die endgültige Domain hier eintragen (wird für Sitemap, Canonical-URLs und
 // Open-Graph-Metadaten benötigt). Siehe auch src/config/site.ts → seo.siteUrl.
-const SITE_URL = process.env.SITE_URL ?? 'https://nullachtnoe.pages.dev';
+const SITE_URL = process.env.SITE_URL ?? 'https://damian-demsky.de';
 
 export default defineConfig({
   site: SITE_URL,

@@ -1,6 +1,6 @@
 # Admin-Panel: Website selbst bearbeiten
 
-Unter **/admin** (z. B. `https://nullachtnoe.de/admin`) bearbeitest du Texte, Blätter, Pakete und Projekte, ohne Code anzufassen. Das Panel ist [Sveltia CMS](https://github.com/sveltia/sveltia-cms). Es ist kostenlos und braucht keinen eigenen Server.
+Unter **/admin** (z. B. `https://damian-demsky.de/admin`) bearbeitest du Texte, Blätter, Pakete und Projekte, ohne Code anzufassen. Das Panel ist [Sveltia CMS](https://github.com/sveltia/sveltia-cms). Es ist kostenlos und braucht keinen eigenen Server.
 
 ## So funktioniert es
 

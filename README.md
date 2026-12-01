@@ -205,7 +205,7 @@ npm run deploy
 
 ### Eigene Domain
 
-Worker → **Settings → Domains & Routes** → **Add → Custom domain** → Domain hinzufügen. Danach die Domain in `astro.config.mjs` (`SITE_URL`) eintragen oder in Cloudflare die Umgebungsvariable `SITE_URL` setzen, z. B. `https://nullachtnoe.de`. Das ist wichtig für Sitemap, Canonical-URLs und Vorschaubilder.
+Worker → **Settings → Domains & Routes** → **Add → Custom domain** → Domain hinzufügen. Danach die Domain in `astro.config.mjs` (`SITE_URL`) eintragen oder in Cloudflare die Umgebungsvariable `SITE_URL` setzen, z. B. `https://damian-demsky.de`. Das ist wichtig für Sitemap, Canonical-URLs und Vorschaubilder.
 
 Der kostenlose Tarif von Cloudflare Workers reicht für diese Website aus (statische Seiten unbegrenzt, Serverfunktionen mit großzügigem Tageskontingent).
 
@@ -213,7 +213,7 @@ Der kostenlose Tarif von Cloudflare Workers reicht für diese Website aus (stati
 
 ## 9. Noch notwendige Konfigurationen vor dem Start
 
-- [ ] **E-Mail-Adresse** in `src/config/site.ts` prüfen (`hallo@nullachtnoe.de` ist ein Vorschlag).
+- [ ] **E-Mail-Adresse** in `src/config/site.ts` prüfen (aktuell `hello@damian-demsky.de`).
 - [ ] **Domain** in `astro.config.mjs` bzw. als `SITE_URL` eintragen.
 - [ ] **Social-Media-Links** in `src/config/site.ts` eintragen.
 - [ ] **Echte Projekte** anlegen, Platzhalter-Projekte A bis D löschen.
@@ -235,8 +235,8 @@ Der Versand läuft über [Resend](https://resend.com). Zum Zeitpunkt der Erstell
 | Name               | Wert                                         |
 | ------------------ | -------------------------------------------- |
 | `RESEND_API_KEY`   | der API-Schlüssel (als Geheimnis/verschlüsselt) |
-| `CONTACT_TO`       | Empfängeradresse, z. B. `hallo@nullachtnoe.de` |
-| `CONTACT_FROM`     | Absender auf der verifizierten Domain, z. B. `Website <formular@nullachtnoe.de>` |
+| `CONTACT_TO`       | Empfängeradresse, z. B. `hallo@damian-demsky.de` |
+| `CONTACT_FROM`     | Absender auf der verifizierten Domain, z. B. `Website <formular@damian-demsky.de>` |
 
 4. Neu deployen. Antworten auf eine Formular-Mail gehen direkt an die Person, die geschrieben hat.
 
