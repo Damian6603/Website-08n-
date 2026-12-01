@@ -5,6 +5,12 @@ name = "website-08n"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 
+# Eigene Domain: Cloudflare hängt sie beim Deploy automatisch an diesen Worker.
+routes = [
+  { pattern = "damian-demsky.de", custom_domain = true },
+  { pattern = "www.damian-demsky.de", custom_domain = true },
+]
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
