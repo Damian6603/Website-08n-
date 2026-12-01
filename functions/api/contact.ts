@@ -73,6 +73,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const email = field('email').slice(0, 200);
   const message = field('message').slice(0, 5000);
   const topic = TOPICS[field('topic')] ?? TOPICS.anderes;
+  const paket = field('paket').slice(0, 120);
 
   // Honeypot: Bots füllen das versteckte Feld aus. Still verwerfen,
   // aber nicht als Erfolg melden.
@@ -108,6 +109,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     `Name:    ${name}`,
     `E-Mail:  ${email}`,
     `Anliegen: ${topic}`,
+    ...(paket ? [`Paket:   ${paket}`] : []),
     ``,
     message,
   ].join('\n');
@@ -123,7 +125,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
         from: env.CONTACT_FROM,
         to: env.CONTACT_TO.split(',').map((s) => s.trim()),
         reply_to: email,
-        subject: `Anfrage: ${topic} – ${name}`,
+        subject: `Anfrage: ${paket || topic} – ${name}`,
         text,
       }),
     });

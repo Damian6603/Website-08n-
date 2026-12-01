@@ -42,6 +42,13 @@ import { contact, contactForm } from '@/config/site';
     </div>
   </fieldset>
 
+  <div class="picked" data-picked hidden>
+    <span class="meta">Gewähltes Paket</span>
+    <strong data-picked-name></strong>
+    <a href="/pakete" class="link-quiet meta">ändern</a>
+  </div>
+  <input type="hidden" name="paket" value="" data-paket />
+
   <div class="field">
     <label for="cf-message">Nachricht</label>
     <textarea id="cf-message" name="message" rows="6" required maxlength="5000"
@@ -88,11 +95,36 @@ import { contact, contactForm } from '@/config/site';
     const label = button.querySelector<HTMLElement>('.submit-label')!;
     const email = form.dataset.email ?? '';
 
-    // Vorauswahl über ?anliegen=projekt|zusammenarbeit
-    const topic = new URLSearchParams(location.search).get('anliegen');
+    // Vorauswahl über ?anliegen=projekt|zusammenarbeit und ?paket=Bereich: Paket
+    const params = new URLSearchParams(location.search);
+    const topic = params.get('anliegen');
     if (topic) {
       const radio = form.querySelector<HTMLInputElement>(`input[name="topic"][value="${CSS.escape(topic)}"]`);
       if (radio) radio.checked = true;
+    }
+    const paket = (params.get('paket') ?? '').slice(0, 120);
+    if (paket) {
+      const [area, tier] = paket.includes(': ') ? paket.split(': ') : ['', paket];
+      form.querySelector<HTMLInputElement>('[data-paket]')!.value = paket;
+      const picked = form.querySelector<HTMLElement>('[data-picked]')!;
+      picked.querySelector<HTMLElement>('[data-picked-name]')!.textContent = paket;
+      picked.hidden = false;
+      const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
+      if (!msg.value) {
+        msg.value = [
+          `Hallo Damian,`,
+          ``,
+          `ich interessiere mich für das Paket „${tier}“${area ? ` (${area})` : ''}.`,
+          ``,
+          `Kurz zu mir bzw. meinem Unternehmen:`,
+          ``,
+          `Darum geht es:`,
+          ``,
+          `Wunschstart / Zeitrahmen:`,
+          ``,
+          `Viele Grüße`,
+        ].join('\n');
+      }
     }
 
     const setStatus = (text: string, state: 'idle' | 'sending' | 'ok' | 'error', html = false) => {
@@ -101,7 +133,16 @@ import { contact, contactForm } from '@/config/site';
       else status.textContent = text;
     };
 
-    const fallback = `Bitte schreib mir direkt an <a href="mailto:${email}">${email}</a>.`;
+    // Falls der Versand scheitert: dieselbe Nachricht fertig im E-Mail-Programm öffnen
+    const mailto = () => {
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? '').trim();
+      const subject = `Anfrage${get('paket') ? `: ${get('paket')}` : ''} – ${get('name')}`;
+      const body = `${get('message')}\n\n${get('name')}\n${get('email')}`;
+      return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+    const fallback = () =>
+      `Deine Nachricht geht nicht verloren: <a href="${mailto()}">Im E-Mail-Programm öffnen</a> oder direkt an <a href="mailto:${email}">${email}</a> schreiben.`;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -121,15 +162,16 @@ import { contact, contactForm } from '@/config/site';
 
         if (response.ok && result?.ok) {
           form.reset();
+          form.querySelector<HTMLElement>('[data-picked]')!.hidden = true;
           setStatus('Danke, deine Nachricht ist angekommen. Ich melde mich bald.', 'ok');
           label.textContent = 'Gesendet';
           return;
         }
 
         const message = result?.message ?? 'Die Nachricht konnte nicht gesendet werden.';
-        setStatus(`${message} ${fallback}`, 'error', true);
+        setStatus(`${message} ${fallback()}`, 'error', true);
       } catch {
-        setStatus(`Die Verbindung ist fehlgeschlagen. ${fallback}`, 'error', true);
+        setStatus(`Die Verbindung ist fehlgeschlagen. ${fallback()}`, 'error', true);
       }
 
       button.disabled = false;
@@ -271,6 +313,28 @@ import { contact, contactForm } from '@/config/site';
 
   .consent input {
     margin-top: 0.15rem;
+  }
+
+  .picked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-stone);
+    border-left: 3px solid var(--color-accent);
+  }
+  .picked[hidden] {
+    display: none;
+  }
+  .picked .meta {
+    color: var(--color-ink-soft);
+  }
+  .picked strong {
+    font-weight: 600;
+  }
+  .picked a {
+    margin-left: auto;
   }
 
   .hp {

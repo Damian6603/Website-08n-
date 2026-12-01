@@ -1,71 +1,154 @@
 ---
 import LegalLayout from '@/layouts/LegalLayout.astro';
+import { getCollection } from 'astro:content';
 import { contact, person, contactForm } from '@/config/site';
+
+const a = person.address;
+// Abschnitt zu YouTube/Vimeo erscheint nur, wenn ein Projekt ein eingebettetes Video nutzt.
+const projects = await getCollection('projekte');
+const embeds = projects.flatMap((p) => (p.data.blocks ?? []).filter((b) => b.type === 'video' && b.embed).map((b) => (b as { embed: string }).embed));
+const youtube = embeds.some((u) => /youtu/.test(u));
+const vimeo = embeds.some((u) => /vimeo/.test(u));
+let n = 0;
+const h = () => ++n;
 ---
 
-<LegalLayout title="Datenschutz" draft={true}>
-  <h2>1. Verantwortlicher</h2>
+<LegalLayout title="Datenschutz" draft={false}>
+  <p>
+    Hier steht, welche Daten beim Besuch dieser Website verarbeitet werden und wofür. Kurz gesagt:
+    Es gibt kein Tracking, keine Analyse-Werkzeuge, keine Werbung und keine Cookies.
+  </p>
+
+  <h2>{h()}. Verantwortlicher</h2>
   <p>
     {person.name}<br />
-    [Straße und Hausnummer], [Postleitzahl und Ort]<br />
+    {a.street}<br />
+    {a.zip} {a.city}, {a.country}<br />
     E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a>
   </p>
 
-  <h2>2. Grundsätzliches</h2>
+  <h2>{h()}. Aufruf der Website und Hosting</h2>
   <p>
-    Diese Website verzichtet auf Tracking, Analyse-Werkzeuge und Werbe-Cookies. Schriften werden
-    lokal von diesem Server geladen, es werden dafür keine Verbindungen zu Drittanbietern
-    aufgebaut.
+    Diese Website wird über Cloudflare Pages ausgeliefert. Anbieter ist die Cloudflare, Inc., 101 Townsend
+    St., San Francisco, CA 94107, USA. Beim Aufruf einer Seite verarbeitet Cloudflare technisch notwendige
+    Daten: deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite, die zuvor besuchte Seite (Referrer)
+    sowie Angaben zu Browser und Betriebssystem. Das ist nötig, um dir die Seite anzuzeigen und sie vor
+    Angriffen und Missbrauch zu schützen.
+  </p>
+  <p>
+    Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt in einer sicheren,
+    schnellen und stabilen Bereitstellung der Website. Cloudflare verarbeitet die Daten als
+    Auftragsverarbeiter nach Art. 28 DSGVO. Dabei kann es zu einer Übermittlung in die USA kommen.
+    Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert, für die USA liegt damit ein
+    Angemessenheitsbeschluss der EU-Kommission vor (Art. 45 DSGVO). Die Verbindungsdaten werden von
+    Cloudflare nur so lange gespeichert, wie es für den Betrieb und die Sicherheit nötig ist.
   </p>
 
-  <h2>3. Hosting</h2>
+  <h2>{h()}. Verschlüsselung</h2>
   <p>
-    Diese Website wird bei Cloudflare gehostet (Cloudflare, Inc., 101 Townsend St., San Francisco,
-    CA 94107, USA). Beim Aufruf verarbeitet Cloudflare technisch notwendige Daten wie IP-Adresse,
-    Datum und Uhrzeit, angeforderte Seite und Browser-Informationen, um die Website auszuliefern und
-    vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse
-    an einem sicheren und stabilen Betrieb). Cloudflare ist unter dem EU-US Data Privacy Framework
-    zertifiziert. [Auftragsverarbeitungsvertrag mit Cloudflare abschließen und Angaben prüfen.]
+    Die Website nutzt eine TLS-Verschlüsselung (erkennbar an „https://“ in der Adresszeile). Daten, die du
+    an mich übermittelst, zum Beispiel über das Kontaktformular, können so nicht von Dritten mitgelesen
+    werden.
   </p>
 
-  <h2>4. Kontaktformular und E-Mail</h2>
+  <h2>{h()}. Cookies, Tracking und Schriften</h2>
   <p>
-    Wenn du mir über das Formular oder per E-Mail schreibst, verarbeite ich deine Angaben (Name,
-    E-Mail-Adresse, Nachricht) ausschließlich zur Bearbeitung deiner Anfrage. Rechtsgrundlage ist
-    Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) bzw. lit. a (Einwilligung). Die Daten werden
-    gelöscht, sobald sie nicht mehr benötigt werden und keine gesetzlichen Aufbewahrungspflichten
-    bestehen.
+    Diese Website setzt keine Cookies und nutzt keine Analyse-, Tracking- oder Werbedienste. Die
+    Schriften liegen auf demselben Server wie die Website. Beim Laden werden dafür keine Verbindungen zu
+    Google oder anderen Drittanbietern aufgebaut.
+  </p>
+
+  <h2>{h()}. Kontaktformular</h2>
+  <p>
+    Wenn du mir über das Kontaktformular schreibst, verarbeite ich deinen Namen, deine E-Mail-Adresse,
+    dein Anliegen, gegebenenfalls das gewählte Paket und deine Nachricht. Ich nutze die Daten
+    ausschließlich, um deine Anfrage zu beantworten und gegebenenfalls ein Angebot zu erstellen.
   </p>
   <p>
-    Für den Versand der Formularnachrichten wird der E-Mail-Dienst [Resend, Inc., USA, oder anderer
-    gewählter Anbieter] eingesetzt. [Anbieter, Sitz, Rechtsgrundlage der Übermittlung und
-    Auftragsverarbeitungsvertrag ergänzen.]
+    Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn deine Anfrage auf einen Vertrag zielt, und sonst
+    Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt darin, Anfragen beantworten zu können.
+  </p>
+  <p>
+    Damit die Nachricht bei mir ankommt, wird sie über den E-Mail-Versanddienst Resend (Resend, Inc.,
+    San Francisco, USA) an mein Postfach geschickt. Resend verarbeitet die Daten als Auftragsverarbeiter
+    nach Art. 28 DSGVO. Die Übermittlung in die USA erfolgt auf Grundlage der
+    EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Resend speichert die Nachricht nur
+    kurzzeitig für die Zustellung.
   </p>
   {
     contactForm.turnstileSiteKey && (
       <p>
-        Zum Schutz vor Spam nutzt das Formular Cloudflare Turnstile. Dabei werden technische Daten
-        des Browsers an Cloudflare übermittelt, um automatisierte Anfragen zu erkennen. Rechtsgrundlage
-        ist Art. 6 Abs. 1 lit. f DSGVO.
+        Zum Schutz vor Spam nutzt das Formular Cloudflare Turnstile. Dabei werden technische Daten deines
+        Browsers an Cloudflare übermittelt, um automatisierte Anfragen zu erkennen. Rechtsgrundlage ist
+        Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse ist der Schutz vor Spam und Missbrauch.
       </p>
     )
   }
 
-  <h2>5. Eingebettete Videos</h2>
+  <h2>{h()}. Kontakt per E-Mail</h2>
   <p>
-    Videos von YouTube oder Vimeo werden erst geladen, wenn du sie aktiv abspielst. Erst dann wird
-    eine Verbindung zum jeweiligen Anbieter aufgebaut. YouTube-Videos werden im erweiterten
-    Datenschutzmodus eingebunden. [Abschnitt entfernen, falls keine Videos eingebettet werden.]
+    Wenn du mir direkt eine E-Mail schreibst, verarbeite ich deine E-Mail-Adresse und den Inhalt deiner
+    Nachricht, um dir zu antworten. Die Rechtsgrundlagen sind dieselben wie beim Kontaktformular.
   </p>
 
-  <h2>6. Deine Rechte</h2>
+  <h2>{h()}. Speicherdauer</h2>
   <p>
-    Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
-    Datenübertragbarkeit und Widerspruch. Eine erteilte Einwilligung kannst du jederzeit widerrufen.
-    Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren. [Zuständige Behörde
-    ergänzen.]
+    Anfragen lösche ich, sobald sie erledigt sind und keine weitere Kommunikation zu erwarten ist. Wird
+    aus einer Anfrage ein Auftrag, bewahre ich die geschäftlichen Unterlagen so lange auf, wie es
+    gesetzlich vorgeschrieben ist, in der Regel sechs bis zehn Jahre (§ 147 AO, § 257 HGB).
   </p>
 
-  <h2>7. Stand</h2>
-  <p>[Datum]</p>
+  {
+    (youtube || vimeo) && (
+      <>
+        <h2>{h()}. Eingebettete Videos</h2>
+        <p>
+          Einige Projektseiten enthalten Videos
+          {youtube && vimeo ? ' von YouTube und Vimeo' : youtube ? ' von YouTube' : ' von Vimeo'}. Sie werden
+          erst geladen, wenn du auf „Abspielen“ klickst. Erst dann wird eine Verbindung zum Anbieter
+          aufgebaut und deine IP-Adresse sowie technische Daten werden dorthin übertragen.
+          {youtube && ' YouTube (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland) wird im erweiterten Datenschutzmodus eingebunden.'}
+          {vimeo && ' Vimeo wird von Vimeo.com, Inc., New York, USA, betrieben.'} Rechtsgrundlage ist deine
+          Einwilligung durch den Klick (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit für die Zukunft
+          widerrufen kannst, indem du keine weiteren Videos startest.
+        </p>
+      </>
+    )
+  }
+
+  <h2>{h()}. Deine Rechte</h2>
+  <p>Du hast jederzeit das Recht auf</p>
+  <ul>
+    <li>Auskunft über deine gespeicherten Daten (Art. 15 DSGVO),</li>
+    <li>Berichtigung falscher Daten (Art. 16 DSGVO),</li>
+    <li>Löschung (Art. 17 DSGVO),</li>
+    <li>Einschränkung der Verarbeitung (Art. 18 DSGVO),</li>
+    <li>Datenübertragbarkeit (Art. 20 DSGVO) und</li>
+    <li>Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO).</li>
+  </ul>
+  <p>
+    <strong>Widerspruchsrecht:</strong> Soweit ich Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO
+    verarbeite, kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit
+    widersprechen (Art. 21 DSGVO).
+  </p>
+  <p>
+    Schreib mir dafür einfach an <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+  </p>
+
+  <h2>{h()}. Beschwerde bei der Aufsichtsbehörde</h2>
+  <p>
+    Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren. Für mich zuständig ist der
+    Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg,
+    Lautenschlagerstraße 20, 70173 Stuttgart, <a href="https://www.baden-wuerttemberg.datenschutz.de" rel="noopener">baden-wuerttemberg.datenschutz.de</a>.
+  </p>
+
+  <h2>{h()}. Pflicht zur Angabe und automatisierte Entscheidungen</h2>
+  <p>
+    Du bist nicht verpflichtet, mir Daten zu geben. Ohne Name, E-Mail-Adresse und Nachricht kann ich eine
+    Anfrage allerdings nicht beantworten. Eine automatisierte Entscheidungsfindung oder ein Profiling
+    findet nicht statt.
+  </p>
+
+  <h2>{h()}. Stand</h2>
+  <p>Dezember 2026</p>
 </LegalLayout>

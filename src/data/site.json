@@ -18,7 +18,14 @@
     "now": [
       "Offen für neue Projekte",
       "Social Media für den Förderverein für krebskranke Kinder Freiburg"
-    ]
+    ],
+    "address": {
+      "street": "Ottenhofener Straße 22a",
+      "zip": "77815",
+      "city": "Bühl",
+      "country": "Deutschland"
+    },
+    "vatId": ""
   },
   "contact": {
     "email": "hello@damian-demsky.de",

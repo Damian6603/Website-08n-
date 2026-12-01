@@ -14,8 +14,9 @@ import { packageGroups, packagesPage } from '@/config/packages';
 import { pad } from '@/lib/projects';
 
 const total = packageGroups.length + 1;
-const ask = (group: string, title: string) =>
-  `/kontakt?anliegen=zusammenarbeit&paket=${encodeURIComponent(`${group}: ${title}`)}#formular`;
+// Monatliche Pakete = laufende Zusammenarbeit, alles andere = einzelnes Projekt
+const ask = (group: string, title: string, unit = '') =>
+  `/kontakt?anliegen=${/monat/i.test(unit) ? 'zusammenarbeit' : 'projekt'}&paket=${encodeURIComponent(`${group}: ${title}`)}#formular`;
 ---
 
 <BaseLayout title={packagesPage.title} description={packagesPage.intro}>
@@ -89,7 +90,7 @@ const ask = (group: string, title: string) =>
                   </p>
                   {p.footnote && <p class="footnote meta">{p.footnote}</p>}
                   {p.placeholder && <p class="placeholder-note">Platzhalter</p>}
-                  <a class="tier-btn" href={ask(g.title, p.title)}>
+                  <a class="tier-btn" href={ask(g.title, p.title, p.unit)}>
                     {p.title} anfragen <span aria-hidden="true">→</span>
                   </a>
                   {p.base && <p class="base">{p.base}</p>}
