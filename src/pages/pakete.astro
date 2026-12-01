@@ -1,15 +1,29 @@
 ---
 /**
  * Pakete als Stapel A4-Blätter zum Durchwischen (Handy: wischen, Desktop:
- * Pfeile, Pfeiltasten oder Trackpad). Ohne JavaScript bleibt eine waagerecht
- * scrollbare Reihe. Inhalte: src/config/packages.ts
+ * Pfeile, Pfeiltasten, Trackpad oder die Bereichs-Chips). Jede Gruppe
+ * (z. B. Social Media) hat ihre Pakete und danach ein Blatt mit Zusätzen
+ * (Onboarding, Hinweise …). Ohne JavaScript bleibt eine waagerecht
+ * scrollbare Reihe. Inhalte: src/data/packages.json
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Underline from '@/components/marker/Underline.astro';
-import { packages, packagesPage } from '@/config/packages';
+import { packageGroups, packagesPage } from '@/config/packages';
 import { pad } from '@/lib/projects';
 
-const total = packages.length + 1;
+type Card =
+  | { kind: 'package'; group: string; groupSlug: string; n: number; p: (typeof packageGroups)[number]['items'][number] }
+  | { kind: 'extras'; group: string; groupSlug: string; extras: NonNullable<(typeof packageGroups)[number]['extras']> }
+  | { kind: 'blank' };
+
+const cards: Card[] = [];
+packageGroups.forEach((g) => {
+  g.items.forEach((p, i) => cards.push({ kind: 'package', group: g.title, groupSlug: g.slug, n: i + 1, p }));
+  if (g.extras?.length) cards.push({ kind: 'extras', group: g.title, groupSlug: g.slug, extras: g.extras });
+});
+cards.push({ kind: 'blank' });
+const total = cards.length;
+const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c.groupSlug === slug);
 ---
 
 <BaseLayout title={packagesPage.title} description={packagesPage.intro}>
@@ -19,76 +33,132 @@ const total = packages.length + 1;
   </div>
 
   <section class="deck" aria-label="Pakete" data-deck>
+    <div class="wrap groups" role="group" aria-label="Bereich wählen">
+      {
+        packageGroups.map((g, i) => (
+          <a
+            class="chip"
+            href={`#${g.items[0]?.slug ?? g.slug}`}
+            data-group-chip={g.slug}
+            data-first={firstOf(g.slug)}
+            aria-current={i === 0 ? 'true' : 'false'}
+          >
+            {g.title}
+          </a>
+        ))
+      }
+    </div>
+
     <div class="track" tabindex="0" data-track>
       {
-        packages.map((p, i) => (
-          <article class="paper dotted" id={p.slug} aria-label={`Paket ${i + 1} von ${total}: ${p.title}`} data-card>
-            <div class="paper-top">
-              <span class="meta">Paket {pad(i + 1)}</span>
-              <span class="meta">{p.duration}</span>
-            </div>
-            <h2 class="paper-title">
-              <Underline>{p.title}</Underline>
-              <span class="duration">{p.duration}</span>
-            </h2>
-            {p.placeholder && <p class="placeholder-note">Platzhalter: Inhalte folgen aus dem A4-Angebot</p>}
-            <p class="for">{p.forWhom}</p>
-            <div class="block">
-              <h3 class="meta label">Das ist drin</h3>
+        cards.map((c, i) =>
+          c.kind === 'package' ? (
+            <article
+              class="paper dotted"
+              id={c.p.slug}
+              aria-label={`${c.group}: ${c.p.title}`}
+              data-card
+              data-group={c.groupSlug}
+            >
+              <div class="paper-top">
+                <span class="meta">{c.group}</span>
+                <span class="meta">Paket {pad(c.n)}</span>
+              </div>
+              <div class="paper-head">
+                <h2 class="paper-title">
+                  <Underline>{c.p.title}</Underline>
+                </h2>
+                <p class="price">
+                  <b>{c.p.price || 'Preis auf Anfrage'}</b>
+                  {c.p.price && c.p.unit && <span>{c.p.unit}</span>}
+                </p>
+              </div>
+              {c.p.placeholder && <p class="placeholder-note">Platzhalter</p>}
+              {c.p.base && <p class="base">{c.p.base}</p>}
               <ul role="list" class="includes">
-                {p.includes.map((item) => (
+                {c.p.includes.map((item) => (
                   <li>{item}</li>
                 ))}
               </ul>
-            </div>
-            {p.steps && (
-              <div class="block">
-                <h3 class="meta label">So läuft es ab</h3>
-                <ol role="list" class="steps">
-                  {p.steps.map((step, n) => (
+              {c.p.excludes && c.p.excludes.length > 0 && (
+                <ul role="list" class="excludes" aria-label="Nicht enthalten">
+                  {c.p.excludes.map((item) => (
                     <li>
-                      <span class="meta">{pad(n + 1)}</span> {step}
+                      <span class="visually-hidden">Nicht enthalten: </span>
+                      <s>{item}</s>
                     </li>
                   ))}
-                </ol>
+                </ul>
+              )}
+              <div class="paper-foot">
+                {c.p.footnote && <p class="footnote meta">{c.p.footnote}</p>}
+                <a class="btn" href={`/kontakt?anliegen=zusammenarbeit&paket=${encodeURIComponent(`${c.group}: ${c.p.title}`)}#formular`}>
+                  Paket anfragen <span class="arrow" aria-hidden="true">→</span>
+                </a>
               </div>
-            )}
-            <div class="paper-foot">
-              <p class="price">{p.price || 'Preis auf Anfrage'}</p>
-              <a class="btn" href={`/kontakt?anliegen=zusammenarbeit#formular`}>
-                Paket anfragen <span class="arrow" aria-hidden="true">→</span>
-              </a>
-            </div>
-          </article>
-        ))
+            </article>
+          ) : c.kind === 'extras' ? (
+            <article class="paper paper--extras" aria-label={`${c.group}: Gut zu wissen`} data-card data-group={c.groupSlug}>
+              <div class="paper-top">
+                <span class="meta">{c.group}</span>
+                <span class="meta">Gut zu wissen</span>
+              </div>
+              {c.extras.map((x) => (
+                <div class:list={['extra', `extra--${x.style ?? 'check'}`]}>
+                  <div class="extra-head">
+                    <h3 class="extra-title">{x.title}</h3>
+                    {x.price && (
+                      <p class="extra-price">
+                        <b>{x.price}</b> {x.unit && <span>{x.unit}</span>}
+                      </p>
+                    )}
+                  </div>
+                  {x.text && <p class="extra-text">{x.text}</p>}
+                  {x.style === 'steps' ? (
+                    <ol role="list" class="extra-list">
+                      {x.items.map((item, n) => (
+                        <li>
+                          <span class="step-n">{n + 1}</span> {item}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <ul role="list" class="extra-list">
+                      {x.items.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </article>
+          ) : (
+            <article class="paper paper--blank" aria-label="Eigenes Paket" data-card data-group="">
+              <div class="paper-top">
+                <span class="meta">Leeres Blatt</span>
+              </div>
+              <h2 class="paper-title">Dein Paket ist nicht dabei?</h2>
+              <p class="for">
+                Erzähl mir, was du brauchst. Ich stelle dir einen Rahmen zusammen, der zu deinem Vorhaben und deinem Budget passt.
+              </p>
+              <div class="paper-foot">
+                <a class="btn" href="/kontakt#formular">
+                  Schreib mir <span class="arrow" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          ),
+        )
       }
-      <article class="paper paper--blank" aria-label={`Blatt ${total} von ${total}: Eigenes Paket`} data-card>
-        <div class="paper-top">
-          <span class="meta">Leeres Blatt</span>
-        </div>
-        <h2 class="paper-title">Dein Paket ist nicht dabei?</h2>
-        <p class="for">
-          Erzähl mir, was du brauchst. Ich stelle dir einen Rahmen zusammen, der zu deinem Vorhaben und deinem Budget passt.
-        </p>
-        <div class="paper-foot">
-          <a class="btn" href="/kontakt#formular">Schreib mir <span class="arrow" aria-hidden="true">→</span></a>
-        </div>
-      </article>
     </div>
 
     <div class="controls wrap" data-controls hidden>
-      <button type="button" class="nav-btn" data-prev aria-label="Vorheriges Paket">←</button>
-      <div class="dots" role="group" aria-label="Paket wählen">
-        {
-          Array.from({ length: total }, (_, i) => (
-            <button type="button" class="dot" data-dot={i} aria-label={`Blatt ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'} />
-          ))
-        }
-      </div>
+      <button type="button" class="nav-btn" data-prev aria-label="Vorheriges Blatt">←</button>
       <p class="count meta" aria-live="polite"><span data-count>01</span> / {pad(total)}</p>
-      <button type="button" class="nav-btn" data-next aria-label="Nächstes Paket">→</button>
+      <button type="button" class="nav-btn" data-next aria-label="Nächstes Blatt">→</button>
     </div>
     <p class="hint meta">Wischen, um zu blättern</p>
+    {packagesPage.note && <p class="wrap note">{packagesPage.note}</p>}
   </section>
 </BaseLayout>
 
@@ -96,7 +166,7 @@ const total = packages.length + 1;
   document.querySelectorAll<HTMLElement>('[data-deck]').forEach((deck) => {
     const track = deck.querySelector<HTMLElement>('[data-track]')!;
     const cards = [...deck.querySelectorAll<HTMLElement>('[data-card]')];
-    const dots = [...deck.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const chips = [...deck.querySelectorAll<HTMLAnchorElement>('[data-group-chip]')];
     const count = deck.querySelector<HTMLElement>('[data-count]');
     const prev = deck.querySelector<HTMLButtonElement>('[data-prev]')!;
     const next = deck.querySelector<HTMLButtonElement>('[data-next]')!;
@@ -134,7 +204,15 @@ const total = packages.length + 1;
       });
       if (best !== current) {
         current = best;
-        dots.forEach((d, i) => d.setAttribute('aria-current', String(i === best)));
+        const g = cards[best].dataset.group;
+        chips.forEach((ch) => {
+          if (!g) return;
+          const on = ch.dataset.groupChip === g;
+          ch.setAttribute('aria-current', String(on));
+          const row = ch.parentElement!;
+          if (on && row.scrollWidth > row.clientWidth)
+            row.scrollTo({ left: ch.offsetLeft - row.offsetLeft - 16, behavior: still ? 'auto' : 'smooth' });
+        });
         if (count) count.textContent = String(best + 1).padStart(2, '0');
       }
       prev.disabled = best === 0;
@@ -151,7 +229,12 @@ const total = packages.length + 1;
     window.addEventListener('resize', request);
     prev.addEventListener('click', () => go(current - 1));
     next.addEventListener('click', () => go(current + 1));
-    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    chips.forEach((ch) =>
+      ch.addEventListener('click', (e) => {
+        e.preventDefault();
+        go(Number(ch.dataset.first));
+      }),
+    );
     track.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -200,8 +283,8 @@ const total = packages.length + 1;
 
   /* ---- Stapel ------------------------------------------------------------- */
   .deck {
-    --card-h: clamp(24rem, calc(100svh - 21.5rem), 42rem);
-    --card-w: min(86vw, calc(var(--card-h) * 0.82), 34rem);
+    --card-h: clamp(26rem, calc(100svh - 24rem), 44rem);
+    --card-w: min(88vw, calc(var(--card-h) * 0.86), 36rem);
     margin-top: clamp(1rem, 0.5rem + 1.5vw, 2rem);
   }
   .track {
@@ -277,20 +360,172 @@ const total = packages.length + 1;
     color: var(--color-ink-soft);
     margin-bottom: var(--space-1);
   }
+  /* ---- Bereichs-Chips ---------------------------------------------------- */
+  .groups {
+    margin-bottom: var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .chip {
+    padding: 0.5rem 0.95rem;
+    font-size: var(--fs-small);
+    font-weight: 550;
+    color: var(--color-ink);
+    text-decoration: none;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      color var(--duration-fast) var(--ease);
+  }
+  .chip:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+  .chip[aria-current='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* ---- Paket-Blatt -------------------------------------------------------- */
+  .paper-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    white-space: nowrap;
+  }
+  .price b {
+    font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .price span,
+  .extra-price span {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-ink-soft);
+  }
+  .base {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-ink-soft);
+  }
+  .includes,
+  .excludes,
+  .extra-list {
+    container-type: inline-size;
+  }
   .includes li,
-  .steps li {
-    padding-block: 0.4rem;
+  .excludes li,
+  .extra-list li {
+    position: relative;
+    padding: 0.4rem 0 0.4rem 1.35rem;
     border-bottom: var(--rule-soft);
     font-size: var(--fs-small);
+    line-height: var(--lh-snug);
   }
-  .includes li::before {
-    content: '+ ';
-    font-family: var(--font-mono);
-    color: var(--color-accent);
+  .includes li::before,
+  .extra--check .extra-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: 0.72em;
+    width: 0.7rem;
+    height: 0.38rem;
+    border-left: 2px solid var(--color-accent);
+    border-bottom: 2px solid var(--color-accent);
+    transform: rotate(-45deg);
   }
-  .steps .meta {
+  .excludes li {
     color: var(--color-ink-soft);
-    margin-right: 0.5em;
+  }
+  .excludes li::before {
+    content: '–';
+    position: absolute;
+    left: 0.15rem;
+    font-family: var(--font-mono);
+  }
+  .excludes s {
+    text-decoration-thickness: 1px;
+  }
+  .footnote {
+    flex: 1 1 100%;
+    color: var(--color-ink-soft);
+  }
+
+  /* ---- Zusätze-Blatt ------------------------------------------------------ */
+  .extra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .extra + .extra {
+    padding-top: var(--space-4);
+    border-top: var(--rule);
+  }
+  .extra-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .extra-title {
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .extra-price b {
+    font-size: var(--fs-lead);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .extra-text {
+    font-size: var(--fs-small);
+    line-height: var(--lh-text);
+    color: var(--color-ink-soft);
+  }
+  .extra--info .extra-list li::before {
+    content: 'i';
+    position: absolute;
+    left: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-ink-soft);
+  }
+  .extra--steps .extra-list li {
+    padding-left: 2rem;
+  }
+  .step-n {
+    position: absolute;
+    left: 0;
+    top: 0.4rem;
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    border-radius: 50%;
+  }
+  .note {
+    max-width: 44rem;
+    margin-top: var(--space-4);
+    text-align: center;
+    font-size: var(--fs-meta);
+    line-height: var(--lh-text);
+    color: var(--color-ink-soft);
   }
   .paper-foot {
     margin-top: auto;
@@ -301,11 +536,6 @@ const total = packages.length + 1;
     gap: var(--space-3);
     padding-top: var(--space-4);
     border-top: var(--rule);
-  }
-  .price {
-    font-size: var(--fs-lead);
-    font-weight: 600;
-    letter-spacing: -0.02em;
   }
 
   /* ---- Steuerung ---------------------------------------------------------- */
@@ -336,27 +566,6 @@ const total = packages.length + 1;
     opacity: 0.25;
     cursor: default;
   }
-  .dots {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .dot {
-    width: 0.6rem;
-    height: 0.6rem;
-    padding: 0;
-    border: 1.5px solid var(--color-ink);
-    border-radius: 50%;
-    background: transparent;
-    cursor: pointer;
-    transition:
-      background-color var(--duration-fast) var(--ease),
-      width var(--duration) var(--ease);
-  }
-  .dot[aria-current='true'] {
-    width: 1.6rem;
-    border-radius: 999px;
-    background: var(--color-ink);
-  }
   .count {
     min-width: 4.5em;
     text-align: center;
@@ -378,6 +587,21 @@ const total = packages.length + 1;
   }
 
   @media (max-width: 47.99em) {
+    .groups {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 0.4rem;
+    }
+    .groups::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      flex: none;
+      padding: 0.4rem 0.8rem;
+      font-size: var(--fs-meta);
+    }
     .head {
       grid-template-columns: 1fr;
     }

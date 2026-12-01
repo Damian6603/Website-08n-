@@ -651,51 +651,120 @@ collections:
       - name: intro
         label: Einleitung
         widget: text
-    - name: items
-      label: Pakete
-      label_singular: Paket
+      - name: note
+        label: Hinweis unter dem Stapel
+        widget: text
+        required: false
+    - name: groups
+      label: Bereiche
+      label_singular: Bereich
       widget: list
       allow_duplicate: true
-      summary: '{{fields.title}} · {{fields.duration}}'
-      hint: Reihenfolge per Ziehen = Reihenfolge im Stapel. Mit „Duplizieren“ ein ähnliches Paket anlegen.
+      summary: '{{fields.title}}'
+      hint: Ein Bereich ist z. B. Social Media. Reihenfolge per Ziehen = Reihenfolge im Stapel.
       fields:
       - name: slug
         label: Kurz-ID
         widget: string
-        hint: Nur Kleinbuchstaben und Bindestriche, z. B. social-media-3-monate
+        hint: Nur Kleinbuchstaben, Zahlen und Bindestriche, z. B. social-media
       - name: title
-        label: Titel
+        label: Name des Bereichs
         widget: string
-      - name: duration
-        label: Zeitraum oder Umfang
-        widget: string
-      - name: forWhom
-        label: Für wen?
-        widget: text
-      - name: includes
-        label: Das ist drin
+      - name: items
+        label: Pakete
+        label_singular: Paket
         widget: list
-        field:
-          name: item
-          label: Punkt
+        allow_duplicate: true
+        summary: '{{fields.title}} · {{fields.price}}'
+        hint: Mit „Duplizieren“ ein ähnliches Paket anlegen.
+        fields:
+        - name: slug
+          label: Kurz-ID
           widget: string
-      - name: steps
-        label: So läuft es ab (optional)
+          hint: Nur Kleinbuchstaben, Zahlen und Bindestriche, z. B. social-growth
+        - name: title
+          label: Titel
+          widget: string
+        - name: price
+          label: Preis
+          widget: string
+          required: false
+          hint: z. B. „1.290 €“. Leer = Preis auf Anfrage.
+        - name: unit
+          label: Einheit
+          widget: string
+          required: false
+          hint: z. B. „/ Monat“ oder „einmalig“
+        - name: base
+          label: Grundlage (optional)
+          widget: string
+          required: false
+          hint: z. B. „Alles aus Growth, plus:“
+        - name: includes
+          label: Das ist drin
+          widget: list
+          field:
+            name: item
+            label: Punkt
+            widget: string
+        - name: excludes
+          label: Nicht enthalten (optional)
+          widget: list
+          required: false
+          field:
+            name: item
+            label: Punkt
+            widget: string
+        - name: footnote
+          label: Kleingedrucktes (optional)
+          widget: string
+          required: false
+        - name: placeholder
+          label: Als Platzhalter markieren
+          widget: boolean
+          default: false
+          required: false
+      - name: extras
+        label: Gut zu wissen (eigenes Blatt nach den Paketen)
+        label_singular: Abschnitt
         widget: list
         required: false
-        field:
-          name: step
-          label: Schritt
+        allow_duplicate: true
+        summary: '{{fields.title}}'
+        fields:
+        - name: title
+          label: Überschrift
           widget: string
-      - name: price
-        label: Preis
-        widget: string
-        required: false
-        hint: z. B. „ab 990 €“. Leer = Preis auf Anfrage.
-      - name: placeholder
-        label: Als Platzhalter markieren
-        widget: boolean
-        default: false
+        - name: price
+          label: Preis (optional)
+          widget: string
+          required: false
+        - name: unit
+          label: Einheit (optional)
+          widget: string
+          required: false
+        - name: text
+          label: Text (optional)
+          widget: text
+          required: false
+        - name: style
+          label: Darstellung
+          widget: select
+          default: check
+          options:
+          - label: Liste mit Haken
+            value: check
+          - label: Nummerierte Schritte
+            value: steps
+          - label: Hinweise
+            value: info
+        - name: items
+          label: Punkte
+          widget: list
+          field:
+            name: item
+            label: Punkt
+            widget: string
 - name: projekte
   label: Portfolio
   label_singular: Projekt

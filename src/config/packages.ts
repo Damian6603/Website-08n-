@@ -1,28 +1,44 @@
 /**
- * Pakete (Seite /pakete). Jedes Paket erscheint als A4-Blatt.
- *
- * TODO: Inhalte aus den A4-Angeboten übernehmen. Solange `placeholder: true`
- * gesetzt ist, wird das Paket sichtbar als Platzhalter markiert.
- * Preis leer lassen = „Preis auf Anfrage“.
+ * Pakete (Seite /pakete) als Stapel A4-Blätter zum Durchwischen.
+ * Inhalte: src/data/packages.json (im Admin-Panel unter „Pakete“).
+ * Preise als Text, z. B. „690 €“. Leer = „Preis auf Anfrage“.
  */
+import data from '@/data/packages.json';
+
 export interface Package {
   slug: string;
   title: string;
-  /** Zeitraum oder Umfang, z. B. „3 Monate“. */
-  duration: string;
-  /** Für wen ist das Paket? Ein Satz. */
-  forWhom: string;
-  /** Was enthalten ist, eine Zeile pro Punkt. */
-  includes: string[];
-  /** Ablauf in kurzen Schritten (optional). */
-  steps?: string[];
-  /** z. B. „ab 990 €“. Leer = Preis auf Anfrage. */
   price: string;
+  /** z. B. „/ Monat“ oder „einmalig“ */
+  unit?: string;
+  /** z. B. „Alles aus Essential, zusätzlich:“ */
+  base?: string;
+  includes: string[];
+  /** Nicht enthalten, erscheint durchgestrichen. */
+  excludes?: string[];
+  /** z. B. „Mindestlaufzeit: 3 Monate“ */
+  footnote?: string;
   placeholder?: boolean;
 }
 
-import data from '@/data/packages.json';
+export interface PackageExtra {
+  title: string;
+  price?: string;
+  unit?: string;
+  text?: string;
+  items: string[];
+  /** check = Haken, steps = nummeriert, info = Hinweise */
+  style?: 'check' | 'steps' | 'info';
+}
 
-/** Inhalte: src/data/packages.json (im Admin-Panel unter „Pakete“). */
-export const packagesPage: { title: string; intro: string } = data.page;
-export const packages: Package[] = data.items;
+export interface PackageGroup {
+  slug: string;
+  title: string;
+  items: Package[];
+  extras?: PackageExtra[];
+}
+
+export const packagesPage: { title: string; intro: string; note?: string } = data.page;
+export const packageGroups: PackageGroup[] = data.groups as PackageGroup[];
+/** Alle Pakete flach, z. B. für Zähler. */
+export const packages: Package[] = packageGroups.flatMap((g) => g.items);

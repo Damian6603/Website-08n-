@@ -1,54 +1,266 @@
 {
   "page": {
     "title": "Pakete",
-    "intro": "Feste Pakete mit klarem Umfang und Zeitraum. Du weißt vorher genau, was drin ist. Passt keins genau? Dann bauen wir eins, das passt."
+    "intro": "Feste Pakete mit klarem Umfang und festem Preis. Du weißt vorher genau, was drin ist. Passt keins genau? Dann bauen wir eins, das passt.",
+    "note": "Alle Preise netto zzgl. gesetzlicher Umsatzsteuer. Zusatzleistungen werden separat berechnet. Preise und Leistungsumfang können sich künftig ändern."
   },
-  "items": [
+  "groups": [
     {
-      "slug": "social-media-3-monate",
-      "title": "Social Media",
-      "duration": "3 Monate",
-      "forWhom": "Platzhalter: Für wen das Paket gedacht ist, aus dem A4-Angebot übernehmen.",
-      "includes": [
-        "Platzhalter: Leistung aus dem Angebot",
-        "Platzhalter: Leistung aus dem Angebot",
-        "Platzhalter: Leistung aus dem Angebot",
-        "Platzhalter: Leistung aus dem Angebot"
+      "slug": "social-media",
+      "title": "Social Media Management",
+      "items": [
+        {
+          "slug": "social-media-essential",
+          "title": "Essential",
+          "price": "690 €",
+          "unit": "/ Monat",
+          "includes": [
+            "1 Plattform",
+            "4 Posts oder Reels / Monat",
+            "bis zu 4 Story-Inhalte",
+            "Redaktionsplanung",
+            "Aufnahmeplanung",
+            "1 Content-/Drehtag nach Absprache",
+            "Gestaltung der Beiträge",
+            "Captions & Hashtags",
+            "Planung & Veröffentlichung",
+            "einfaches Reporting"
+          ],
+          "excludes": ["Community Management", "zweite Plattform", "strategische Monatsauswertung", "Kampagnenplanung", "umfangreiche Optimierung"],
+          "footnote": "Mindestlaufzeit: 3 Monate"
+        },
+        {
+          "slug": "social-media-growth",
+          "title": "Growth",
+          "price": "1.290 €",
+          "unit": "/ Monat",
+          "base": "Alles aus Essential, zusätzlich:",
+          "includes": [
+            "bis zu 2 Plattformen",
+            "8 Posts oder Reels / Monat",
+            "bis zu 8 Story-Inhalte",
+            "ausführlichere Contentstrategie",
+            "erweiterte Aufnahmeplanung",
+            "regelmäßige Content-Produktion",
+            "Community Management Basis",
+            "monatliches Reporting",
+            "Analyse der Performance",
+            "laufende Optimierung",
+            "monatlicher Strategiecall"
+          ],
+          "excludes": ["vollständiges Community Management", "große Kampagnen", "dritte Plattform", "umfangreiche Kampagnensteuerung"],
+          "footnote": "Mindestlaufzeit: 3 Monate"
+        },
+        {
+          "slug": "social-media-full-service",
+          "title": "Full Service",
+          "price": "2.190 €",
+          "unit": "/ Monat",
+          "base": "Alles aus Growth, zusätzlich:",
+          "includes": [
+            "bis zu 3 Plattformen",
+            "12 Posts oder Reels / Monat",
+            "bis zu 16 Story-Inhalte",
+            "umfassende Social-Media-Strategie",
+            "laufende Content- und Kampagnenplanung",
+            "umfangreichere Content-Produktion",
+            "vollständiges Community Management",
+            "Kampagnenplanung",
+            "ausführliches Reporting",
+            "Performance-Analyse",
+            "laufende strategische Optimierung",
+            "monatlicher Strategiecall",
+            "Betreuung des gesamten Social-Media-Auftritts"
+          ],
+          "excludes": [],
+          "footnote": "Mindestlaufzeit: 6 Monate"
+        }
       ],
-      "steps": [
-        "Kennenlernen",
-        "Strategie und Plan",
-        "Umsetzung",
-        "Auswertung"
-      ],
-      "price": "",
-      "placeholder": true
+      "extras": [
+        {
+          "title": "Onboarding",
+          "price": "290 €",
+          "unit": "einmalig",
+          "text": "Zum Start der Zusammenarbeit richten wir gemeinsam die Grundlage für die laufende Social-Media-Betreuung ein.",
+          "items": [
+            "Analyse der bestehenden Social-Media-Kanäle",
+            "Zielgruppenanalyse",
+            "Wettbewerbsanalyse",
+            "Definition der Content-Säulen",
+            "Festlegung geeigneter Content-Formate",
+            "Abstimmung von Freigaben und Prozessen",
+            "grundlegende visuelle Social-Media-Richtung",
+            "Einrichtung benötigter Accounts, Tools und Zugänge"
+          ],
+          "style": "check"
+        },
+        {
+          "title": "Laufzeit & Kündigung",
+          "items": [
+            "Nach der Mindestlaufzeit monatlich kündbar",
+            "Kündigungsfrist: 4 Wochen zum Monatsende",
+            "12 Monate Laufzeit: 10 % Preisvorteil"
+          ],
+          "style": "info"
+        }
+      ]
     },
     {
-      "slug": "paket-2",
-      "title": "Weiteres Paket",
-      "duration": "Zeitraum folgt",
-      "forWhom": "Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.",
-      "includes": [
-        "Platzhalter: Leistung aus dem Angebot",
-        "Platzhalter: Leistung aus dem Angebot",
-        "Platzhalter: Leistung aus dem Angebot"
+      "slug": "content",
+      "title": "Content Production",
+      "items": [
+        {
+          "slug": "content-day",
+          "title": "Content Day",
+          "price": "590 €",
+          "unit": "einmalig",
+          "includes": [
+            "bis zu 3–4 Stunden Produktion",
+            "professionelle Fotografie",
+            "kurze Video-Clips",
+            "Auswahl & Grundbearbeitung",
+            "mehrere Motive und Situationen",
+            "Content für mehrere Wochen"
+          ],
+          "excludes": ["ganzer Produktionstag", "Kampagnenkonzept", "umfangreiche Postproduktion"],
+          "footnote": "Produktionsdauer: halber Tag"
+        },
+        {
+          "slug": "content-pro",
+          "title": "Content Pro",
+          "price": "1.090 €",
+          "unit": "einmalig",
+          "base": "Alles aus Content Day, zusätzlich:",
+          "includes": [
+            "ganzer Produktionstag",
+            "Foto & Video",
+            "mehrere Settings",
+            "mehr Reel-Material",
+            "größere Motivauswahl",
+            "erweiterte Bearbeitung",
+            "Content für mehrere Formate"
+          ],
+          "excludes": ["komplexe Kampagnenproduktion", "Models & Locations inklusive"],
+          "footnote": "Produktionsdauer: ganzer Tag"
+        },
+        {
+          "slug": "content-campaign",
+          "title": "Campaign",
+          "price": "1.890 €",
+          "unit": "einmalig",
+          "base": "Alles aus Content Pro, zusätzlich:",
+          "includes": [
+            "Konzept & Produktionsplanung",
+            "Kampagnenmotive",
+            "Foto & Video",
+            "verschiedene Formate",
+            "höherer Produktionsumfang",
+            "Auswahl & Bearbeitung inklusive",
+            "individuelle Umsetzung"
+          ],
+          "excludes": [],
+          "footnote": "Produktionsdauer: individuell"
+        }
       ],
-      "price": "",
-      "placeholder": true
+      "extras": [
+        {
+          "title": "Vorbereitung",
+          "items": ["Briefing & Zieldefinition", "Shotlist und Ablaufplanung", "Location- und Motivabstimmung", "Timing & Organisation", "Dateiübergabe"],
+          "style": "check"
+        },
+        {
+          "title": "Hinweise",
+          "items": [
+            "Anfahrt, Reisekosten und Fremdkosten nicht enthalten",
+            "Models, Visagisten und Locations optional",
+            "aufwendige Retusche wird separat kalkuliert",
+            "Musik- und Lizenzkosten nicht enthalten"
+          ],
+          "style": "info"
+        }
+      ]
     },
     {
-      "slug": "paket-3",
-      "title": "Weiteres Paket",
-      "duration": "Zeitraum folgt",
-      "forWhom": "Platzhalter: Hier steht das nächste Angebot aus deinen A4-Blättern.",
-      "includes": [
-        "Platzhalter: Leistung aus dem Angebot",
-        "Platzhalter: Leistung aus dem Angebot",
-        "Platzhalter: Leistung aus dem Angebot"
+      "slug": "branding",
+      "title": "Branding",
+      "items": [
+        {
+          "slug": "branding-essential",
+          "title": "Essential",
+          "price": "890 €",
+          "unit": "einmalig",
+          "includes": [
+            "Logoentwicklung",
+            "1 Hauptlogo",
+            "einfache Logo-Variante",
+            "Farbwelt",
+            "Typografie",
+            "grundlegende visuelle Richtung",
+            "kompakter Brand Guide",
+            "finale Dateien für Print & Digital"
+          ],
+          "excludes": ["Signet", "Bildsprache", "grafische Elemente", "Markenstrategie", "Social-Media-Templates"],
+          "footnote": "Projektlaufzeit: ca. 2–3 Wochen"
+        },
+        {
+          "slug": "branding-identity",
+          "title": "Identity",
+          "price": "1.890 €",
+          "unit": "einmalig",
+          "base": "Alles aus Essential, zusätzlich:",
+          "includes": [
+            "Marken-/Designworkshop",
+            "Hauptlogo, Sekundärlogo & Signet",
+            "Bildsprache",
+            "grafische Elemente",
+            "grundlegende Markenstrategie",
+            "3 Social-Media-Templates",
+            "vollständiger Brand Guide",
+            "alle relevanten Dateien"
+          ],
+          "excludes": ["Positionierung", "Tonalität", "Geschäftsausstattung", "Launch-Begleitung"],
+          "footnote": "Projektlaufzeit: ca. 3–5 Wochen"
+        },
+        {
+          "slug": "branding-brand-system",
+          "title": "Brand System",
+          "price": "3.390 €",
+          "unit": "einmalig",
+          "base": "Alles aus Identity, zusätzlich:",
+          "includes": [
+            "Markenstrategie",
+            "Positionierung & Zielgruppe",
+            "Markenwerte",
+            "Tonalität",
+            "komplettes Gestaltungssystem",
+            "6 Social-Media-Templates",
+            "Geschäftsausstattung",
+            "umfangreiche Brand Guidelines",
+            "Launch-Begleitung",
+            "alle finalen Dateien"
+          ],
+          "excludes": [],
+          "footnote": "Projektlaufzeit: ca. 4–6 Wochen"
+        }
       ],
-      "price": "",
-      "placeholder": true
+      "extras": [
+        {
+          "title": "Projektablauf",
+          "text": "Ein klarer Prozess: strukturiert, transparent und partnerschaftlich.",
+          "items": ["Briefing & Ziele", "Recherche & Analyse", "Designentwicklung", "Feedbackschleifen", "Finalisierung & Datenübergabe"],
+          "style": "steps"
+        },
+        {
+          "title": "Hinweise",
+          "items": [
+            "2 Korrekturschleifen inklusive",
+            "Nutzungsrechte nach vollständiger Zahlung",
+            "offene Arbeitsdateien optional zubuchbar",
+            "Druck- und Produktionskosten nicht enthalten"
+          ],
+          "style": "info"
+        }
+      ]
     }
   ]
 }
