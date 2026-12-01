@@ -1,5 +1,5 @@
 /**
- * Pakete (Seite /pakete) als Stapel A4-Blätter zum Durchwischen.
+ * Pakete (Seite /pakete): ein Blatt pro Bereich, Stufen nebeneinander.
  * Inhalte: src/data/packages.json (im Admin-Panel unter „Pakete“).
  * Preise als Text, z. B. „690 €“. Leer = „Preis auf Anfrage“.
  */

@@ -1,29 +1,21 @@
 ---
 /**
- * Pakete als Stapel A4-Blätter zum Durchwischen (Handy: wischen, Desktop:
- * Pfeile, Pfeiltasten, Trackpad oder die Bereichs-Chips). Jede Gruppe
- * (z. B. Social Media) hat ihre Pakete und danach ein Blatt mit Zusätzen
- * (Onboarding, Hinweise …). Ohne JavaScript bleibt eine waagerecht
- * scrollbare Reihe. Inhalte: src/data/packages.json
+ * Pakete: ein Blatt pro Bereich (Social Media, Content, Branding …).
+ * Auf jedem Blatt stehen die Stufen nebeneinander (Stufe 1 → 3, von hell
+ * nach dunkel), darunter „Dazu“ mit Onboarding, Laufzeit, Ablauf, Hinweisen.
+ * Zwischen den Bereichen wird gewischt (Handy), geklickt (Chips, Pfeile)
+ * oder per Pfeiltaste geblättert. Auf dem Handy wählt man die Stufe über
+ * Reiter. Ohne JavaScript stehen alle Blätter und Stufen untereinander.
+ * Inhalte: src/data/packages.json
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Underline from '@/components/marker/Underline.astro';
 import { packageGroups, packagesPage } from '@/config/packages';
 import { pad } from '@/lib/projects';
 
-type Card =
-  | { kind: 'package'; group: string; groupSlug: string; n: number; p: (typeof packageGroups)[number]['items'][number] }
-  | { kind: 'extras'; group: string; groupSlug: string; extras: NonNullable<(typeof packageGroups)[number]['extras']> }
-  | { kind: 'blank' };
-
-const cards: Card[] = [];
-packageGroups.forEach((g) => {
-  g.items.forEach((p, i) => cards.push({ kind: 'package', group: g.title, groupSlug: g.slug, n: i + 1, p }));
-  if (g.extras?.length) cards.push({ kind: 'extras', group: g.title, groupSlug: g.slug, extras: g.extras });
-});
-cards.push({ kind: 'blank' });
-const total = cards.length;
-const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c.groupSlug === slug);
+const total = packageGroups.length + 1;
+const ask = (group: string, title: string) =>
+  `/kontakt?anliegen=zusammenarbeit&paket=${encodeURIComponent(`${group}: ${title}`)}#formular`;
 ---
 
 <BaseLayout title={packagesPage.title} description={packagesPage.intro}>
@@ -33,131 +25,148 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
   </div>
 
   <section class="deck" aria-label="Pakete" data-deck>
-    <div class="wrap groups" role="group" aria-label="Bereich wählen">
-      {
-        packageGroups.map((g, i) => (
-          <a
-            class="chip"
-            href={`#${g.items[0]?.slug ?? g.slug}`}
-            data-group-chip={g.slug}
-            data-first={firstOf(g.slug)}
-            aria-current={i === 0 ? 'true' : 'false'}
-          >
-            {g.title}
-          </a>
-        ))
-      }
+    <div class="wrap bar">
+      <div class="groups" role="group" aria-label="Bereich wählen">
+        {
+          packageGroups.map((g, i) => (
+            <a class="chip" href={`#${g.slug}`} data-group-chip={i} aria-current={i === 0 ? 'true' : 'false'}>
+              <span class="chip-n">{pad(i + 1)}</span>
+              {g.title}
+            </a>
+          ))
+        }
+      </div>
+      <div class="controls" data-controls hidden>
+        <button type="button" class="nav-btn" data-prev aria-label="Vorheriger Bereich">←</button>
+        <p class="count meta" aria-live="polite"><span data-count>01</span> / {pad(total)}</p>
+        <button type="button" class="nav-btn" data-next aria-label="Nächster Bereich">→</button>
+      </div>
     </div>
 
     <div class="track" tabindex="0" data-track>
       {
-        cards.map((c, i) =>
-          c.kind === 'package' ? (
-            <article
-              class="paper dotted"
-              id={c.p.slug}
-              aria-label={`${c.group}: ${c.p.title}`}
-              data-card
-              data-group={c.groupSlug}
-            >
-              <div class="paper-top">
-                <span class="meta">{c.group}</span>
-                <span class="meta">Paket {pad(c.n)}</span>
-              </div>
-              <div class="paper-head">
-                <h2 class="paper-title">
-                  <Underline>{c.p.title}</Underline>
-                </h2>
-                <p class="price">
-                  <b>{c.p.price || 'Preis auf Anfrage'}</b>
-                  {c.p.price && c.p.unit && <span>{c.p.unit}</span>}
-                </p>
-              </div>
-              {c.p.placeholder && <p class="placeholder-note">Platzhalter</p>}
-              {c.p.base && <p class="base">{c.p.base}</p>}
-              <ul role="list" class="includes">
-                {c.p.includes.map((item) => (
-                  <li>{item}</li>
+        packageGroups.map((g, gi) => (
+          <article class="paper" id={g.slug} aria-label={g.title} data-card>
+            <header class="paper-top">
+              <span class="meta">Bereich {pad(gi + 1)}</span>
+              <span class="meta">{g.items.length} Stufen</span>
+            </header>
+            <h2 class="group-title">
+              <Underline>{g.title}</Underline>
+            </h2>
+
+            {g.items.length > 1 && (
+              <div class="tier-tabs" role="tablist" aria-label={`Stufen ${g.title}`} data-tier-tabs hidden>
+                {g.items.map((p, i) => (
+                  <button type="button" role="tab" class="tier-tab" aria-selected={i === 0 ? 'true' : 'false'} data-tier-tab={i}>
+                    <span class="lvl" aria-hidden="true">
+                      {g.items.map((_, k) => <i class:list={{ on: k <= i }} />)}
+                    </span>
+                    {p.title}
+                    <span class="tab-price">{p.price || 'Anfrage'}</span>
+                  </button>
                 ))}
-              </ul>
-              {c.p.excludes && c.p.excludes.length > 0 && (
-                <ul role="list" class="excludes" aria-label="Nicht enthalten">
-                  {c.p.excludes.map((item) => (
-                    <li>
-                      <span class="visually-hidden">Nicht enthalten: </span>
-                      <s>{item}</s>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div class="paper-foot">
-                {c.p.footnote && <p class="footnote meta">{c.p.footnote}</p>}
-                <a class="btn" href={`/kontakt?anliegen=zusammenarbeit&paket=${encodeURIComponent(`${c.group}: ${c.p.title}`)}#formular`}>
-                  Paket anfragen <span class="arrow" aria-hidden="true">→</span>
-                </a>
               </div>
-            </article>
-          ) : c.kind === 'extras' ? (
-            <article class="paper paper--extras" aria-label={`${c.group}: Gut zu wissen`} data-card data-group={c.groupSlug}>
-              <div class="paper-top">
-                <span class="meta">{c.group}</span>
-                <span class="meta">Gut zu wissen</span>
-              </div>
-              {c.extras.map((x) => (
-                <div class:list={['extra', `extra--${x.style ?? 'check'}`]}>
-                  <div class="extra-head">
-                    <h3 class="extra-title">{x.title}</h3>
-                    {x.price && (
-                      <p class="extra-price">
-                        <b>{x.price}</b> {x.unit && <span>{x.unit}</span>}
-                      </p>
-                    )}
+            )}
+
+            <div class="tiers" style={`--n:${g.items.length}`}>
+              {g.items.map((p, i) => (
+                <section
+                  class:list={['tier', `tier--${Math.min(i + 1, 3)}`, { 'is-on': i === 0 }]}
+                  aria-label={`${p.title}, Stufe ${i + 1}`}
+                  data-tier={i}
+                >
+                  <div class="tier-head">
+                    <span class="lvl" aria-hidden="true">
+                      {g.items.map((_, k) => <i class:list={{ on: k <= i }} />)}
+                    </span>
+                    <span class="meta tier-step">Stufe {i + 1}</span>
                   </div>
-                  {x.text && <p class="extra-text">{x.text}</p>}
-                  {x.style === 'steps' ? (
-                    <ol role="list" class="extra-list">
-                      {x.items.map((item, n) => (
+                  <h3 class="tier-title">{p.title}</h3>
+                  <p class="price">
+                    <b>{p.price || 'Auf Anfrage'}</b>
+                    {p.price && p.unit && <span>{p.unit}</span>}
+                  </p>
+                  {p.footnote && <p class="footnote meta">{p.footnote}</p>}
+                  {p.placeholder && <p class="placeholder-note">Platzhalter</p>}
+                  <a class="tier-btn" href={ask(g.title, p.title)}>
+                    {p.title} anfragen <span aria-hidden="true">→</span>
+                  </a>
+                  {p.base && <p class="base">{p.base}</p>}
+                  <ul role="list" class="includes">
+                    {p.includes.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                  {p.excludes && p.excludes.length > 0 && (
+                    <ul role="list" class="excludes" aria-label="Nicht enthalten">
+                      {p.excludes.map((item) => (
                         <li>
-                          <span class="step-n">{n + 1}</span> {item}
+                          <span class="visually-hidden">Nicht enthalten: </span>
+                          <s>{item}</s>
                         </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <ul role="list" class="extra-list">
-                      {x.items.map((item) => (
-                        <li>{item}</li>
                       ))}
                     </ul>
                   )}
-                </div>
+                </section>
               ))}
-            </article>
-          ) : (
-            <article class="paper paper--blank" aria-label="Eigenes Paket" data-card data-group="">
-              <div class="paper-top">
-                <span class="meta">Leeres Blatt</span>
+            </div>
+
+            {g.extras && g.extras.length > 0 && (
+              <div class="extras">
+                <p class="extras-label meta">Dazu</p>
+                <div class="extras-grid">
+                  {g.extras.map((x) => (
+                    <div class:list={['extra', `extra--${x.style ?? 'check'}`]}>
+                      <div class="extra-head">
+                        <h3 class="extra-title">{x.title}</h3>
+                        {x.price && (
+                          <p class="extra-price">
+                            <b>{x.price}</b> {x.unit && <span>{x.unit}</span>}
+                          </p>
+                        )}
+                      </div>
+                      {x.text && <p class="extra-text">{x.text}</p>}
+                      {x.style === 'steps' ? (
+                        <ol role="list" class="extra-list">
+                          {x.items.map((item, n) => (
+                            <li>
+                              <span class="step-n">{n + 1}</span> {item}
+                            </li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <ul role="list" class="extra-list">
+                          {x.items.map((item) => (
+                            <li>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
-              <h2 class="paper-title">Dein Paket ist nicht dabei?</h2>
-              <p class="for">
-                Erzähl mir, was du brauchst. Ich stelle dir einen Rahmen zusammen, der zu deinem Vorhaben und deinem Budget passt.
-              </p>
-              <div class="paper-foot">
-                <a class="btn" href="/kontakt#formular">
-                  Schreib mir <span class="arrow" aria-hidden="true">→</span>
-                </a>
-              </div>
-            </article>
-          ),
-        )
+            )}
+          </article>
+        ))
       }
+      <article class="paper paper--blank" aria-label="Eigenes Paket" data-card>
+        <header class="paper-top">
+          <span class="meta">Leeres Blatt</span>
+        </header>
+        <h2 class="group-title">Dein Paket ist nicht dabei?</h2>
+        <p class="for">
+          Erzähl mir, was du brauchst. Ich stelle dir einen Rahmen zusammen, der zu deinem Vorhaben und deinem Budget passt.
+        </p>
+        <div>
+          <a class="btn" href="/kontakt#formular">
+            Schreib mir <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
     </div>
 
-    <div class="controls wrap" data-controls hidden>
-      <button type="button" class="nav-btn" data-prev aria-label="Vorheriges Blatt">←</button>
-      <p class="count meta" aria-live="polite"><span data-count>01</span> / {pad(total)}</p>
-      <button type="button" class="nav-btn" data-next aria-label="Nächstes Blatt">→</button>
-    </div>
-    <p class="hint meta">Wischen, um zu blättern</p>
+    <p class="hint meta">Wischen für den nächsten Bereich</p>
     {packagesPage.note && <p class="wrap note">{packagesPage.note}</p>}
   </section>
 </BaseLayout>
@@ -174,7 +183,7 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     controls.hidden = false;
     deck.classList.add('is-live');
-    let current = 0;
+    let current = -1;
     let ticking = false;
 
     const go = (i: number) => {
@@ -188,32 +197,26 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
       let best = 0;
       let bestD = Infinity;
       cards.forEach((c, i) => {
-        const center = c.offsetLeft + c.offsetWidth / 2;
-        const d = (center - mid) / (c.offsetWidth * 0.9);
+        const d = (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth;
         if (Math.abs(d) < bestD) {
           bestD = Math.abs(d);
           best = i;
         }
         if (still) return;
-        // Stapelgefühl: Nachbarblätter liegen kleiner, leicht gedreht und tiefer
-        const a = Math.min(Math.abs(d), 2);
-        const sign = Math.sign(d);
-        c.style.transform = `translateY(${a * 1.1}rem) rotate(${sign * a * 3}deg) scale(${1 - a * 0.08})`;
-        c.style.opacity = String(1 - a * 0.3);
-        c.style.zIndex = String(10 - Math.round(a * 4));
+        const a = Math.min(Math.abs(d), 1.5);
+        c.style.transform = `translateY(${a * 1.5}rem) rotate(${Math.sign(d) * a * 1.5}deg) scale(${1 - a * 0.05})`;
+        c.style.opacity = String(1 - a * 0.35);
       });
       if (best !== current) {
         current = best;
-        const g = cards[best].dataset.group;
-        chips.forEach((ch) => {
-          if (!g) return;
-          const on = ch.dataset.groupChip === g;
-          ch.setAttribute('aria-current', String(on));
-          const row = ch.parentElement!;
-          if (on && row.scrollWidth > row.clientWidth)
-            row.scrollTo({ left: ch.offsetLeft - row.offsetLeft - 16, behavior: still ? 'auto' : 'smooth' });
-        });
+        chips.forEach((ch, i) => ch.setAttribute('aria-current', String(i === best)));
+        const on = chips[best];
+        const row = on?.parentElement;
+        if (on && row && row.scrollWidth > row.clientWidth)
+          row.scrollTo({ left: on.offsetLeft - row.offsetLeft - 16, behavior: still ? 'auto' : 'smooth' });
         if (count) count.textContent = String(best + 1).padStart(2, '0');
+        // Höhe des Stapels folgt dem aktiven Blatt, damit unten keine Lücke bleibt
+        track.style.height = `${cards[best].offsetHeight + track.offsetHeight - track.clientHeight + 64}px`;
       }
       prev.disabled = best === 0;
       next.disabled = best === cards.length - 1;
@@ -226,16 +229,20 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
     };
 
     track.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request);
+    window.addEventListener('resize', () => {
+      current = -1;
+      request();
+    });
     prev.addEventListener('click', () => go(current - 1));
     next.addEventListener('click', () => go(current + 1));
-    chips.forEach((ch) =>
+    chips.forEach((ch, i) =>
       ch.addEventListener('click', (e) => {
         e.preventDefault();
-        go(Number(ch.dataset.first));
+        go(i);
       }),
     );
     track.addEventListener('keydown', (e) => {
+      if (e.target !== track) return;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         go(current + 1);
@@ -244,18 +251,36 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
         go(current - 1);
       }
     });
-    // Klick auf ein halb verdecktes Nachbarblatt holt es nach vorn
     cards.forEach((c, i) =>
       c.addEventListener('click', (e) => {
-        if (i !== current && !(e.target as HTMLElement).closest('a')) go(i);
+        if (i !== current && !(e.target as HTMLElement).closest('a, button')) go(i);
       }),
     );
+
+    // Stufen-Reiter (nur Handy sichtbar)
+    cards.forEach((card) => {
+      const tabs = [...card.querySelectorAll<HTMLButtonElement>('[data-tier-tab]')];
+      const tiers = [...card.querySelectorAll<HTMLElement>('[data-tier]')];
+      const bar = card.querySelector<HTMLElement>('[data-tier-tabs]');
+      if (bar) bar.hidden = false;
+      tabs.forEach((t, i) =>
+        t.addEventListener('click', () => {
+          tabs.forEach((x, k) => x.setAttribute('aria-selected', String(k === i)));
+          tiers.forEach((x, k) => x.classList.toggle('is-on', k === i));
+          current = -1;
+          request();
+        }),
+      );
+    });
+
+    const start = cards.findIndex((c) => location.hash && c.id === location.hash.slice(1));
+    if (start > 0) requestAnimationFrame(() => go(start));
     update();
   });
 </script>
 
 <style>
-  /* ---- Kopf: kompakt, damit der Stapel ohne Scrollen sichtbar ist ---------- */
+  /* ---- Kopf --------------------------------------------------------------- */
   .head {
     display: grid;
     grid-template-columns: auto minmax(0, 32rem);
@@ -276,100 +301,32 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
     line-height: var(--lh-text);
     color: var(--color-ink-soft);
   }
-
   :global(.page-sheet:has([data-deck])) {
     padding-bottom: var(--space-6);
   }
 
-  /* ---- Stapel ------------------------------------------------------------- */
+  /* ---- Bereichswahl + Pfeile ---------------------------------------------- */
   .deck {
-    --card-h: clamp(26rem, calc(100svh - 24rem), 44rem);
-    --card-w: min(88vw, calc(var(--card-h) * 0.86), 36rem);
-    margin-top: clamp(1rem, 0.5rem + 1.5vw, 2rem);
+    --card-w: min(calc(100vw - 2.5rem), 78rem);
+    margin-top: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
   }
-  .track {
+  .bar {
     display: flex;
-    gap: clamp(0.5rem, 0.2rem + 1vw, 1.25rem);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    padding: 1.25rem calc(50% - var(--card-w) / 2) 2rem;
-    scrollbar-width: none;
-  }
-  .track::-webkit-scrollbar {
-    display: none;
-  }
-  .track:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: -2px;
-  }
-
-  .paper {
-    --dot-gap: 18px;
-    position: relative;
-    flex: 0 0 var(--card-w);
-    height: var(--card-h);
-    overflow-y: auto;
-    scroll-snap-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: clamp(1.25rem, 0.8rem + 1vw, 2rem);
-    background-color: #fbfaf7;
-    border-radius: 3px;
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.1),
-      0 22px 44px -24px rgb(0 0 0 / 0.45);
-    transform-origin: 50% 100%;
-    transition:
-      transform 0.25s var(--ease),
-      opacity 0.25s var(--ease);
-    scrollbar-width: thin;
-  }
-  .is-live .paper {
-    cursor: grab;
-  }
-  .paper--blank {
-    background: var(--color-paper);
-    box-shadow: none;
-    border: 1.5px dashed var(--color-grey);
-  }
-  .paper-top {
-    display: flex;
+    align-items: center;
     justify-content: space-between;
-    color: var(--color-ink-soft);
-    border-bottom: var(--rule);
-    padding-bottom: var(--space-3);
+    gap: var(--space-3) var(--space-5);
   }
-  .paper-title {
-    font-size: clamp(1.75rem, 1.2rem + 1.4vw, 2.75rem);
-    font-weight: 550;
-    line-height: 1;
-    letter-spacing: -0.035em;
-  }
-  .duration {
-    display: block;
-    margin-top: 0.15em;
-    font-weight: 300;
-  }
-  .for {
-    font-size: var(--fs-body);
-    line-height: var(--lh-text);
-  }
-  .label {
-    color: var(--color-ink-soft);
-    margin-bottom: var(--space-1);
-  }
-  /* ---- Bereichs-Chips ---------------------------------------------------- */
   .groups {
-    margin-bottom: var(--space-2);
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
     gap: 0.5rem;
+    min-width: 0;
   }
   .chip {
-    padding: 0.5rem 0.95rem;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    flex: none;
+    padding: 0.55rem 1rem;
     font-size: var(--fs-small);
     font-weight: 550;
     color: var(--color-ink);
@@ -380,6 +337,12 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
       background-color var(--duration-fast) var(--ease),
       color var(--duration-fast) var(--ease);
   }
+  .chip-n {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: 400;
+    opacity: 0.6;
+  }
   .chip:hover {
     background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
@@ -387,163 +350,11 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
     background: var(--color-ink);
     color: var(--color-paper);
   }
-
-  /* ---- Paket-Blatt -------------------------------------------------------- */
-  .paper-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-  }
-  .price {
-    display: flex;
-    align-items: baseline;
-    gap: 0.4em;
-    white-space: nowrap;
-  }
-  .price b {
-    font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1;
-  }
-  .price span,
-  .extra-price span {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--color-ink-soft);
-  }
-  .base {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--color-ink-soft);
-  }
-  .includes,
-  .excludes,
-  .extra-list {
-    container-type: inline-size;
-  }
-  .includes li,
-  .excludes li,
-  .extra-list li {
-    position: relative;
-    padding: 0.4rem 0 0.4rem 1.35rem;
-    border-bottom: var(--rule-soft);
-    font-size: var(--fs-small);
-    line-height: var(--lh-snug);
-  }
-  .includes li::before,
-  .extra--check .extra-list li::before {
-    content: '';
-    position: absolute;
-    left: 0.1rem;
-    top: 0.72em;
-    width: 0.7rem;
-    height: 0.38rem;
-    border-left: 2px solid var(--color-accent);
-    border-bottom: 2px solid var(--color-accent);
-    transform: rotate(-45deg);
-  }
-  .excludes li {
-    color: var(--color-ink-soft);
-  }
-  .excludes li::before {
-    content: '–';
-    position: absolute;
-    left: 0.15rem;
-    font-family: var(--font-mono);
-  }
-  .excludes s {
-    text-decoration-thickness: 1px;
-  }
-  .footnote {
-    flex: 1 1 100%;
-    color: var(--color-ink-soft);
-  }
-
-  /* ---- Zusätze-Blatt ------------------------------------------------------ */
-  .extra {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .extra + .extra {
-    padding-top: var(--space-4);
-    border-top: var(--rule);
-  }
-  .extra-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-  .extra-title {
-    font-size: var(--fs-lead);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-  .extra-price b {
-    font-size: var(--fs-lead);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .extra-text {
-    font-size: var(--fs-small);
-    line-height: var(--lh-text);
-    color: var(--color-ink-soft);
-  }
-  .extra--info .extra-list li::before {
-    content: 'i';
-    position: absolute;
-    left: 0.15rem;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--color-ink-soft);
-  }
-  .extra--steps .extra-list li {
-    padding-left: 2rem;
-  }
-  .step-n {
-    position: absolute;
-    left: 0;
-    top: 0.4rem;
-    display: grid;
-    place-items: center;
-    width: 1.4rem;
-    height: 1.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--color-paper);
-    background: var(--color-ink);
-    border-radius: 50%;
-  }
-  .note {
-    max-width: 44rem;
-    margin-top: var(--space-4);
-    text-align: center;
-    font-size: var(--fs-meta);
-    line-height: var(--lh-text);
-    color: var(--color-ink-soft);
-  }
-  .paper-foot {
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-top: var(--space-4);
-    border-top: var(--rule);
-  }
-
-  /* ---- Steuerung ---------------------------------------------------------- */
   .controls {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-4);
+    gap: var(--space-3);
+    flex: none;
   }
   .controls[hidden] {
     display: none;
@@ -571,45 +382,417 @@ const firstOf = (slug: string) => cards.findIndex((c) => c.kind !== 'blank' && c
     text-align: center;
     color: var(--color-ink-soft);
   }
+
+  /* ---- Stapel ------------------------------------------------------------- */
+  .track {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.75rem, 0.3rem + 1.2vw, 1.5rem);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 1.25rem calc(50% - var(--card-w) / 2) 2.5rem;
+    scrollbar-width: none;
+    transition: height 0.3s var(--ease);
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .paper {
+    --pad: clamp(1.25rem, 0.6rem + 2vw, 2.75rem);
+    flex: 0 0 var(--card-w);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--pad);
+    background-color: #fbfaf7;
+    border-radius: 3px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 22px 44px -24px rgb(0 0 0 / 0.45);
+    transform-origin: 50% 0;
+    transition:
+      transform 0.25s var(--ease),
+      opacity 0.25s var(--ease);
+  }
+  .paper--blank {
+    min-height: 24rem;
+    background: var(--color-paper);
+    box-shadow: none;
+    border: 1.5px dashed var(--color-grey);
+  }
+  .paper-top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-ink-soft);
+    border-bottom: var(--rule);
+    padding-bottom: var(--space-3);
+  }
+  .group-title {
+    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.75rem);
+    font-weight: 550;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .for {
+    max-width: 36rem;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+  }
+
+  /* ---- Stufen nebeneinander ----------------------------------------------- */
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: clamp(0.5rem, 0.2rem + 0.8vw, 1rem);
+    align-items: stretch;
+  }
+  .tier {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: clamp(1rem, 0.6rem + 1vw, 1.75rem);
+    border-radius: 3px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    --soft: var(--color-ink-soft);
+    --line: var(--color-line);
+    --btn-bg: var(--color-ink);
+    --btn-fg: var(--color-paper);
+  }
+  .tier--2 {
+    background: var(--color-stone);
+    border-color: transparent;
+  }
+  .tier--3 {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: transparent;
+    --soft: color-mix(in srgb, var(--color-paper) 65%, transparent);
+    --line: color-mix(in srgb, var(--color-paper) 18%, transparent);
+    --btn-bg: var(--color-paper);
+    --btn-fg: var(--color-ink);
+  }
+  .tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tier-step {
+    color: var(--soft);
+  }
+  .lvl {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 1rem;
+  }
+  .lvl i {
+    width: 6px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.18;
+  }
+  .lvl i:nth-child(1) { height: 40%; }
+  .lvl i:nth-child(2) { height: 70%; }
+  .lvl i:nth-child(n + 3) { height: 100%; }
+  .lvl i.on {
+    opacity: 1;
+    background: var(--color-accent);
+  }
+  .tier-title {
+    font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4em;
+  }
+  .price b {
+    font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .price span,
+  .extra-price span {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--soft, var(--color-ink-soft));
+  }
+  .footnote {
+    color: var(--soft);
+    margin-top: calc(var(--space-2) * -1);
+  }
+  .tier-btn {
+    display: inline-flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--btn-fg);
+    background: var(--btn-bg);
+    text-decoration: none;
+    border-radius: var(--sheet-radius);
+    transition: opacity var(--duration-fast) var(--ease);
+  }
+  .tier-btn:hover {
+    opacity: 0.85;
+  }
+  .tier-btn span {
+    color: var(--color-accent);
+  }
+  .base {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .tier--1 .includes {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .tier--1 .base + .includes {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .includes li,
+  .excludes li,
+  .extra-list li {
+    position: relative;
+    padding: 0.38rem 0 0.38rem 1.35rem;
+    border-bottom: 1px solid var(--line, var(--color-line));
+    font-size: var(--fs-small);
+    line-height: var(--lh-snug);
+  }
+  .includes li:last-child,
+  .excludes li:last-child,
+  .extra-list li:last-child {
+    border-bottom: 0;
+  }
+  .includes li::before,
+  .extra--check .extra-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.1rem;
+    top: 0.7em;
+    width: 0.7rem;
+    height: 0.38rem;
+    border-left: 2px solid var(--color-accent);
+    border-bottom: 2px solid var(--color-accent);
+    transform: rotate(-45deg);
+  }
+  .excludes {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+  .excludes li {
+    padding-block: 0.2rem;
+    border-bottom: 0;
+    color: var(--soft);
+    font-size: var(--fs-meta);
+  }
+  .excludes li::before {
+    content: '–';
+    position: absolute;
+    left: 0.15rem;
+    font-family: var(--font-mono);
+  }
+  .excludes s {
+    text-decoration-thickness: 1px;
+  }
+
+  /* ---- Dazu: Onboarding, Laufzeit, Ablauf, Hinweise ---------------------- */
+  .extras {
+    padding-top: var(--space-4);
+    border-top: var(--rule);
+  }
+  .extras-label {
+    color: var(--color-ink-soft);
+    margin-bottom: var(--space-3);
+  }
+  .extras-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-4) clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  }
+  .extra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .extra-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .extra-title {
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .extra-price b {
+    font-size: var(--fs-lead);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .extra-text {
+    font-size: var(--fs-small);
+    line-height: var(--lh-text);
+    color: var(--color-ink-soft);
+  }
+  .extra--check .extra-list {
+    columns: 2 14rem;
+    column-gap: var(--space-4);
+  }
+  .extra--check .extra-list li {
+    break-inside: avoid;
+  }
+  .extra--info .extra-list li::before {
+    content: 'i';
+    position: absolute;
+    left: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--color-ink-soft);
+  }
+  .extra--steps .extra-list li {
+    padding-left: 2rem;
+  }
+  .step-n {
+    position: absolute;
+    left: 0;
+    top: 0.35rem;
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    border-radius: 50%;
+  }
+
+  .note {
+    max-width: 44rem;
+    margin-top: var(--space-2);
+    text-align: center;
+    font-size: var(--fs-meta);
+    line-height: var(--lh-text);
+    color: var(--color-ink-soft);
+  }
   .hint {
     display: none;
     text-align: center;
-    margin-top: var(--space-3);
     color: var(--color-ink-soft);
   }
-  @media (hover: none) {
+
+  /* ---- Stufen-Reiter (Handy) ---------------------------------------------- */
+  .tier-tabs {
+    display: none;
+  }
+
+  @media (max-width: 63.99em) {
+    .bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .groups {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .groups::-webkit-scrollbar {
+      display: none;
+    }
+    .controls {
+      display: none;
+    }
     .hint {
       display: block;
     }
-    .count {
+    .tiers {
+      grid-template-columns: 1fr;
+    }
+    .is-live .tier-tabs:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 0.35rem;
+      padding: 0.3rem;
+      background: var(--color-stone);
+      border-radius: calc(var(--sheet-radius) + 2px);
+    }
+    .tier-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      padding: 0.55rem 0.6rem;
+      font: inherit;
+      font-size: var(--fs-meta);
+      font-weight: 600;
+      line-height: 1.15;
+      text-align: left;
+      color: var(--color-ink);
+      background: transparent;
+      border: 0;
+      border-radius: var(--sheet-radius);
+      cursor: pointer;
+    }
+    .tab-price {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      color: var(--color-ink-soft);
+    }
+    .tier-tab[aria-selected='true'] {
+      background: #fff;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    }
+    .tier-tab .lvl {
+      height: 0.75rem;
+    }
+    .tier-tab .lvl i {
+      width: 4px;
+    }
+    .is-live .tier:not(.is-on) {
+      display: none;
+    }
+    .is-live .tier-head {
       display: none;
     }
   }
 
   @media (max-width: 47.99em) {
-    .groups {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      overflow-x: auto;
-      scrollbar-width: none;
-      gap: 0.4rem;
-    }
-    .groups::-webkit-scrollbar {
-      display: none;
-    }
-    .chip {
-      flex: none;
-      padding: 0.4rem 0.8rem;
-      font-size: var(--fs-meta);
-    }
     .head {
       grid-template-columns: 1fr;
     }
-    .deck {
-      --card-h: clamp(24rem, calc(100svh - 19rem), 38rem);
-    }
     .intro {
       font-size: var(--fs-small);
+    }
+    .chip {
+      padding: 0.45rem 0.85rem;
+      font-size: var(--fs-meta);
+    }
+    .deck {
+      --card-w: calc(100vw - 2rem);
+    }
+    .paper {
+      --pad: 1.1rem;
     }
   }
 </style>
