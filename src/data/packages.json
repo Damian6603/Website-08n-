@@ -202,8 +202,87 @@
           ],
           "style": "info"
         }
+      ]
+    },
+    {
+      "slug": "fotografie",
+      "title": "Fotografie",
+      "items": [
+        {
+          "slug": "foto-kompakt",
+          "title": "Foto Kompakt",
+          "price": "390 €",
+          "unit": "einmalig",
+          "includes": [
+            "2 Stunden Shooting",
+            "ca. 20 fertig bearbeitete Bilder",
+            "kurze Vorbesprechung",
+            "ein Ort, ein Thema",
+            "Bildauswahl",
+            "Übergabe in hoher Auflösung"
+          ],
+          "excludes": [
+            "mehrere Orte",
+            "aufwendige Retusche"
+          ],
+          "footnote": "Shooting-Dauer: 2 Stunden"
+        },
+        {
+          "slug": "foto-standard",
+          "title": "Foto Standard",
+          "price": "790 €",
+          "unit": "einmalig",
+          "base": "Alles aus Foto Kompakt, zusätzlich:",
+          "includes": [
+            "4 Stunden Shooting",
+            "ca. 40 fertig bearbeitete Bilder",
+            "mehrere Motive oder Settings",
+            "größere Bildauswahl",
+            "Formate für Web und Social Media"
+          ],
+          "excludes": [
+            "aufwendige Retusche"
+          ],
+          "footnote": "Shooting-Dauer: 4 Stunden"
+        },
+        {
+          "slug": "foto-ganztag",
+          "title": "Foto Ganztag",
+          "price": "1.190 €",
+          "unit": "einmalig",
+          "base": "Alles aus Foto Standard, zusätzlich:",
+          "includes": [
+            "6 Stunden Shooting",
+            "ca. 60 fertig bearbeitete Bilder",
+            "Planung von Ablauf und Motiven",
+            "mehrere Orte möglich",
+            "Bilder für Print und Web"
+          ],
+          "excludes": [],
+          "footnote": "Shooting-Dauer: 6 Stunden"
+        }
       ],
-      "kicker": "Fotografie & Video"
+      "extras": [
+        {
+          "title": "Gut zu wissen",
+          "items": [
+            "Reine Fotografie: Shooting und Bildbearbeitung, ohne Video",
+            "Porträt, Team, Produkte, Räume",
+            "Dateien für Web, Social Media und Druck"
+          ],
+          "style": "check"
+        },
+        {
+          "title": "Hinweise",
+          "items": [
+            "jede weitere Stunde 180 €",
+            "Anfahrt nach Aufwand",
+            "aufwendige Retusche wird separat kalkuliert",
+            "Models, Visagisten und Locations nicht enthalten"
+          ],
+          "style": "info"
+        }
+      ]
     },
     {
       "slug": "branding",

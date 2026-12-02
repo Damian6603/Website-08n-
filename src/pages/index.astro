@@ -25,7 +25,7 @@ const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
 const pad = (n: number) => String(n).padStart(2, '0');
 const photoItems = serviceBySlug('fotografie')?.items ?? [];
-const contentGroup = packagesData.groups.find((g) => g.slug === 'content');
+const contentGroup = packagesData.groups.find((g) => g.slug === 'fotografie');
 const contentFrom = contentGroup?.items[0]?.price;
 const paperClass = {
   paper: '',
@@ -114,8 +114,8 @@ const paperClass = {
                         </div>
                         {contentFrom && (
                           <p class="photo-price meta">
-                            Foto und Video gibt es auch im Paket:{' '}
-                            <a href="/pakete#content">{contentGroup?.title} ab {contentFrom}</a>
+                            Feste Foto-Pakete:{' '}
+                            <a href="/pakete#fotografie">2 bis 6 Stunden, ab {contentFrom}</a>
                           </p>
                         )}
                       </div>
