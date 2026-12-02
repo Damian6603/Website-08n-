@@ -117,6 +117,68 @@ collections:
             value: underline
           - label: Einkreisen
             value: circle
+      - name: photo
+        label: Fotografie (Kontaktbogen)
+        summary: '{{fields.tab}}'
+        fields:
+        - name: tab
+          label: Reiter-Beschriftung
+          widget: string
+        - name: id
+          label: Kurz-ID (Sprungmarke)
+          widget: string
+          required: false
+        - name: paper
+          label: Papier
+          widget: select
+          default: paper
+          options:
+          - label: Papier (hell)
+            value: paper
+          - label: Gepunktet
+            value: dotted
+          - label: Dunkel
+            value: dark
+          - label: Weiß
+            value: white
+          - label: Stein (grau)
+            value: stone
+        - name: visible
+          label: Sichtbar
+          widget: boolean
+          default: true
+        - name: title
+          label: Überschrift
+          widget: string
+        - name: mark
+          label: Markiertes Wort
+          widget: string
+          required: false
+          hint: Ein Wort aus der Überschrift, das der Stift einkreist oder unterstreicht.
+        - name: markType
+          label: Markierung
+          widget: select
+          default: underline
+          required: false
+          options:
+          - label: Unterstreichen
+            value: underline
+          - label: Einkreisen
+            value: circle
+        - name: text
+          label: Text
+          widget: text
+          required: false
+        - name: buttonLabel
+          label: Button-Text
+          widget: string
+          required: false
+          default: Shooting anfragen
+        - name: buttonLink
+          label: Button-Link
+          widget: string
+          required: false
+          hint: Leer = Kontaktformular mit Shooting-Vorlage. Die Fotos kommen automatisch aus allen Projekten mit der Leistung Fotografie.
       - name: services
         label: Leistungen
         summary: '{{fields.tab}}'
@@ -676,6 +738,11 @@ collections:
       - name: title
         label: Name des Bereichs
         widget: string
+      - name: kicker
+        label: Zusatz-Etikett
+        widget: string
+        required: false
+        hint: Kleines Etikett neben dem Namen, z. B. Fotografie & Video
       - name: items
         label: Pakete
         label_singular: Paket

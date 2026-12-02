@@ -54,6 +54,7 @@ const ask = (group: string, title: string, unit = '') =>
             </header>
             <h2 class="group-title">
               <Underline>{g.title}</Underline>
+              {(g as any).kicker && <span class="kicker">{(g as any).kicker}</span>}
             </h2>
 
             {g.items.length > 1 && (
@@ -445,6 +446,20 @@ const ask = (group: string, title: string, unit = '') =>
     font-weight: 550;
     line-height: 1;
     letter-spacing: -0.04em;
+  }
+  .kicker {
+    display: inline-block;
+    margin-left: 0.6rem;
+    padding: 0.35rem 0.75rem;
+    vertical-align: middle;
+    border: 1.5px solid var(--color-accent);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--color-ink);
+    transform: rotate(-3deg) translateY(-0.2em);
   }
   .for {
     max-width: 36rem;

@@ -130,6 +130,9 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
         if (empty) empty.hidden = visible > 0;
       }),
     );
+    // Vorauswahl über ?leistung=fotografie
+    const pre = new URLSearchParams(location.search).get('leistung');
+    buttons.find((b) => pre && b.dataset.service === pre)?.click();
   });
 </script>
 

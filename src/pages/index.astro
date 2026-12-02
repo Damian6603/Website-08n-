@@ -13,6 +13,9 @@ import ServiceList from '@/components/ServiceList.astro';
 import Engagement from '@/components/Engagement.astro';
 import AboutTeaser from '@/components/AboutTeaser.astro';
 import ContactBlock from '@/components/ContactBlock.astro';
+import ContactSheet from '@/components/ContactSheet.astro';
+import { serviceBySlug } from '@/config/services';
+import packagesData from '@/data/packages.json';
 import NoList from '@/components/NoList.astro';
 import SheetIndex from '@/components/marker/SheetIndex.astro';
 import { homeSections, homeSheets } from '@/config/sheets';
@@ -21,6 +24,9 @@ import { getFeaturedProjects, getProjects } from '@/lib/projects';
 const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
 const pad = (n: number) => String(n).padStart(2, '0');
+const photoItems = serviceBySlug('fotografie')?.items ?? [];
+const contentGroup = packagesData.groups.find((g) => g.slug === 'content');
+const contentFrom = contentGroup?.items[0]?.price;
 const paperClass = {
   paper: '',
   dotted: 'dotted',
@@ -77,6 +83,45 @@ const paperClass = {
                     </div>
                     <div class="after-block reveal">
                       <Engagement />
+                    </div>
+                  </>
+                )}
+                {s.type === 'photo' && (
+                  <>
+                    <div class="reveal">
+                      <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
+                    </div>
+                    <div class="after-head photo">
+                      <div class="photo-text reveal">
+                        {(s.text ?? '')
+                          .split(/\n\s*\n/)
+                          .filter((p) => p.trim())
+                          .map((p) => (
+                            <p class="photo-lead">{p.trim()}</p>
+                          ))}
+                        <ul role="list" class="photo-list">
+                          {photoItems.map((it, i) => (
+                            <li>
+                              <span class="meta">{pad(i + 1)}</span> {it}
+                            </li>
+                          ))}
+                        </ul>
+                        <div class="photo-cta">
+                          <a class="btn" href={s.buttonLink || '/kontakt?anliegen=projekt&von=foto'}>
+                            {s.buttonLabel || 'Shooting anfragen'} <span class="arrow" aria-hidden="true">→</span>
+                          </a>
+                          <a class="photo-more" href="/arbeiten?leistung=fotografie">Alle Fotoprojekte</a>
+                        </div>
+                        {contentFrom && (
+                          <p class="photo-price meta">
+                            Foto und Video gibt es auch im Paket:{' '}
+                            <a href="/pakete#content">{contentGroup?.title} ab {contentFrom}</a>
+                          </p>
+                        )}
+                      </div>
+                      <div class="photo-sheet reveal">
+                        <ContactSheet />
+                      </div>
                     </div>
                   </>
                 )}
@@ -170,6 +215,60 @@ const paperClass = {
   }
   .after-block {
     margin-top: var(--space-section);
+  }
+  .photo {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-block) clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  @media (max-width: 56em) {
+    .photo {
+      grid-template-columns: 1fr;
+    }
+  }
+  .photo-lead {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: var(--track-heading);
+  }
+  .photo-list {
+    margin-top: var(--space-6);
+    border-top: var(--rule);
+  }
+  .photo-list li {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: 0.7rem;
+    border-bottom: var(--rule-soft);
+    font-size: var(--fs-body);
+    font-weight: 550;
+  }
+  .photo-list .meta {
+    color: var(--color-ink-soft);
+    font-weight: 400;
+  }
+  .photo-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-6);
+  }
+  .photo-more {
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .photo-price {
+    margin-top: var(--space-5);
+    color: var(--color-ink-soft);
+  }
+  .photo-price a {
+    color: var(--color-ink);
   }
   .all {
     margin-top: var(--space-block);

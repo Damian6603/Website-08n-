@@ -5,6 +5,7 @@
  */
 import { services } from '@/config/services';
 import { pad } from '@/lib/projects';
+import ContactSheet from '@/components/ContactSheet.astro';
 
 interface Props {
   detailed?: boolean;
@@ -28,6 +29,11 @@ const { detailed = false } = Astro.props;
             <ul role="list" class="items meta">
               {service.items.map((item) => <li>{item}</li>)}
             </ul>
+            {service.slug === 'fotografie' && (
+              <div class="film">
+                <ContactSheet strip />
+              </div>
+            )}
           </div>
         ) : (
           <p class="summary">{service.summary}</p>
@@ -38,6 +44,9 @@ const { detailed = false } = Astro.props;
 </ol>
 
 <style>
+  .film {
+    margin-top: var(--space-6);
+  }
   .services {
     counter-reset: none;
   }

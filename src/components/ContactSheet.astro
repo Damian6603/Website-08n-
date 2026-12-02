@@ -1,0 +1,303 @@
+---
+/**
+ * Kontaktbogen: Fotos aus allen Projekten mit der Leistung „fotografie“,
+ * gesetzt wie Filmstreifen auf einem Kontaktabzug. Orange Fettstift-Kringel
+ * markieren die Favoriten (die ersten Bilder jedes Projekts).
+ * `strip`: nur ein einzelner Streifen, z. B. auf der Leistungsseite.
+ */
+import { getImage } from 'astro:assets';
+import { getProjects, projectUrl } from '@/lib/projects';
+
+interface Props {
+  strip?: boolean;
+  frames?: number;
+}
+const { strip = false, frames = strip ? 6 : 12 } = Astro.props;
+
+const photoProjects = (await getProjects()).filter((p) => p.data.services.includes('fotografie'));
+type Frame = { src: string; alt: string; url: string; title: string; pick: boolean };
+const pools: Frame[][] = [];
+for (const p of photoProjects) {
+  const media: { src?: any; alt?: string }[] = [p.data.cover];
+  for (const b of (p.data.blocks ?? []) as any[]) {
+    if (b.type === 'image' && b.media) media.push(b.media);
+    if ((b.type === 'pair' || b.type === 'gallery') && b.items) media.push(...b.items);
+  }
+  const seen = new Set<string>();
+  const list: Frame[] = [];
+  for (const [i, m] of media.entries()) {
+    if (!m?.src || seen.has(m.src.src)) continue;
+    seen.add(m.src.src);
+    const img = await getImage({ src: m.src, width: 520, height: 390, fit: 'cover', format: 'webp' });
+    list.push({ src: img.src, alt: m.alt ?? '', url: projectUrl(p), title: p.data.title, pick: i === 0 });
+  }
+  pools.push(list);
+}
+// Projekte abwechselnd mischen, damit Porträt und Produkt sich abwechseln
+const all: Frame[] = [];
+for (let i = 0; all.length < frames && pools.some((l) => l[i]); i++) for (const l of pools) if (l[i] && all.length < frames) all.push(l[i]);
+const perStrip = strip ? all.length : 4;
+const strips: Frame[][] = [];
+for (let i = 0; i < all.length; i += perStrip) strips.push(all.slice(i, i + perStrip));
+const roll = ['12', '13', '14', '15', '16', '17'];
+---
+
+<div class:list={['sheet-film', { 'is-strip': strip }]} data-film>
+  {
+    strips.map((row, r) => (
+      <div class="strip" style={`--tilt:${[-0.6, 0.5, -0.3][r % 3]}deg`}>
+        <span class="edge edge--top" aria-hidden="true">
+          <span>NULLACHTNÖ 400</span>
+          <span>◂ {roll[r % roll.length]}</span>
+        </span>
+        <ul class="frames" role="list">
+          {row.map((f, i) => (
+            <li class:list={['frame', { 'is-pick': f.pick }]}>
+              <a href={f.url} aria-label={`${f.title}: ${f.alt}`}>
+                <img src={f.src} alt="" loading="lazy" width="520" height="390" />
+              </a>
+              <span class="num" aria-hidden="true">
+                {r * perStrip + i + 1}
+                <i>{r * perStrip + i + 1}A</i>
+              </span>
+              {f.pick && (
+                <svg class="pencil" viewBox="0 0 120 90" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="1" d="M60 6 C 100 4, 116 24, 114 46 C 112 72, 84 86, 56 84 C 24 82, 5 66, 6 44 C 7 20, 30 6, 66 8 C 80 9, 92 12, 98 18" />
+                </svg>
+              )}
+            </li>
+          ))}
+        </ul>
+        <span class="edge edge--bottom" aria-hidden="true">
+          <span>{row.map((_, i) => `${r * perStrip + i + 1}`).join('    ·    ')}</span>
+        </span>
+      </div>
+    ))
+  }
+  {!strip && <p class="film-note meta" aria-hidden="true">Kreis = Favorit · Antippen öffnet das Projekt</p>}
+</div>
+
+<style>
+  .sheet-film {
+    --film: #141312;
+    --film-edge: #2a2724;
+    --film-ink: #e8b38f;
+    position: relative;
+    display: grid;
+    gap: clamp(0.9rem, 2vw, 1.4rem);
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+    background: #f7f5f0;
+    border-radius: 3px;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 24px 50px -24px rgba(0, 0, 0, 0.45);
+    transform: rotate(0.6deg);
+  }
+  .sheet-film.is-strip {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+  .strip {
+    background: var(--film);
+    padding: 0.25rem 0.35rem;
+    transform: rotate(var(--tilt));
+    box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.6);
+    overflow: visible;
+  }
+  .is-strip .strip {
+    transform: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .edge {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--film-ink);
+    /* Perforation */
+    background:
+      radial-gradient(ellipse 0.32rem 0.22rem at 50% 50%, #f7f5f0 98%, transparent) 0 50% / 1.05rem 100% repeat-x;
+    background-blend-mode: normal;
+    min-height: 1.05rem;
+    line-height: 1;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .edge span {
+    background: var(--film);
+    padding-inline: 0.35rem;
+    position: relative;
+    z-index: 1;
+  }
+  .edge--bottom {
+    justify-content: center;
+  }
+  .is-strip .edge {
+    background:
+      radial-gradient(ellipse 0.32rem 0.22rem at 50% 50%, var(--color-paper) 98%, transparent) 0 50% / 1.05rem 100% repeat-x;
+  }
+  .frames {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    padding: 0.15rem 0;
+  }
+  .is-strip .frames {
+    grid-template-columns: repeat(var(--n, 6), minmax(9rem, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(9rem, 1fr);
+    grid-template-columns: none;
+  }
+  .frame {
+    position: relative;
+  }
+  .frame a {
+    display: block;
+    position: relative;
+    z-index: 1;
+    border-radius: 2px;
+    overflow: hidden;
+    outline-offset: 3px;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s;
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    filter: saturate(0.92) contrast(1.02);
+  }
+  /* Lupe */
+  @media (hover: hover) {
+    .frame a:hover,
+    .frame a:focus-visible {
+      transform: scale(1.55) rotate(-1.2deg);
+      z-index: 5;
+      box-shadow:
+        0 0 0 0.35rem #fff,
+        0 0 0 0.45rem rgba(0, 0, 0, 0.12),
+        0 26px 40px -12px rgba(0, 0, 0, 0.55);
+    }
+    .frame:first-child a:hover,
+    .frame:first-child a:focus-visible {
+      transform-origin: left center;
+    }
+    .frame:last-child a:hover,
+    .frame:last-child a:focus-visible {
+      transform-origin: right center;
+    }
+    .frame a:hover ~ .pencil,
+    .frame a:focus-visible ~ .pencil {
+      opacity: 0;
+    }
+  }
+  .num {
+    position: absolute;
+    left: 0.35rem;
+    bottom: 0.25rem;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--film-ink);
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+  }
+  .num i {
+    display: none;
+  }
+  .pencil {
+    position: absolute;
+    inset: -14% -10%;
+    width: 120%;
+    height: 128%;
+    z-index: 3;
+    overflow: visible;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .pencil path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+  }
+  .sheet-film.is-drawn .pencil path {
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+    stroke-dashoffset: 0;
+  }
+  .frame:nth-child(2) .pencil path {
+    transition-delay: 0.35s;
+  }
+  .frame:nth-child(3) .pencil path {
+    transition-delay: 0.7s;
+  }
+  :global(html:not(.js)) .pencil path {
+    stroke-dashoffset: 0;
+  }
+  .is-strip .pencil {
+    inset: 2% -2%;
+    width: 104%;
+    height: 96%;
+  }
+  .film-note {
+    justify-self: end;
+    font-size: 0.68rem;
+    color: var(--color-ink-soft);
+  }
+  .film-note::before {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.65em;
+    margin-right: 0.4em;
+    border: 1.5px solid var(--color-accent);
+    border-radius: 50%;
+    vertical-align: -0.05em;
+  }
+
+  @media (max-width: 640px) {
+    .sheet-film:not(.is-strip) .strip {
+      overflow-x: auto;
+      scrollbar-width: none;
+      transform: none;
+    }
+    .sheet-film:not(.is-strip) .frames {
+      grid-template-columns: repeat(4, 42vw);
+    }
+    .sheet-film:not(.is-strip) {
+      transform: none;
+      margin-inline: calc(var(--margin) * -0.5);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pencil path {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach((el) => {
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          el.classList.add('is-drawn');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+  });
+</script>

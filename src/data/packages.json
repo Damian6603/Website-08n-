@@ -26,7 +26,13 @@
             "Planung & Veröffentlichung",
             "einfaches Reporting"
           ],
-          "excludes": ["Community Management", "zweite Plattform", "strategische Monatsauswertung", "Kampagnenplanung", "umfangreiche Optimierung"],
+          "excludes": [
+            "Community Management",
+            "zweite Plattform",
+            "strategische Monatsauswertung",
+            "Kampagnenplanung",
+            "umfangreiche Optimierung"
+          ],
           "footnote": "Mindestlaufzeit: 3 Monate"
         },
         {
@@ -48,7 +54,12 @@
             "laufende Optimierung",
             "monatlicher Strategiecall"
           ],
-          "excludes": ["vollständiges Community Management", "große Kampagnen", "dritte Plattform", "umfangreiche Kampagnensteuerung"],
+          "excludes": [
+            "vollständiges Community Management",
+            "große Kampagnen",
+            "dritte Plattform",
+            "umfangreiche Kampagnensteuerung"
+          ],
           "footnote": "Mindestlaufzeit: 3 Monate"
         },
         {
@@ -122,7 +133,11 @@
             "mehrere Motive und Situationen",
             "Content für mehrere Wochen"
           ],
-          "excludes": ["ganzer Produktionstag", "Kampagnenkonzept", "umfangreiche Postproduktion"],
+          "excludes": [
+            "ganzer Produktionstag",
+            "Kampagnenkonzept",
+            "umfangreiche Postproduktion"
+          ],
           "footnote": "Produktionsdauer: halber Tag"
         },
         {
@@ -140,7 +155,10 @@
             "erweiterte Bearbeitung",
             "Content für mehrere Formate"
           ],
-          "excludes": ["komplexe Kampagnenproduktion", "Models & Locations inklusive"],
+          "excludes": [
+            "komplexe Kampagnenproduktion",
+            "Models & Locations inklusive"
+          ],
           "footnote": "Produktionsdauer: ganzer Tag"
         },
         {
@@ -165,7 +183,13 @@
       "extras": [
         {
           "title": "Vorbereitung",
-          "items": ["Briefing & Zieldefinition", "Shotlist und Ablaufplanung", "Location- und Motivabstimmung", "Timing & Organisation", "Dateiübergabe"],
+          "items": [
+            "Briefing & Zieldefinition",
+            "Shotlist und Ablaufplanung",
+            "Location- und Motivabstimmung",
+            "Timing & Organisation",
+            "Dateiübergabe"
+          ],
           "style": "check"
         },
         {
@@ -178,7 +202,8 @@
           ],
           "style": "info"
         }
-      ]
+      ],
+      "kicker": "Fotografie & Video"
     },
     {
       "slug": "branding",
@@ -199,7 +224,13 @@
             "kompakter Brand Guide",
             "finale Dateien für Print & Digital"
           ],
-          "excludes": ["Signet", "Bildsprache", "grafische Elemente", "Markenstrategie", "Social-Media-Templates"],
+          "excludes": [
+            "Signet",
+            "Bildsprache",
+            "grafische Elemente",
+            "Markenstrategie",
+            "Social-Media-Templates"
+          ],
           "footnote": "Projektlaufzeit: ca. 2–3 Wochen"
         },
         {
@@ -218,7 +249,12 @@
             "vollständiger Brand Guide",
             "alle relevanten Dateien"
           ],
-          "excludes": ["Positionierung", "Tonalität", "Geschäftsausstattung", "Launch-Begleitung"],
+          "excludes": [
+            "Positionierung",
+            "Tonalität",
+            "Geschäftsausstattung",
+            "Launch-Begleitung"
+          ],
           "footnote": "Projektlaufzeit: ca. 3–5 Wochen"
         },
         {
@@ -247,7 +283,13 @@
         {
           "title": "Projektablauf",
           "text": "Ein klarer Prozess: strukturiert, transparent und partnerschaftlich.",
-          "items": ["Briefing & Ziele", "Recherche & Analyse", "Designentwicklung", "Feedbackschleifen", "Finalisierung & Datenübergabe"],
+          "items": [
+            "Briefing & Ziele",
+            "Recherche & Analyse",
+            "Designentwicklung",
+            "Feedbackschleifen",
+            "Finalisierung & Datenübergabe"
+          ],
           "style": "steps"
         },
         {

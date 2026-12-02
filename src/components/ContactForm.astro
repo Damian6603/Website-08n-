@@ -104,6 +104,24 @@ import { contact, contactForm } from '@/config/site';
     }
     const paket = (params.get('paket') ?? '').slice(0, 120);
     // Vom Plakat-Baukasten: Nachricht vorbereiten
+    if (!paket && params.get('von') === 'foto') {
+      const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
+      if (!msg.value) {
+        msg.value = [
+          `Hallo Damian,`,
+          ``,
+          `ich hätte gern ein Shooting.`,
+          ``,
+          `Was soll fotografiert werden (Porträt, Produkt, Content …):`,
+          ``,
+          `Wofür werden die Bilder gebraucht:`,
+          ``,
+          `Wunschtermin / Ort:`,
+          ``,
+          `Viele Grüße`,
+        ].join('\n');
+      }
+    }
     if (!paket && params.get('von') === 'baukasten') {
       const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
       if (!msg.value) {

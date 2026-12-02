@@ -14,19 +14,6 @@
       ]
     },
     {
-      "slug": "grafikdesign",
-      "title": "Grafikdesign",
-      "summary": "Drucksachen und Medien, die gelesen werden wollen. Sorgfältig gesetzt und produktionsreif.",
-      "description": "Von der Geschäftsausstattung bis zum Katalog: Ich gestalte Medien mit klarer Hierarchie und sauberem Satz. Die Dateien kommen druckfertig, und auf Wunsch kümmere ich mich auch um die Abstimmung mit der Druckerei.",
-      "items": [
-        "Geschäftsausstattung",
-        "Broschüren, Kataloge, Magazine",
-        "Plakate und Flyer",
-        "Verpackung und Etiketten",
-        "Präsentationen"
-      ]
-    },
-    {
       "slug": "fotografie",
       "title": "Fotografie & Content",
       "summary": "Eigene Bilder statt Stockfotos. Produkte, Räume, Menschen und Material für Kanäle aller Art.",
@@ -37,6 +24,19 @@
         "Räume und Architektur",
         "Content für Social Media",
         "Bildbearbeitung"
+      ]
+    },
+    {
+      "slug": "grafikdesign",
+      "title": "Grafikdesign",
+      "summary": "Drucksachen und Medien, die gelesen werden wollen. Sorgfältig gesetzt und produktionsreif.",
+      "description": "Von der Geschäftsausstattung bis zum Katalog: Ich gestalte Medien mit klarer Hierarchie und sauberem Satz. Die Dateien kommen druckfertig, und auf Wunsch kümmere ich mich auch um die Abstimmung mit der Druckerei.",
+      "items": [
+        "Geschäftsausstattung",
+        "Broschüren, Kataloge, Magazine",
+        "Plakate und Flyer",
+        "Verpackung und Etiketten",
+        "Präsentationen"
       ]
     },
     {

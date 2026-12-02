@@ -29,6 +29,19 @@
       "linkLabel": "Alle Leistungen"
     },
     {
+      "type": "photo",
+      "tab": "Fotografie",
+      "id": "fotografie",
+      "paper": "stone",
+      "visible": true,
+      "title": "Ich fotografiere auch.",
+      "mark": "auch",
+      "markType": "circle",
+      "text": "Weil ich gestalte und fotografiere, passen die Bilder von Anfang an zum Erscheinungsbild. Keine Stockfotos, kein Bruch zwischen Bild und Marke.",
+      "buttonLabel": "Shooting anfragen",
+      "buttonLink": "/kontakt?anliegen=projekt&von=foto"
+    },
+    {
       "type": "work",
       "tab": "Portfolio",
       "id": "arbeiten",

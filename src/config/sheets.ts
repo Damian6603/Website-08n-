@@ -4,7 +4,7 @@
  */
 import data from '@/data/home.json';
 
-export type SheetType = 'hero' | 'noes' | 'services' | 'work' | 'about' | 'text' | 'contact';
+export type SheetType = 'hero' | 'noes' | 'services' | 'photo' | 'work' | 'about' | 'text' | 'contact';
 export type Paper = 'paper' | 'dotted' | 'dark' | 'white' | 'stone';
 
 export interface HomeSection {
