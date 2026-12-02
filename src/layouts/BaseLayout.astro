@@ -57,6 +57,14 @@ const baseSchema = {
 <html lang={seo.lang}>
   <head>
     <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline>
+      // Kein Kontextmenü und kein Ziehen auf Bildern („Bild speichern unter …“)
+      ['contextmenu', 'dragstart'].forEach((t) =>
+        document.addEventListener(t, (e) => {
+          if (e.target instanceof Element && e.target.closest('img, picture')) e.preventDefault();
+        }),
+      );
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
