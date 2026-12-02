@@ -1,0 +1,350 @@
+---
+/**
+ * Studio: Damians Dashboard für das Kundenportal. Läuft als Web-App
+ * (zum Home-Bildschirm hinzufügen). Anmeldung mit Passwort, Daten kommen aus
+ * /api/studio (worker/portal.ts). Nicht in Suchmaschinen.
+ */
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@/styles/portal.css';
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Studio · NullAchtNö</title>
+    <link rel="manifest" href="/studio.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/studio-icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Studio" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <style is:global>
+      .dash { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); padding-block: 22px 110px; }
+      .side { display: grid; gap: 14px; align-content: start; position: sticky; top: 90px; }
+      .main { display: grid; gap: 18px; align-content: start; }
+      .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .stat { background: var(--stone); border-radius: 4px; padding: 10px 12px; font-size: 14px; }
+      .stat b { display: block; font-size: 28px; font-stretch: 85%; line-height: 1; }
+      .stat.hot b { color: var(--acc); }
+      .list { display: grid; gap: 6px; }
+      .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 4px; padding: 12px 14px; cursor: pointer; border-left: 4px solid var(--line); }
+      .item[aria-current='true'] { border-color: var(--ink); border-left-color: var(--acc); }
+      .item.arch { opacity: 0.55; }
+      .item .t { font-weight: 650; overflow-wrap: anywhere; }
+      .item .c { color: var(--soft); font-size: 14px; grid-column: 1 / -1; }
+      .empty { padding: 24px; border: 1.5px dashed var(--line); border-radius: 4px; display: grid; gap: 12px; justify-items: start; }
+      .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .form .full { grid-column: 1 / -1; }
+      .tabs { display: none; }
+      .link { font-family: 'IBM Plex Mono', monospace; font-size: 14px; overflow-wrap: anywhere; background: var(--stone); padding: 10px 12px; border-radius: 4px; }
+      @media (max-width: 820px) {
+        .dash { grid-template-columns: minmax(0, 1fr); }
+        .side { position: static; }
+        .dash[data-tab='list'] .main, .dash[data-tab='proj'] .side { display: none; }
+        .tabs:not([hidden]) { display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 8; }
+        .tabs button { border: 0; background: none; padding: 9px 4px 11px; font-size: 13px; font-weight: 600; display: grid; justify-items: center; gap: 1px; cursor: pointer; }
+        .tabs button[aria-pressed='true'] { color: #c2390f; }
+        .tabs i { font-style: normal; font-size: 20px; line-height: 1; }
+        .form { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="logo" href="/studio">NullAchtNö<span>.</span> <small>Studio</small></a>
+      <div class="row" id="topActions" hidden>
+        <button class="btn acc" id="newBtn" type="button">+ Neues Projekt</button>
+      </div>
+    </header>
+    <div id="app"><p class="wrap center soft">Lädt …</p></div>
+    <nav class="tabs" id="tabs" hidden></nav>
+    <dialog id="dlg"></dialog>
+
+    <script>
+      type Any = Record<string, any>;
+      const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+      const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
+      const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+      const app = $('#app'), tabs = $('#tabs'), dlg = $<HTMLDialogElement>('#dlg');
+      const TYPE_L: Any = { foto: 'Fotoshooting', design: 'Design', branding: 'Branding', video: 'Video', anderes: 'Anderes' };
+      const S: Any = { tab: 'list', sel: null, editSteps: false, data: null, proj: null };
+
+      const toast = (t: string) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+      const mb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+      const when = (t: number) => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+      async function api(path: string, opts: RequestInit = {}) {
+        const headers: Any = { 'X-Studio': '1', ...(opts.headers || {}) };
+        if (opts.body && typeof opts.body === 'string') headers['Content-Type'] = 'application/json';
+        const r = await fetch('/api/studio/' + path, { ...opts, headers, credentials: 'same-origin' });
+        const j = r.headers.get('Content-Type')?.includes('json') ? await r.json().catch(() => ({})) : {};
+        if (r.status === 401 && !path.startsWith('auth')) { boot(); throw new Error('Bitte anmelden.'); }
+        if (!r.ok) throw new Error(j.error || 'Fehler ' + r.status);
+        return j;
+      }
+      const send = (path: string, method: string, body?: Any) => api(path, { method, body: body ? JSON.stringify(body) : undefined });
+      const fail = (e: unknown) => toast((e as Error).message || 'Fehler');
+
+      /* ---------- Anmeldung ---------- */
+      async function boot() {
+        $('#topActions').hidden = true; tabs.hidden = true;
+        let me: Any;
+        try { me = await api('auth/me'); } catch { app.innerHTML = '<p class="wrap center error">Server nicht erreichbar.</p>'; return; }
+        if (me.authed) return load();
+        const setup = me.setup;
+        app.innerHTML = `<div class="center wrap"><form class="sheet" id="auth">
+          <h1>${setup ? 'Einrichten' : 'Anmelden'}</h1>
+          <p class="note">${setup ? 'Einmalig: Gib den Einrichtungscode ein und leg dein Passwort fest. Danach meldest du dich nur noch mit dem Passwort an.' : 'Nur für dich. Du bleibst auf diesem Gerät ein halbes Jahr angemeldet.'}</p>
+          <input type="text" name="username" value="studio" autocomplete="username" hidden>
+          ${setup ? '<label>Einrichtungscode<input id="code" autocomplete="one-time-code" autocapitalize="off" required></label>' : ''}
+          <label>${setup ? 'Neues Passwort (mind. 10 Zeichen)' : 'Passwort'}<input id="pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" required minlength="${setup ? 10 : 1}"></label>
+          ${setup ? '<label>Passwort wiederholen<input id="pw2" type="password" autocomplete="new-password" required></label>' : ''}
+          <p class="error" id="err" hidden></p>
+          <button class="btn">${setup ? 'Passwort festlegen' : 'Anmelden'} →</button></form></div>`;
+        $('#auth').onsubmit = async (e) => {
+          e.preventDefault();
+          const err = $('#err'); err.hidden = true;
+          const pw = $<HTMLInputElement>('#pw').value;
+          if (setup && pw !== $<HTMLInputElement>('#pw2').value) { err.textContent = 'Die Passwörter sind nicht gleich.'; err.hidden = false; return; }
+          try {
+            await send(setup ? 'auth/setup' : 'auth/login', 'POST', setup ? { code: $<HTMLInputElement>('#code').value, password: pw } : { password: pw });
+            load();
+          } catch (x) { err.textContent = (x as Error).message; err.hidden = false; }
+        };
+      }
+
+      /* ---------- Daten ---------- */
+      async function load(keepSel = true) {
+        try {
+          S.data = await api('overview');
+          const ids = S.data.projects.map((p: Any) => p.id);
+          if (!keepSel || !ids.includes(S.sel)) S.sel = S.data.projects.find((p: Any) => !p.archived)?.id ?? ids[0] ?? null;
+          S.proj = S.sel ? await api('projects/' + S.sel) : null;
+          render();
+        } catch (e) { fail(e); }
+      }
+      async function reloadProj() { S.data = await api('overview'); S.proj = await api('projects/' + S.sel); render(); }
+
+      const statusOf = (p: Any) => {
+        if (p.archived) return ['', 'Archiv'];
+        if (p.step >= p.steps.length - 1) return ['done', 'Fertig'];
+        if (p.waiting) return ['wait', 'Wartet auf Kunde'];
+        return ['', p.steps[p.step]];
+      };
+      const linkOf = (p: Any) => `${location.origin}/k/${p.code}`;
+
+      function render() {
+        $('#topActions').hidden = false;
+        const d = S.data, p = S.proj;
+        const act = d.projects.filter((x: Any) => !x.archived);
+        const wait = act.filter((x: Any) => x.waiting && x.step < x.steps.length - 1).length;
+        const done = act.filter((x: Any) => x.step >= x.steps.length - 1).length;
+        app.innerHTML = `<div class="dash wrap" data-tab="${S.tab}">
+          <aside class="side">
+            <h1>Projekte</h1>
+            <div class="stats"><div class="stat"><b>${act.length - done}</b>laufen</div><div class="stat hot"><b>${wait}</b>warten auf Kunden</div><div class="stat"><b>${done}</b>fertig</div></div>
+            ${d.projects.length ? `<div class="list">${d.projects.map((x: Any) => { const [c, l] = statusOf(x); return `<button class="item ${x.archived ? 'arch' : ''}" data-sel="${x.id}" aria-current="${x.id === S.sel}"><span class="t">${esc(x.title)}</span><span class="chip ${c}">${esc(l)}</span><span class="c">${esc(x.client)} · ${TYPE_L[x.type] || ''}</span></button>`; }).join('')}</div>`
+              : `<div class="empty"><p>Noch keine Projekte. Leg dein erstes an und schick dem Kunden den Link.</p><button class="btn acc" data-new>+ Neues Projekt</button></div>`}
+            <p class="note">Speicher belegt: ${mb(d.used)} von etwa 5 GB</p>
+            <div class="row"><button class="btn ghost" id="pwBtn">Passwort ändern</button><button class="btn ghost" id="outBtn">Abmelden</button></div>
+          </aside>
+          <section class="main">${p ? projView(p) : '<div class="empty"><p class="note">Wähle links ein Projekt oder leg ein neues an.</p></div>'}</section>
+        </div>`;
+        tabs.hidden = false;
+        tabs.innerHTML = [['list', '▤', 'Projekte'], ['proj', '◉', 'Projekt'], ['new', '+', 'Neu']].map(([k, i, l]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}"><i>${i}</i>${l}</button>`).join('');
+        bind();
+      }
+
+      function track(p: Any) {
+        return `<div class="track" style="--n:${p.steps.length}">${p.steps.map((s: string, i: number) => `<button type="button" class="step ${i <= p.step ? 'on' : ''} ${i === p.step && i < p.steps.length - 1 ? 'now' : ''}" data-step="${i}"><b>${esc(s)}</b><small>${i < p.step ? 'erledigt' : i === p.step ? 'gerade' : ''}</small></button>`).join('')}</div>`;
+      }
+      function stepsPanel(p: Any) {
+        if (!S.editSteps) return `<div class="panel"><div class="head"><h2>Status</h2><button class="btn ghost" id="se">Schritte bearbeiten</button></div>${track(p)}<p class="note">Tippen setzt den aktuellen Schritt. Der Kunde sieht es sofort.</p></div>`;
+        const st = S.steps;
+        return `<div class="panel" style="border-color:var(--ink)"><div class="head"><h2>Schritte bearbeiten</h2><div class="row"><button class="btn ghost" id="sx">Abbrechen</button><button class="btn" id="ss">Speichern</button></div></div>
+          <ol class="sted">${st.map((x: string, i: number) => `<li><span class="mono soft">${i + 1}</span><input data-ren="${i}" value="${esc(x)}" maxlength="60" aria-label="Schritt ${i + 1}"><button type="button" class="ib" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Nach oben">↑</button><button type="button" class="ib" data-down="${i}" ${i < st.length - 1 ? '' : 'disabled'} aria-label="Nach unten">↓</button><button type="button" class="ib" data-del="${i}" ${st.length > 2 ? '' : 'disabled'} aria-label="Löschen">×</button></li>`).join('')}</ol>
+          <div class="row"><button class="btn ghost" id="sa">+ Schritt</button><button class="btn ghost" id="sk">+ Korrekturschleife</button></div>
+          <p class="note">Neue Schritte landen direkt nach dem aktuellen Schritt. Mit den Pfeilen verschiebst du sie.</p></div>`;
+      }
+      function projView(p: Any) {
+        const [c, l] = statusOf(p);
+        const gal = p.files.filter((f: Any) => f.kind === 'gallery');
+        const fin = p.files.filter((f: Any) => f.kind === 'file');
+        const showGal = p.type === 'foto' || gal.length;
+        const favs = new Set(p.favs);
+        return `
+          <div class="head"><div><p class="mono soft">${esc(p.client)} · ${TYPE_L[p.type]}${p.email ? ' · ' + esc(p.email) : ''}</p><h1>${esc(p.title)}</h1></div><div class="row"><span class="chip ${c}">${esc(l)}</span><button class="btn ghost" id="editP">Bearbeiten</button></div></div>
+          ${stepsPanel(p)}
+          <div class="panel"><div class="head"><h2>Kundenlink</h2><span class="note">gültig bis ${new Date(p.expires).toLocaleDateString('de-DE')}</span></div>
+            <p class="link" id="lnk">${esc(linkOf(p))}</p>
+            <div class="row"><button class="btn" id="copy">Link kopieren</button>${'share' in navigator ? '<button class="btn ghost" id="share">Teilen …</button>' : ''}<a class="btn ghost" href="${esc(linkOf(p))}" target="_blank" rel="noopener">Als Kunde ansehen</a></div>
+            <p class="note">Kein Login für den Kunden. Wer den Link hat, sieht dieses Projekt. Jede Änderung von dir verlängert ihn.</p></div>
+          ${showGal ? `<div class="panel"><div class="head"><h2>Galerie</h2><span class="note">${gal.length} Bilder · ${p.favs.length} Favoriten${p.sent ? ' · Auswahl abgeschickt' : gal.length ? ' · Kunde wählt noch' : ''}</span></div>
+            <p class="note">Hier lädst du die Vorschauen zum Aussuchen hoch. Sie werden automatisch verkleinert und mit Wasserzeichen versehen.</p>
+            ${gal.length ? `<div class="gal">${gal.map((f: Any, i: number) => `<div class="ph ${favs.has(f.id) ? 'fav' : ''}"><img src="/api/studio/files/${f.id}" alt="" loading="lazy"><span class="n">${String(i + 1).padStart(2, '0')}</span>${favs.has(f.id) ? '<span class="h" aria-label="Favorit">♥</span>' : ''}<button type="button" class="x" data-delf="${f.id}" aria-label="Bild löschen">×</button></div>`).join('')}</div>` : ''}
+            <div class="bar" id="galBar" hidden><i></i></div>
+            <div class="row"><label class="btn ghost">+ Bilder hochladen<input type="file" id="galUp" accept="image/*" multiple hidden></label>${p.sent ? '<button class="btn ghost" id="reopen">Auswahl wieder öffnen</button>' : ''}${p.favs.length ? '<button class="btn ghost" id="favList">Favoriten als Liste</button>' : ''}</div></div>` : ''}
+          <div class="panel"><div class="head"><h2>Freigaben</h2><button class="btn" id="ask">+ Zur Freigabe schicken</button></div>
+            ${p.approvals.length ? p.approvals.map(apprRow).join('') : '<p class="note">Noch nichts zur Freigabe. Lade einen Entwurf hoch und stell eine Frage dazu.</p>'}</div>
+          <div class="panel"><div class="head"><h2>Dateien für den Kunden</h2>${p.type === 'foto' ? `<button class="btn ${p.unlocked ? 'ghost' : 'acc'}" id="unlock">${p.unlocked ? 'Downloads sperren' : 'Downloads freischalten'}</button>` : ''}</div>
+            ${p.type === 'foto' ? `<p class="note">${p.unlocked ? 'Freigeschaltet: Der Kunde kann diese Dateien laden.' : 'Gesperrt: Der Kunde sieht die Dateien erst nach dem Freischalten.'}</p>` : '<p class="note">Alles hier kann der Kunde sofort herunterladen.</p>'}
+            ${fin.length ? `<div class="files">${fin.map((f: Any) => `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${mb(f.size)}</span></span><span class="row"><a class="btn ghost" href="/api/studio/files/${f.id}?dl">↓</a><button class="btn ghost" data-delf="${f.id}" aria-label="Löschen">×</button></span></div>`).join('')}</div>` : ''}
+            <div class="bar" id="upBar" hidden><i></i></div>
+            <div class="row"><label class="btn ghost">+ Dateien hochladen<input type="file" id="up" multiple hidden></label><span class="note">bis 30 MB pro Datei</span></div></div>
+          <div class="panel"><h2>Verlauf</h2><div class="log">${p.log.map((x: Any) => `<div><time class="mono soft">${when(x.at)}</time><span class="${x.who === 'kunde' ? 'k' : ''}">${x.who === 'kunde' ? 'Kunde: ' : ''}${esc(x.text)}</span></div>`).join('') || '<p class="note">Noch nichts passiert.</p>'}</div></div>`;
+      }
+      function apprRow(a: Any) {
+        const st = a.state === 'offen' ? '<span class="chip wait">wartet</span>' : a.state === 'freigegeben' ? '<span class="chip done">freigegeben</span>' : '<span class="chip">Änderung gewünscht</span>';
+        const file = S.proj.files.find((f: Any) => f.id === a.file);
+        const thumb = file ? (file.mime.startsWith('image/') ? `<a class="thumb" href="/api/studio/files/${file.id}" target="_blank"><img src="/api/studio/files/${file.id}" alt=""></a>` : `<a class="thumb" href="/api/studio/files/${file.id}" target="_blank">${esc(file.name.split('.').pop()?.toUpperCase() || 'Datei')}</a>`) : '<span class="thumb">ohne Datei</span>';
+        return `<div class="appr">${thumb}<div><div class="head"><h3>${esc(a.name)}</h3>${st}</div><p class="q">${esc(a.question)}</p>${a.comment ? `<p class="quote">${esc(a.comment)}</p>` : ''}<button class="btn ghost" data-dela="${a.id}">Entfernen</button></div></div>`;
+      }
+
+      /* ---------- Aktionen ---------- */
+      function bind() {
+        const p = S.proj;
+        $$('[data-sel]').forEach((b) => (b.onclick = async () => { S.sel = b.dataset.sel; S.tab = 'proj'; S.editSteps = false; S.proj = await api('projects/' + S.sel).catch(fail); render(); scrollTo(0, 0); }));
+        $$('[data-tab]', tabs).forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'new') return newProject(); S.tab = b.dataset.tab; render(); }));
+        $$('[data-new]').forEach((b) => (b.onclick = newProject));
+        $('#outBtn').onclick = async () => { await send('auth/logout', 'POST').catch(() => {}); boot(); };
+        $('#pwBtn').onclick = changePw;
+        if (!p) return;
+        $$('[data-step]').forEach((b) => (b.onclick = async () => { await send('projects/' + p.id, 'PATCH', { step: +b.dataset.step! }).catch(fail); await reloadProj(); toast('Status gespeichert'); }));
+        const se = $('#se');
+        if (se) se.onclick = () => { S.editSteps = true; S.steps = [...p.steps]; render(); };
+        if (S.editSteps) {
+          const st: string[] = S.steps;
+          const ins = (name: string) => { const at = Math.min(p.step + 1, st.length - 1); st.splice(at, 0, name); render(); const el = $$<HTMLInputElement>('[data-ren]')[at]; el?.focus(); el?.select(); };
+          $$<HTMLInputElement>('[data-ren]').forEach((el) => (el.oninput = () => (st[+el.dataset.ren!] = el.value)));
+          $$('[data-up]').forEach((b) => (b.onclick = () => { const i = +b.dataset.up!; [st[i - 1], st[i]] = [st[i], st[i - 1]]; render(); }));
+          $$('[data-down]').forEach((b) => (b.onclick = () => { const i = +b.dataset.down!; [st[i + 1], st[i]] = [st[i], st[i + 1]]; render(); }));
+          $$('[data-del]').forEach((b) => (b.onclick = () => { st.splice(+b.dataset.del!, 1); render(); }));
+          $('#sa').onclick = () => ins('Neuer Schritt');
+          $('#sk').onclick = () => ins('Korrektur ' + (st.filter((x) => /^Korrektur/.test(x)).length + 1));
+          $('#sx').onclick = () => { S.editSteps = false; render(); };
+          $('#ss').onclick = async () => { const clean = st.map((x) => x.trim()).filter(Boolean); if (clean.length < 2) return toast('Mindestens zwei Schritte'); await send('projects/' + p.id, 'PATCH', { steps: clean }).catch(fail); S.editSteps = false; await reloadProj(); toast('Schritte gespeichert'); };
+        }
+        $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(linkOf(p)); toast('Link kopiert'); } catch { const r = document.createRange(); r.selectNodeContents($('#lnk')); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); toast('Link markiert, jetzt kopieren'); } };
+        const sh = $('#share');
+        if (sh) sh.onclick = () => navigator.share({ title: p.title, text: `Hier siehst du den Stand von „${p.title}“:`, url: linkOf(p) }).catch(() => {});
+        $('#editP').onclick = editProject;
+        $('#ask').onclick = askApproval;
+        $$('[data-dela]').forEach((b) => (b.onclick = () => confirmBox('Freigabe entfernen?', 'Die Freigabe und ihr Entwurf werden gelöscht.', async () => { await send(`projects/${p.id}/approvals/${b.dataset.dela}`, 'DELETE').catch(fail); reloadProj(); })));
+        $$('[data-delf]').forEach((b) => (b.onclick = () => confirmBox('Datei löschen?', 'Die Datei wird endgültig gelöscht.', async () => { await send(`projects/${p.id}/files/${b.dataset.delf}`, 'DELETE').catch(fail); reloadProj(); })));
+        const un = $('#unlock');
+        if (un) un.onclick = async () => { await send('projects/' + p.id, 'PATCH', { unlocked: !p.unlocked }).catch(fail); reloadProj(); };
+        const ro = $('#reopen');
+        if (ro) ro.onclick = async () => { await send('projects/' + p.id, 'PATCH', { resetSelection: true }).catch(fail); reloadProj(); };
+        const fl = $('#favList');
+        if (fl) fl.onclick = () => { const gal = p.files.filter((f: Any) => f.kind === 'gallery'); const list = gal.map((f: Any, i: number) => (p.favs.includes(f.id) ? `${String(i + 1).padStart(2, '0')}  ${f.name}` : '')).filter(Boolean).join('\n'); info('Favoriten des Kunden', list); };
+        const up = $<HTMLInputElement>('#up');
+        up.onchange = () => uploadAll([...up.files!], 'file', $('#upBar'));
+        const gu = $<HTMLInputElement>('#galUp');
+        if (gu) gu.onchange = () => uploadAll([...gu.files!], 'gallery', $('#galBar'));
+      }
+
+      async function preview(file: File): Promise<File> {
+        const img = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d')!;
+        g.drawImage(img, 0, 0, w, h);
+        g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 7);
+        g.font = `700 ${Math.round(w / 22)}px Archivo, Arial, sans-serif`; g.textAlign = 'center';
+        g.fillStyle = 'rgba(255,255,255,0.32)'; g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 1;
+        for (let y = -h; y <= h; y += w / 6) for (let x = -w; x <= w; x += w / 2.2) { const off = (Math.round(y / (w / 6)) % 2) * (w / 4.4); g.fillText('© Damian Demsky · Vorschau', x + off, y); g.strokeText('© Damian Demsky · Vorschau', x + off, y); }
+        g.restore();
+        const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.82));
+        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+      }
+      async function uploadAll(files: File[], kind: string, bar: HTMLElement) {
+        if (!files.length) return;
+        bar.hidden = false; const fill = bar.firstElementChild as HTMLElement;
+        let done = 0, failed = 0;
+        for (const f of files) {
+          try {
+            const body = new FormData();
+            body.append('kind', kind);
+            body.append('file', kind === 'gallery' ? await preview(f) : f);
+            await api(`projects/${S.proj.id}/files`, { method: 'POST', body });
+          } catch (e) { failed++; toast(`${f.name}: ${(e as Error).message}`); }
+          done++; fill.style.width = (done / files.length) * 100 + '%';
+        }
+        await reloadProj();
+        toast(failed ? `${done - failed} von ${files.length} hochgeladen` : `${files.length} hochgeladen`);
+      }
+
+      function sheet(html: string, onSubmit?: (f: HTMLFormElement, btn: string) => unknown) {
+        dlg.className = '';
+        dlg.innerHTML = `<form class="sheet" method="dialog">${html}</form>`;
+        dlg.showModal();
+        const f = $<HTMLFormElement>('form', dlg);
+        f.onsubmit = async (e) => {
+          const btn = (e as SubmitEvent).submitter?.getAttribute('value') || 'ok';
+          if (btn === 'x') return;
+          e.preventDefault();
+          try { await onSubmit?.(f, btn); dlg.close(); } catch (x) { const er = $('.error', f); if (er) { er.textContent = (x as Error).message; er.hidden = false; } else fail(x); }
+        };
+      }
+      const confirmBox = (title: string, text: string, ok: () => unknown) => sheet(`<h2>${esc(title)}</h2><p class="note">${esc(text)}</p><div class="row"><button class="btn danger" value="ok">Ja, löschen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`, ok);
+      const info = (title: string, text: string) => sheet(`<h2>${esc(title)}</h2><pre class="mono" style="white-space:pre-wrap;margin:0">${esc(text)}</pre><div class="row"><button class="btn" value="x">Schließen</button></div>`);
+
+      function newProject() {
+        sheet(`<h2>Neues Projekt</h2><div class="form">
+          <label>Kunde<input name="client" required maxlength="120" placeholder="z. B. Café Nord"></label>
+          <label>E-Mail (optional)<input name="email" type="email" maxlength="160"></label>
+          <label class="full">Projekt<input name="title" required maxlength="160" placeholder="z. B. Logo und Visitenkarte"></label>
+          <label class="full">Art<select name="type">${Object.entries(S.data.templates).map(([k, v]) => `<option value="${k}">${TYPE_L[k]}: ${(v as string[]).join(' → ')}</option>`).join('')}</select></label></div>
+          <p class="note">Die Schritte kannst du danach frei anpassen.</p><p class="error" hidden></p>
+          <div class="row"><button class="btn acc" value="ok">Anlegen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+          async (f) => { const fd = Object.fromEntries(new FormData(f)); const r = await send('projects', 'POST', fd); S.sel = r.id; S.tab = 'proj'; S.editSteps = false; await load(); toast('Projekt angelegt'); });
+      }
+      function editProject() {
+        const p = S.proj;
+        sheet(`<h2>Projekt bearbeiten</h2><div class="form">
+          <label>Kunde<input name="client" required maxlength="120" value="${esc(p.client)}"></label>
+          <label>E-Mail<input name="email" type="email" maxlength="160" value="${esc(p.email)}"></label>
+          <label class="full">Projekt<input name="title" required maxlength="160" value="${esc(p.title)}"></label>
+          <label class="full">Nachricht an den Kunden (optional, steht oben auf seiner Seite)<textarea name="note" rows="3" maxlength="2000">${esc(p.note)}</textarea></label></div>
+          <p class="error" hidden></p>
+          <div class="row"><button class="btn" value="ok">Speichern</button><button class="btn ghost" value="code">Neuen Kundenlink erzeugen</button><button class="btn ghost" value="arch">${p.archived ? 'Aus dem Archiv holen' : 'Archivieren'}</button><button class="btn danger" value="del">Löschen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+          async (f, btn) => {
+            if (btn === 'del') { setTimeout(() => confirmBox('Projekt endgültig löschen?', 'Alle Dateien, Freigaben und der Kundenlink werden gelöscht. Das lässt sich nicht rückgängig machen.', async () => { await send('projects/' + p.id, 'DELETE'); await load(false); toast('Gelöscht'); }), 0); return; }
+            const fd: Any = Object.fromEntries(new FormData(f));
+            if (btn === 'code') fd.newCode = true;
+            if (btn === 'arch') fd.archived = !p.archived;
+            await send('projects/' + p.id, 'PATCH', fd);
+            await reloadProj();
+            toast(btn === 'code' ? 'Neuer Link erzeugt, der alte gilt nicht mehr' : 'Gespeichert');
+          });
+      }
+      function askApproval() {
+        sheet(`<h2>Zur Freigabe schicken</h2>
+          <label>Was soll freigegeben werden?<input name="name" required maxlength="160" placeholder="z. B. Logo, Entwurf 2"></label>
+          <label>Frage an den Kunden<textarea name="question" rows="3" maxlength="1000" placeholder="z. B. Passt die Schrift so?"></textarea></label>
+          <label>Entwurf (Bild oder PDF, bis 30 MB)<input name="file" type="file" accept="image/*,application/pdf"></label>
+          <p class="error" hidden></p>
+          <div class="row"><button class="btn acc" value="ok">Schicken</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+          async (f) => { await api(`projects/${S.proj.id}/approvals`, { method: 'POST', body: new FormData(f) }); await reloadProj(); toast('Steht beim Kunden zur Freigabe'); });
+      }
+      function changePw() {
+        sheet(`<h2>Passwort ändern</h2><input type="text" name="username" value="studio" autocomplete="username" hidden>
+          <label>Neues Passwort (mind. 10 Zeichen)<input name="password" type="password" minlength="10" required autocomplete="new-password"></label>
+          <p class="note">Danach sind alle anderen Geräte abgemeldet.</p><p class="error" hidden></p>
+          <div class="row"><button class="btn" value="ok">Ändern</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+          async (f) => { await send('auth/password', 'POST', { password: new FormData(f).get('password') }); toast('Passwort geändert'); });
+      }
+      $('#newBtn').onclick = newProject;
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data && !S.editSteps && !dlg.open) load(); });
+      boot();
+    </script>
+  </body>
+</html>

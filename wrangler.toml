@@ -19,6 +19,9 @@ keep_vars = true
 [vars]
 CONTACT_TO = "studio@damian-demsky.de"
 CONTACT_FROM = "Website <formular@damian-demsky.de>"
+# Kundenportal: Hash des einmaligen Einrichtungscodes für das erste Passwort
+# im Studio (/studio). Der Code selbst steht nirgends im Code.
+SETUP_CODE_SHA256 = "545d8256c3d2194dba9ae02a587fb691fe3f878b4597ca44b845ac66c92b321c"
 
 [assets]
 directory = "./dist"
@@ -26,7 +29,17 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
 # Nur das Formular läuft durch den Worker, alles andere kommt direkt als Datei.
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/k/*"]
+
+# Kundenportal: Datenbank und Dateien in einem Durable Object mit SQLite
+# (im kostenlosen Tarif enthalten, nichts im Dashboard anzulegen).
+[[durable_objects.bindings]]
+name = "PORTAL"
+class_name = "Portal"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Portal"]
 
 [observability]
 enabled = true

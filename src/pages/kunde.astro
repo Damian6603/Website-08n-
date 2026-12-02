@@ -1,0 +1,154 @@
+---
+/**
+ * Kundenseite des Portals. Wird über damian-demsky.de/k/<code> aufgerufen
+ * (worker/index.ts liefert diese Seite aus), die Daten kommen aus /api/k/<code>.
+ * Nicht in Suchmaschinen.
+ */
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@/styles/portal.css';
+import { contact } from '@/config/site';
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Dein Projekt · NullAchtNö</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <style is:global>
+      .client { max-width: 920px; margin: 0 auto; padding-block: 26px 70px; display: grid; gap: 20px; }
+      .hello { display: grid; gap: 8px; }
+      .msg { background: var(--stone); border-radius: 4px; padding: 14px 16px; white-space: pre-line; }
+      .foot { font-size: 14px; color: var(--soft); display: grid; gap: 4px; }
+      .send { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; background: var(--ink); color: var(--bg); padding: 10px 10px 10px 16px; border-radius: 6px; z-index: 5; }
+    </style>
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="logo" href="/">NullAchtNö<span>.</span></a>
+      <span class="note">Projektseite</span>
+    </header>
+    <main class="wrap"><div class="client" id="app"><p class="soft">Lädt …</p></div></main>
+    <dialog id="dlg"></dialog>
+
+    <script define:vars={{ mail: contact.email }}>
+      window.__MAIL = mail;
+    </script>
+    <script>
+      type Any = Record<string, any>;
+      const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+      const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
+      const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+      const app = $('#app'), dlg = $<HTMLDialogElement>('#dlg');
+      const code = (location.pathname.match(/^\/k\/([a-z0-9-]{6,40})/) || [])[1] || '';
+      const base = '/api/k/' + code;
+      const mail = (window as Any).__MAIL || '';
+      let D: Any = null, favs = new Set<string>(), saveT: number | undefined;
+
+      const toast = (t: string) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+      const mb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+      async function post(path: string, body: Any) {
+        const r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'Das hat nicht geklappt.');
+        return j;
+      }
+
+      async function load() {
+        if (!code) return gone();
+        const r = await fetch(base).catch(() => null);
+        if (!r || !r.ok) return gone();
+        D = await r.json();
+        favs = new Set(D.favs);
+        render();
+      }
+      function gone() {
+        app.innerHTML = `<div class="sheet" style="margin:10vh auto"><h1>Link nicht gefunden</h1><p class="note">Dieser Projektlink ist nicht (mehr) gültig. Schreib mir kurz${mail ? ` an <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ''}, dann schicke ich dir einen neuen.</p></div>`;
+      }
+
+      function track() {
+        return `<div class="track big" style="--n:${D.steps.length}">${D.steps.map((s: string, i: number) => `<div class="step ${i <= D.step ? 'on' : ''} ${i === D.step && i < D.steps.length - 1 ? 'now' : ''}"><b>${esc(s)}</b><small>${i < D.step ? 'erledigt' : i === D.step ? (i === D.steps.length - 1 ? 'fertig' : 'gerade') : ''}</small></div>`).join('')}</div>`;
+      }
+      function appr(a: Any) {
+        const st = a.state === 'offen' ? '<span class="chip wait">wartet auf dich</span>' : a.state === 'freigegeben' ? '<span class="chip done">freigegeben</span>' : '<span class="chip">Änderung gewünscht</span>';
+        const url = a.file ? `${base}/files/${a.file}` : '';
+        const thumb = !a.file ? '<span class="thumb">ohne Datei</span>' : a.mime?.startsWith('image/') ? `<a class="thumb" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Entwurf ${esc(a.name)}"></a>` : `<a class="thumb" href="${url}" target="_blank" rel="noopener">PDF öffnen</a>`;
+        return `<div class="appr">${thumb}<div><div class="head"><h3>${esc(a.name)}</h3>${st}</div><p class="q">${esc(a.question)}</p>${a.comment ? `<p class="quote">${esc(a.comment)}</p>` : ''}
+          ${a.state === 'offen' ? `<div class="row"><button class="btn acc" data-ok="${a.id}">Freigeben ✓</button><button class="btn ghost" data-chg="${a.id}">Änderung wünschen</button></div>` : ''}</div></div>`;
+      }
+      function render() {
+        const open = D.approvals.filter((a: Any) => a.state === 'offen');
+        const old = D.approvals.filter((a: Any) => a.state !== 'offen');
+        const done = D.step >= D.steps.length - 1;
+        app.innerHTML = `
+          <div class="hello"><p class="mono soft">${esc(D.client)}</p><h1>${esc(D.title)}</h1></div>
+          ${D.note ? `<p class="msg">${esc(D.note)}</p>` : ''}
+          <div class="panel"><div class="head"><h2>So weit sind wir</h2><span class="chip ${done ? 'done' : open.length ? 'wait' : ''}">${done ? 'Fertig' : open.length ? 'Deine Freigabe ist gefragt' : esc(D.steps[D.step])}</span></div>${track()}</div>
+          ${open.length ? `<div class="panel hot"><h2>Deine Freigabe ist gefragt</h2>${open.map(appr).join('')}</div>` : ''}
+          ${D.gallery.length ? gallery() : ''}
+          <div class="panel"><h2>Deine Dateien</h2>
+            ${D.files.length ? `<div class="files">${D.files.map((f: Any) => `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${mb(f.size)}</span></span><a class="btn ghost" href="${base}/files/${f.id}?dl" download>Laden ↓</a></div>`).join('')}</div>`
+              : `<div class="lock">${D.filesLocked ? 'Deine fertigen Dateien liegen schon bereit. Sobald alles abgeschlossen ist, kannst du sie hier herunterladen.' : 'Hier findest du später deine fertigen Dateien.'}</div>`}</div>
+          ${old.length ? `<div class="panel"><h2>Bisherige Freigaben</h2>${old.map(appr).join('')}</div>` : ''}
+          <div class="foot"><p>Fragen? Schreib mir${mail ? ` an <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ''}.</p><p>Diese Seite ist nur über deinen persönlichen Link erreichbar. Bitte gib ihn nicht weiter. <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></p></div>`;
+        bind();
+      }
+      function gallery() {
+        const sent = D.sent;
+        return `<div class="panel"><div class="head"><h2>Deine Galerie</h2><span class="mono">${favs.size} ausgewählt</span></div>
+          <p class="note">${sent ? 'Deine Auswahl ist bei mir angekommen. Ich bearbeite jetzt diese Bilder.' : 'Tippe auf das Herz bei den Bildern, die du bearbeitet haben möchtest. Ein Tipp aufs Bild zeigt es groß. Die Vorschauen haben ein Wasserzeichen, deine fertigen Bilder natürlich nicht.'}</p>
+          <div class="gal">${D.gallery.map((g: Any, i: number) => `<div class="ph ${favs.has(g.id) ? 'fav' : ''}"><img src="${base}/files/${g.id}" alt="Bild ${i + 1}" loading="lazy"><button type="button" class="open" data-open="${i}" aria-label="Bild ${i + 1} groß ansehen"></button><span class="n">${String(i + 1).padStart(2, '0')}</span>${sent && !favs.has(g.id) ? '' : `<button type="button" class="h" data-fav="${g.id}" aria-pressed="${favs.has(g.id)}" aria-label="Bild ${i + 1} auswählen" ${sent ? 'disabled' : ''}>${favs.has(g.id) ? '♥' : '♡'}</button>`}</div>`).join('')}</div>
+          ${sent ? '' : `<div class="send"><span>${favs.size} ${favs.size === 1 ? 'Bild' : 'Bilder'} ausgewählt</span><button class="btn acc" id="send" ${favs.size ? '' : 'disabled'}>Auswahl abschicken</button></div>`}</div>`;
+      }
+      function sheet(html: string, onSubmit: (f: HTMLFormElement) => Promise<unknown>) {
+        dlg.className = '';
+        dlg.innerHTML = `<form class="sheet" method="dialog">${html}</form>`;
+        dlg.showModal();
+        const f = $<HTMLFormElement>('form', dlg);
+        f.onsubmit = async (e) => {
+          if ((e as SubmitEvent).submitter?.getAttribute('value') === 'x') return;
+          e.preventDefault();
+          try { await onSubmit(f); dlg.close(); } catch (x) { const er = $('.error', f); er.textContent = (x as Error).message; er.hidden = false; }
+        };
+      }
+      function toggle(id: string) {
+        if (D.sent) return;
+        favs.has(id) ? favs.delete(id) : favs.add(id);
+        clearTimeout(saveT);
+        saveT = window.setTimeout(() => post('/favs', { favs: [...favs] }).catch((e) => toast(e.message)), 600);
+      }
+      function lightbox(i: number) {
+        const g = D.gallery[i];
+        dlg.className = 'light';
+        dlg.innerHTML = `<div class="stage"><img src="${base}/files/${g.id}" alt="Bild ${i + 1}"><div class="row"><button class="btn ghost" data-nav="-1" aria-label="Vorheriges Bild">←</button><span class="mono">${i + 1} / ${D.gallery.length}</span>${D.sent ? '' : `<button class="btn ${favs.has(g.id) ? 'acc' : 'ghost'}" data-lf>${favs.has(g.id) ? '♥ Ausgewählt' : '♡ Auswählen'}</button>`}<button class="btn ghost" data-nav="1" aria-label="Nächstes Bild">→</button><button class="btn ghost" data-close aria-label="Schließen">×</button></div></div>`;
+        if (!dlg.open) dlg.showModal();
+        const go = (d: number) => lightbox((i + d + D.gallery.length) % D.gallery.length);
+        $$('[data-nav]', dlg).forEach((b) => (b.onclick = () => go(+b.dataset.nav!)));
+        const lf = $('[data-lf]', dlg);
+        if (lf) lf.onclick = () => { toggle(g.id); lightbox(i); };
+        $('[data-close]', dlg).onclick = () => dlg.close();
+        dlg.onkeydown = (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); };
+      }
+      function bind() {
+        $$('[data-ok]').forEach((b) => (b.onclick = () => sheet(`<h2>Freigeben?</h2><p class="note">Damit gibst du „${esc(D.approvals.find((a: Any) => a.id === b.dataset.ok).name)}“ so frei, wie es ist.</p><label>Anmerkung (optional)<textarea name="comment" rows="3" maxlength="1500"></textarea></label><p class="error" hidden></p><div class="row"><button class="btn acc" value="ok">Ja, freigeben</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+          async (f) => { await post('/approvals/' + b.dataset.ok, { action: 'ok', comment: new FormData(f).get('comment') }); toast('Danke! Ist freigegeben.'); load(); })));
+        $$('[data-chg]').forEach((b) => (b.onclick = () => sheet(`<h2>Was soll anders werden?</h2><label>Deine Anmerkung<textarea name="comment" rows="5" required maxlength="1500" placeholder="z. B. Bitte die Schrift etwas größer."></textarea></label><p class="error" hidden></p><div class="row"><button class="btn acc" value="ok">Abschicken</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+          async (f) => { await post('/approvals/' + b.dataset.chg, { action: 'change', comment: new FormData(f).get('comment') }); toast('Danke! Ich kümmere mich darum.'); load(); })));
+        $$('[data-fav]').forEach((b) => (b.onclick = () => { toggle(b.dataset.fav!); render(); }));
+        $$('[data-open]').forEach((b) => (b.onclick = () => lightbox(+b.dataset.open!)));
+        dlg.onclose = () => { if (dlg.className === 'light') render(); };
+        const s = $('#send');
+        if (s) s.onclick = () => sheet(`<h2>Auswahl abschicken?</h2><p class="note">Du hast ${favs.size} ${favs.size === 1 ? 'Bild' : 'Bilder'} ausgewählt. Danach kannst du die Auswahl nicht mehr ändern. Wenn doch noch etwas ist, schreib mir einfach.</p><p class="error" hidden></p><div class="row"><button class="btn acc" value="ok">Ja, abschicken</button><button class="btn ghost" value="x" formnovalidate>Noch nicht</button></div>`,
+          async () => { clearTimeout(saveT); await post('/favs', { favs: [...favs], send: true }); toast('Deine Auswahl ist bei mir.'); load(); });
+      }
+      document.addEventListener('contextmenu', (e) => { if (e.target instanceof Element && e.target.closest('.ph, .light img')) e.preventDefault(); });
+      load();
+    </script>
+  </body>
+</html>

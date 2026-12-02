@@ -12,7 +12,7 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(404|kontakt\/danke|kontakt\/fehler)/.test(page),
+      filter: (page) => !/\/(404|kontakt\/danke|kontakt\/fehler|studio|kunde)/.test(page),
     }),
   ],
   image: {
