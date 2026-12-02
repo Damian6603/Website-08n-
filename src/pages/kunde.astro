@@ -53,6 +53,7 @@ import { contact } from '@/config/site';
 
       const toast = (t: string) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
       const mb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+      const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'Link'; } };
       async function post(path: string, body: Any) {
         const r = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
@@ -93,7 +94,7 @@ import { contact } from '@/config/site';
           ${open.length ? `<div class="panel hot"><h2>Deine Freigabe ist gefragt</h2>${open.map(appr).join('')}</div>` : ''}
           ${D.gallery.length ? gallery() : ''}
           <div class="panel"><h2>Deine Dateien</h2>
-            ${D.files.length ? `<div class="files">${D.files.map((f: Any) => `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${mb(f.size)}</span></span><a class="btn ghost" href="${base}/files/${f.id}?dl" download>Laden ↓</a></div>`).join('')}</div>`
+            ${D.files.length ? `<div class="files">${D.files.map((f: Any) => f.link ? `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${esc(host(f.link))}</span></span><a class="btn ghost" href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">Öffnen ↗</a></div>` : `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${mb(f.size)}</span></span><a class="btn ghost" href="${base}/files/${f.id}?dl" download>Laden ↓</a></div>`).join('')}</div>`
               : `<div class="lock">${D.filesLocked ? 'Deine fertigen Dateien liegen schon bereit. Sobald alles abgeschlossen ist, kannst du sie hier herunterladen.' : 'Hier findest du später deine fertigen Dateien.'}</div>`}</div>
           ${old.length ? `<div class="panel"><h2>Bisherige Freigaben</h2>${old.map(appr).join('')}</div>` : ''}
           <div class="foot"><p>Fragen? Schreib mir${mail ? ` an <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ''}.</p><p>Diese Seite ist nur über deinen persönlichen Link erreichbar. Bitte gib ihn nicht weiter. <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></p></div>`;

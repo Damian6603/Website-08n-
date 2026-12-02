@@ -90,6 +90,8 @@ export class Portal extends DurableObject<PortalEnv> {
       CREATE TABLE IF NOT EXISTS chunks (file TEXT, n INTEGER, data BLOB, PRIMARY KEY (file, n));
       CREATE TABLE IF NOT EXISTS log (project TEXT, at INTEGER, who TEXT, text TEXT);
     `);
+    // v2: Dateien können auch Links auf externen Speicher sein (Drive, Dropbox …)
+    if (!this.all('PRAGMA table_info(files)').some((c) => c.name === 'url')) this.sql.exec('ALTER TABLE files ADD COLUMN url TEXT');
   }
 
   /* ---------- Hilfen ------------------------------------------------------ */
@@ -110,7 +112,7 @@ export class Portal extends DurableObject<PortalEnv> {
     return { ...row, steps: JSON.parse(row.steps || '[]'), favs: JSON.parse(row.favs || '[]') };
   }
   fileRows(project: string) {
-    return this.all('SELECT id, kind, name, mime, size, created FROM files WHERE project=? ORDER BY kind, pos, created', project);
+    return this.all('SELECT id, kind, name, mime, size, created, url FROM files WHERE project=? ORDER BY kind, pos, created', project);
   }
   waiting(p: Row) {
     const open = this.one("SELECT COUNT(*) AS n FROM approvals WHERE project=? AND state='offen'", p.id)?.n ?? 0;
@@ -237,6 +239,7 @@ export class Portal extends DurableObject<PortalEnv> {
     }
     if (res === 'files' && id && m === 'GET') {
       const f = this.one('SELECT * FROM files WHERE id=?', id);
+      if (f?.kind === 'link') return Response.redirect(f.url, 302);
       return f ? this.serveFile(f, new URL(req.url).searchParams.has('dl')) : err(404, 'Nicht gefunden');
     }
     if (res !== 'projects') return err(404, 'Unbekannt');
@@ -341,6 +344,26 @@ export class Portal extends DurableObject<PortalEnv> {
       }
     }
 
+    if (sub === 'links' && m === 'POST') {
+      const b = (await req.json().catch(() => ({}))) as Row;
+      let url: URL;
+      try {
+        url = new URL(String(b.url ?? '').trim());
+      } catch {
+        return err(400, 'Das ist kein gültiger Link.');
+      }
+      if (url.protocol !== 'https:') return err(400, 'Der Link muss mit https:// beginnen.');
+      const name = clean(b.name, 160) || url.hostname;
+      const pos = (this.one("SELECT COALESCE(MAX(pos),0) AS p FROM files WHERE project=? AND kind IN ('file','link')", id)?.p ?? 0) + 1;
+      this.sql.exec(
+        'INSERT INTO files (id, project, kind, name, mime, size, chunks, pos, created, url) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        rand(10), id, 'link', name, 'text/uri-list', 0, 0, pos, Date.now(), url.toString().slice(0, 2000),
+      );
+      this.log(id, 'studio', `Link hinzugefügt: ${name}`);
+      this.touch(id);
+      return json({ ok: true });
+    }
+
     if (sub === 'approvals') {
       if (m === 'POST') {
         const form = await req.formData();
@@ -397,13 +420,13 @@ export class Portal extends DurableObject<PortalEnv> {
           p.id,
         ).map((a) => ({ ...a, mime: a.file ? this.one('SELECT mime FROM files WHERE id=?', a.file)?.mime : null })),
         gallery: files.filter((f) => f.kind === 'gallery').map((f) => ({ id: f.id, name: f.name })),
-        files: finalsOpen ? files.filter((f) => f.kind === 'file').map(({ id, name, size, mime }) => ({ id, name, size, mime })) : [],
-        filesLocked: !finalsOpen && files.some((f) => f.kind === 'file'),
+        files: finalsOpen ? files.filter((f) => f.kind === 'file' || f.kind === 'link').sort((a, b) => a.created - b.created).map(({ id, name, size, mime, kind, url }) => ({ id, name, size, mime, link: kind === 'link' ? url : null })) : [],
+        filesLocked: !finalsOpen && files.some((f) => f.kind === 'file' || f.kind === 'link'),
       });
     }
     if (sub === 'files' && sid && m === 'GET') {
       const f = files.find((x) => x.id === sid);
-      if (!f || (f.kind === 'file' && !finalsOpen)) return err(404, 'Nicht gefunden');
+      if (!f || f.kind === 'link' || (f.kind === 'file' && !finalsOpen)) return err(404, 'Nicht gefunden');
       const full = this.one('SELECT * FROM files WHERE id=?', sid)!;
       return this.serveFile(full, new URL(req.url).searchParams.has('dl'));
     }

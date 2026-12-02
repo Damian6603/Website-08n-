@@ -176,7 +176,7 @@ import '@/styles/portal.css';
       function projView(p: Any) {
         const [c, l] = statusOf(p);
         const gal = p.files.filter((f: Any) => f.kind === 'gallery');
-        const fin = p.files.filter((f: Any) => f.kind === 'file');
+        const fin = p.files.filter((f: Any) => f.kind === 'file' || f.kind === 'link').sort((a: Any, b: Any) => a.created - b.created);
         const showGal = p.type === 'foto' || gal.length;
         const favs = new Set(p.favs);
         return `
@@ -195,9 +195,10 @@ import '@/styles/portal.css';
             ${p.approvals.length ? p.approvals.map(apprRow).join('') : '<p class="note">Noch nichts zur Freigabe. Lade einen Entwurf hoch und stell eine Frage dazu.</p>'}</div>
           <div class="panel"><div class="head"><h2>Dateien für den Kunden</h2>${p.type === 'foto' ? `<button class="btn ${p.unlocked ? 'ghost' : 'acc'}" id="unlock">${p.unlocked ? 'Downloads sperren' : 'Downloads freischalten'}</button>` : ''}</div>
             ${p.type === 'foto' ? `<p class="note">${p.unlocked ? 'Freigeschaltet: Der Kunde kann diese Dateien laden.' : 'Gesperrt: Der Kunde sieht die Dateien erst nach dem Freischalten.'}</p>` : '<p class="note">Alles hier kann der Kunde sofort herunterladen.</p>'}
-            ${fin.length ? `<div class="files">${fin.map((f: Any) => `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${mb(f.size)}</span></span><span class="row"><a class="btn ghost" href="/api/studio/files/${f.id}?dl">↓</a><button class="btn ghost" data-delf="${f.id}" aria-label="Löschen">×</button></span></div>`).join('')}</div>` : ''}
+            ${fin.length ? `<div class="files">${fin.map((f: Any) => `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${f.kind === 'link' ? 'Link · ' + esc(new URL(f.url).hostname) : mb(f.size)}</span></span><span class="row">${f.kind === 'link' ? `<a class="btn ghost" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" aria-label="Link öffnen">↗</a>` : `<a class="btn ghost" href="/api/studio/files/${f.id}?dl" aria-label="Herunterladen">↓</a>`}<button class="btn ghost" data-delf="${f.id}" aria-label="Löschen">×</button></span></div>`).join('')}</div>` : ''}
             <div class="bar" id="upBar" hidden><i></i></div>
-            <div class="row"><label class="btn ghost">+ Dateien hochladen<input type="file" id="up" multiple hidden></label><span class="note">bis 30 MB pro Datei</span></div></div>
+            <div class="row"><label class="btn ghost">+ Dateien hochladen<input type="file" id="up" multiple hidden></label><button class="btn ghost" id="addLink">+ Link hinzufügen</button></div>
+            <p class="note">Kleine Dateien bis 30 MB direkt hochladen. Große Dateien, Videos oder ganze Ordner besser in Google Drive, Dropbox, iCloud oder WeTransfer ablegen und hier nur den Link eintragen. Das belegt keinen Speicher.</p></div>
           <div class="panel"><h2>Verlauf</h2><div class="log">${p.log.map((x: Any) => `<div><time class="mono soft">${when(x.at)}</time><span class="${x.who === 'kunde' ? 'k' : ''}">${x.who === 'kunde' ? 'Kunde: ' : ''}${esc(x.text)}</span></div>`).join('') || '<p class="note">Noch nichts passiert.</p>'}</div></div>`;
       }
       function apprRow(a: Any) {
@@ -236,6 +237,7 @@ import '@/styles/portal.css';
         if (sh) sh.onclick = () => navigator.share({ title: p.title, text: `Hier siehst du den Stand von „${p.title}“:`, url: linkOf(p) }).catch(() => {});
         $('#editP').onclick = editProject;
         $('#ask').onclick = askApproval;
+        $('#addLink').onclick = addLink;
         $$('[data-dela]').forEach((b) => (b.onclick = () => confirmBox('Freigabe entfernen?', 'Die Freigabe und ihr Entwurf werden gelöscht.', async () => { await send(`projects/${p.id}/approvals/${b.dataset.dela}`, 'DELETE').catch(fail); reloadProj(); })));
         $$('[data-delf]').forEach((b) => (b.onclick = () => confirmBox('Datei löschen?', 'Die Datei wird endgültig gelöscht.', async () => { await send(`projects/${p.id}/files/${b.dataset.delf}`, 'DELETE').catch(fail); reloadProj(); })));
         const un = $('#unlock');
@@ -334,6 +336,15 @@ import '@/styles/portal.css';
           <p class="error" hidden></p>
           <div class="row"><button class="btn acc" value="ok">Schicken</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
           async (f) => { await api(`projects/${S.proj.id}/approvals`, { method: 'POST', body: new FormData(f) }); await reloadProj(); toast('Steht beim Kunden zur Freigabe'); });
+      }
+      function addLink() {
+        sheet(`<h2>Link hinzufügen</h2>
+          <label>Link (Freigabelink aus Drive, Dropbox, iCloud, WeTransfer …)<input name="url" type="url" required placeholder="https://" inputmode="url" autocapitalize="off"></label>
+          <label>Name für den Kunden<input name="name" maxlength="160" placeholder="z. B. Alle Bilder in voller Auflösung"></label>
+          <p class="note">Achte darauf, dass der Link für jeden mit dem Link freigegeben ist. ${S.proj.type === 'foto' && !S.proj.unlocked ? 'Bei diesem Fotoprojekt sieht der Kunde den Link erst nach dem Freischalten.' : 'Der Kunde sieht den Link sofort.'}</p>
+          <p class="error" hidden></p>
+          <div class="row"><button class="btn acc" value="ok">Hinzufügen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+          async (f) => { await send(`projects/${S.proj.id}/links`, 'POST', Object.fromEntries(new FormData(f))); await reloadProj(); toast('Link hinzugefügt'); });
       }
       function changePw() {
         sheet(`<h2>Passwort ändern</h2><input type="text" name="username" value="studio" autocomplete="username" hidden>
