@@ -20,6 +20,8 @@ const parts =
     ? { before: lastLine.slice(0, cut), mark: correction.mark, after: lastLine.slice(cut + correction.mark.length) }
     : null;
 const firstName = person.name.split(' ')[0];
+// Porträt vorerst ausgeblendet, bis ein neuer Einstieg gefunden ist (Wunsch Damian, 2026-12-03)
+const showPortrait = false;
 ---
 
 <div class="hero wrap">
@@ -48,7 +50,7 @@ const firstName = person.name.split(' ')[0];
   </h1>
 
   {
-    about.portrait && (
+    showPortrait && about.portrait && (
       <figure class="print rise" style="--i:1">
         <div class="frame">
           <div class="crop">
@@ -86,8 +88,8 @@ const firstName = person.name.split(' ')[0];
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     grid-template-areas:
-      'title title title title title title title title print print print .'
-      'text  text  text  text  text  text  text  .     print print print .';
+      'title title title title title title title title title title title title'
+      '.     .     .     .     .     text  text  text  text  text  text  text';
     column-gap: var(--gutter);
     padding-top: clamp(2rem, 1rem + 3vw, 4.5rem);
   }
@@ -242,7 +244,7 @@ const firstName = person.name.split(' ')[0];
   .text {
     grid-area: text;
     margin-top: clamp(2rem, 1rem + 3vw, 4rem);
-    padding-left: calc(100% / 7);
+    padding-left: 0;
   }
   .hello {
     font-size: var(--fs-body);
@@ -272,7 +274,7 @@ const firstName = person.name.split(' ')[0];
     .hero {
       grid-template-areas:
         'title title title title title title title title title title title title'
-        'text  text  text  text  text  text  text  print print print print print';
+        'text  text  text  text  text  text  text  text  text  text  .     .';
     }
     .text {
       padding-left: 0;
@@ -287,7 +289,6 @@ const firstName = person.name.split(' ')[0];
     .hero {
       grid-template-areas:
         'title title title title title title'
-        'print print print print .     .'
         'text  text  text  text  text  text';
     }
     .title {
