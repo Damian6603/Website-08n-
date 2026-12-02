@@ -218,8 +218,8 @@
             "ca. 20 fertig bearbeitete Bilder",
             "kurze Vorbesprechung",
             "ein Ort, ein Thema",
-            "Bildauswahl",
-            "Übergabe in hoher Auflösung"
+            "Online-Galerie: du suchst deine Favoriten aus",
+            "Nutzung für Website, Social Media und Werbung inklusive"
           ],
           "excludes": [
             "mehrere Orte",
@@ -237,7 +237,7 @@
             "4 Stunden Shooting",
             "ca. 40 fertig bearbeitete Bilder",
             "mehrere Motive oder Settings",
-            "größere Bildauswahl",
+            "größere Auswahl in der Galerie",
             "Formate für Web und Social Media"
           ],
           "excludes": [
@@ -264,18 +264,41 @@
       ],
       "extras": [
         {
-          "title": "Gut zu wissen",
+          "title": "Mini-Shooting",
+          "price": "190 €",
+          "unit": "einmalig",
+          "text": "Für Profil- und Bewerbungsfotos oder ein schnelles neues Teamfoto.",
           "items": [
-            "Reine Fotografie: Shooting und Bildbearbeitung, ohne Video",
-            "Porträt, Team, Produkte, Räume",
-            "Dateien für Web, Social Media und Druck"
+            "30 Minuten Shooting",
+            "3 bis 5 fertig bearbeitete Bilder",
+            "Online-Galerie zum Aussuchen",
+            "Nutzung für Website, Social Media und Werbung inklusive"
+          ],
+          "style": "check"
+        },
+        {
+          "title": "So läuft's",
+          "items": [
+            "Vorbesprechung: Ort, Motive, Stil",
+            "Shooting vor Ort",
+            "Online-Galerie mit allen brauchbaren Bildern, du wählst deine Favoriten",
+            "fertige Bilder innerhalb von 7 Werktagen"
+          ],
+          "style": "steps"
+        },
+        {
+          "title": "Extras",
+          "items": [
+            "jedes weitere bearbeitete Bild 12 €",
+            "Express: fertige Bilder in 48 Stunden, Aufpreis 30 %",
+            "jede weitere Stunde 180 €"
           ],
           "style": "check"
         },
         {
           "title": "Hinweise",
           "items": [
-            "jede weitere Stunde 180 €",
+            "Reine Fotografie: Shooting und Bildbearbeitung, ohne Video",
             "Anfahrt nach Aufwand",
             "aufwendige Retusche wird separat kalkuliert",
             "Models, Visagisten und Locations nicht enthalten"
