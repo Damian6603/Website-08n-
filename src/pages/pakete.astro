@@ -10,7 +10,7 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Underline from '@/components/marker/Underline.astro';
-import { packageGroups, packagesPage } from '@/config/packages';
+import { packageGroups, packagesPage, gross, withGross } from '@/config/packages';
 import { pad } from '@/lib/projects';
 
 const total = packageGroups.length + 1;
@@ -89,6 +89,7 @@ const ask = (group: string, title: string, unit = '') =>
                     <b>{p.price || 'Auf Anfrage'}</b>
                     {p.price && p.unit && <span>{p.unit}</span>}
                   </p>
+                  {gross(p.price) && <p class="gross meta">{gross(p.price)} inkl. 19&nbsp;% USt</p>}
                   {p.footnote && <p class="footnote meta">{p.footnote}</p>}
                   {p.placeholder && <p class="placeholder-note">Platzhalter</p>}
                   <a class="tier-btn" href={ask(g.title, p.title, p.unit)}>
@@ -97,7 +98,7 @@ const ask = (group: string, title: string, unit = '') =>
                   {p.base && <p class="base">{p.base}</p>}
                   <ul role="list" class="includes">
                     {p.includes.map((item) => (
-                      <li>{item}</li>
+                      <li>{withGross(item)}</li>
                     ))}
                   </ul>
                   {p.excludes && p.excludes.length > 0 && (
@@ -128,19 +129,20 @@ const ask = (group: string, title: string, unit = '') =>
                           </p>
                         )}
                       </div>
+                      {gross(x.price) && <p class="gross-x meta">{gross(x.price)} inkl. 19&nbsp;% USt</p>}
                       {x.text && <p class="extra-text">{x.text}</p>}
                       {x.style === 'steps' ? (
                         <ol role="list" class="extra-list">
                           {x.items.map((item, n) => (
                             <li>
-                              <span class="step-n">{n + 1}</span> {item}
+                              <span class="step-n">{n + 1}</span> {withGross(item)}
                             </li>
                           ))}
                         </ol>
                       ) : (
                         <ul role="list" class="extra-list">
                           {x.items.map((item) => (
-                            <li>{item}</li>
+                            <li>{withGross(item)}</li>
                           ))}
                         </ul>
                       )}
@@ -550,6 +552,15 @@ const ask = (group: string, title: string, unit = '') =>
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
     color: var(--soft, var(--color-ink-soft));
+  }
+  .gross {
+    color: var(--soft);
+    margin-top: calc(var(--space-2) * -1);
+  }
+  .gross-x {
+    margin-top: calc(var(--space-2) * -1);
+    text-align: right;
+    color: var(--color-ink-soft);
   }
   .footnote {
     color: var(--soft);

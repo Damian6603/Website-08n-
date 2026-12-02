@@ -16,6 +16,7 @@ import ContactBlock from '@/components/ContactBlock.astro';
 import ContactSheet from '@/components/ContactSheet.astro';
 import { serviceBySlug } from '@/config/services';
 import packagesData from '@/data/packages.json';
+import { gross } from '@/config/packages';
 import NoList from '@/components/NoList.astro';
 import SheetIndex from '@/components/marker/SheetIndex.astro';
 import { homeSections, homeSheets } from '@/config/sheets';
@@ -115,7 +116,7 @@ const paperClass = {
                         {contentFrom && (
                           <p class="photo-price meta">
                             Feste Foto-Pakete:{' '}
-                            <a href="/pakete#fotografie">2 bis 6 Stunden, ab {contentFrom}</a>
+                            <a href="/pakete#fotografie">2 bis 6 Stunden, ab {contentFrom} netto ({gross(contentFrom)} inkl. USt)</a>
                           </p>
                         )}
                       </div>
