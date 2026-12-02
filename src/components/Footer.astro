@@ -9,45 +9,35 @@ const socialLinks = social.filter((s) => s.url);
 <footer class="footer">
   <div class="wrap">
     <div class="grid top">
-      <div class="brand">
-        <a href="/" class="home"><Wordmark /></a>
-        <p class="meta">{brand.descriptor}</p>
-      </div>
+      <p class="mail">
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        {contact.phone && (
+          <>
+            <br />
+            <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a>
+          </>
+        )}
+      </p>
 
-      <nav class="col col-nav" aria-label="Fußnavigation">
-        <p class="meta label">Seiten</p>
+      <nav class="nav" aria-label="Fußnavigation">
         <ul role="list">
           {navigation.map((item) => <li><a class="link-quiet" href={item.href}>{item.label}</a></li>)}
+          {
+            socialLinks.map((s) => (
+              <li>
+                <a class="link-quiet" href={s.url} rel="me noopener" target="_blank">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
         </ul>
       </nav>
-
-      {
-        socialLinks.length > 0 && (
-          <div class="col col-social">
-            <p class="meta label">Profile</p>
-            <ul role="list">
-              {socialLinks.map((s) => (
-                <li>
-                  <a class="link-quiet" href={s.url} rel="me noopener" target="_blank">
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
-
-      <div class="col col-contact">
-        <p class="meta label">Kontakt</p>
-        <p><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
-        {contact.phone && <p><a class="link-quiet" href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a></p>}
-        {contact.location && <p>{contact.location}</p>}
-      </div>
     </div>
 
-    <div class="grid bottom meta">
-      <p class="copy">© {year} {person.name}</p>
+    <div class="grid bottom">
+      <a href="/" class="home" aria-label={`${brand.name}, zur Startseite`}><Wordmark /></a>
+      <p class="copy">© {year} {person.name} · {person.address?.city ?? person.place}</p>
       <ul role="list" class="legal">
         {legalNavigation.map((item) => <li><a class="link-quiet" href={item.href}>{item.label}</a></li>)}
       </ul>
@@ -62,64 +52,57 @@ const socialLinks = social.filter((s) => s.url);
     padding-block: var(--space-8) var(--space-5);
     margin-top: var(--space-section);
   }
-
   .footer a:focus-visible {
     outline-color: var(--color-accent);
   }
 
   .top {
-    row-gap: var(--space-7);
-    padding-bottom: var(--space-9);
+    row-gap: var(--space-6);
+    padding-bottom: var(--space-8);
+    align-items: start;
   }
-
-  .brand {
-    grid-column: 1 / span 5;
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
+  .mail {
+    grid-column: 1 / span 7;
+    font-size: clamp(1.5rem, 0.9rem + 2.4vw, 3.25rem);
+    font-weight: 500;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
-
-  .brand .meta {
-    color: #b5b4ae;
-    max-width: 22em;
+  .mail a {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
   }
-
-  .home {
-    text-decoration: none;
-    justify-self: start;
+  .nav {
+    grid-column: 9 / -1;
   }
-
-  .col-nav {
-    grid-column: 6 / span 2;
+  .nav ul {
+    columns: 2;
+    column-gap: var(--gutter);
   }
-  .col-social {
-    grid-column: 8 / span 2;
-  }
-  .col-contact {
-    grid-column: 10 / -1;
-  }
-
-  .label {
-    color: #b5b4ae;
-    margin-bottom: var(--space-3);
-  }
-
-  .col li + li {
-    margin-top: var(--space-1);
+  .nav li {
+    padding-block: 0.15rem;
   }
 
   .bottom {
     border-top: 1px solid #3a3a38;
     padding-top: var(--space-4);
-    row-gap: var(--space-2);
+    row-gap: var(--space-3);
+    align-items: baseline;
     color: #b5b4ae;
+    font-size: var(--fs-small);
   }
-
+  .home {
+    grid-column: 1 / span 3;
+    color: var(--color-invert-fg);
+    text-decoration: none;
+  }
   .copy {
-    grid-column: 1 / span 5;
+    grid-column: 4 / span 5;
   }
   .legal {
-    grid-column: 10 / -1;
+    grid-column: 9 / -1;
     display: flex;
     gap: var(--space-5);
   }
@@ -128,40 +111,24 @@ const socialLinks = social.filter((s) => s.url);
   }
 
   @media (max-width: 63.99em) {
-    .brand {
+    .mail,
+    .nav {
       grid-column: 1 / -1;
     }
-    .col-nav {
-      grid-column: 1 / span 3;
-    }
-    .col-social {
-      grid-column: 4 / span 3;
-    }
-    .col-contact {
-      grid-column: 7 / -1;
-    }
-    .copy {
+    .home {
       grid-column: 1 / span 4;
     }
+    .copy {
+      grid-column: 5 / -1;
+    }
+    .legal {
+      grid-column: 1 / -1;
+    }
   }
-
   @media (max-width: 47.99em) {
-    .col-nav {
-      grid-column: 1 / span 3;
-    }
-    .col-social {
-      grid-column: 4 / -1;
-    }
-    .col-contact {
+    .home,
+    .copy {
       grid-column: 1 / -1;
-    }
-    .copy,
-    .legal {
-      grid-column: 1 / -1;
-    }
-    .legal {
-      order: -1;
-      margin-bottom: var(--space-3);
     }
   }
 </style>

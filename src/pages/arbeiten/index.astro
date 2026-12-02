@@ -15,7 +15,7 @@ const hasPlaceholders = projects.some((p) => p.data.placeholder);
   <PageHeader
     label={`Portfolio · ${projects.length} Projekte`}
     title="Portfolio"
-    intro="Marken, Drucksachen, Fotografie und Web. Zu jedem Projekt gibt es eine eigene Seite: was die Aufgabe war, wie die Idee entstanden ist und wie sie umgesetzt wurde."
+    intro={`${projects.length} Projekte aus Branding, Druck, Fotografie und Web. Jedes hat eine eigene Seite mit Aufgabe und Umsetzung.`}
   >
     {hasPlaceholders && (
       <p class="placeholder-note ph">Einige Projekte sind noch Platzhalter und werden durch echte Arbeiten ersetzt.</p>
@@ -23,7 +23,7 @@ const hasPlaceholders = projects.some((p) => p.data.placeholder);
   </PageHeader>
 
   <section class="wrap" aria-label="Alle Projekte">
-    <ProjectCards projects={projects} columns={3} filter headingLevel="h2" />
+    <ProjectCards projects={projects} filter headingLevel="h2" />
   </section>
 </BaseLayout>
 

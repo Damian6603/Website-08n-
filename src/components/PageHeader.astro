@@ -1,7 +1,11 @@
 ---
-/** Kopf einer Unterseite: Bezeichnung, große Überschrift, optionaler Einleitungstext. */
+/**
+ * Kopf einer Unterseite: große Überschrift, daneben auf der Grundlinie ein
+ * kurzer Einleitungstext. `label` bleibt für Kompatibilität erhalten und
+ * wird nur Screenreadern vorgelesen, wenn er etwas anderes sagt als der Titel.
+ */
 interface Props {
-  label: string;
+  label?: string;
   title: string;
   intro?: string;
 }
@@ -9,45 +13,46 @@ const { label, title, intro } = Astro.props;
 ---
 
 <header class="page-header wrap">
-  <div class="grid top">
-    <p class="meta label">{label}</p>
+  <div class="grid head">
+    <h1 class="title">
+      {label && label !== title && <span class="visually-hidden">{label}: </span>}
+      {title}
+    </h1>
+    {intro && <p class="intro">{intro}</p>}
   </div>
-  <h1 class="h1 title"><span class="rise">{title}</span></h1>
-  {intro && (
-    <div class="grid">
-      <p class="lead intro rise" style="--i:1">{intro}</p>
-    </div>
-  )}
   <slot />
 </header>
 
 <style>
   .page-header {
-    padding-top: clamp(2.5rem, 1rem + 6vw, 7rem);
+    padding-top: clamp(2.5rem, 1rem + 5vw, 6rem);
     padding-bottom: var(--space-block);
   }
-  .top {
-    border-top: var(--rule);
-    padding-top: var(--space-3);
-  }
-  .label {
-    grid-column: 1 / -1;
+  .head {
+    align-items: end;
+    row-gap: var(--space-5);
   }
   .title {
+    grid-column: 1 / span 7;
+    font-size: clamp(3rem, 1rem + 7vw, 9.5rem);
     font-weight: 500;
-    margin-top: clamp(2rem, 1rem + 4vw, 5rem);
+    font-stretch: 78%;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
     margin-left: -0.05em;
-    max-width: 14ch;
-  }
-  .title .rise {
-    display: inline-block;
   }
   .intro {
-    grid-column: 5 / span 6;
-    margin-top: var(--space-7);
-    max-width: 26em;
+    grid-column: 8 / span 5;
+    max-width: 28em;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+    padding-bottom: 0.4em;
   }
   @media (max-width: 63.99em) {
+    .title {
+      grid-column: 1 / -1;
+    }
     .intro {
       grid-column: 3 / -1;
     }
@@ -55,7 +60,6 @@ const { label, title, intro } = Astro.props;
   @media (max-width: 47.99em) {
     .intro {
       grid-column: 1 / -1;
-      margin-top: var(--space-5);
     }
   }
 </style>

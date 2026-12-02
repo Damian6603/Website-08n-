@@ -3,8 +3,8 @@
     {
       "slug": "branding",
       "title": "Branding & Identity",
-      "summary": "Name, Zeichen, Schrift, Farbe und die Regeln, nach denen alles zusammenspielt.",
-      "description": "Ein Erscheinungsbild ist mehr als ein Logo. Ich frage zuerst, wofür ein Unternehmen steht und mit wem es spricht. Daraus entsteht ein System, das im Alltag funktioniert: auf der Visitenkarte, am Schaufenster, im Social-Media-Profil und auf der Website.",
+      "summary": "Logo, Schrift, Farbe und die Regeln, nach denen das zusammenspielt.",
+      "description": "Zuerst kläre ich, wofür ein Unternehmen steht und mit wem es spricht. Daraus entsteht ein Erscheinungsbild, das auf der Visitenkarte genauso funktioniert wie am Schaufenster, im Profilbild und auf der Website.",
       "items": [
         "Markenpositionierung und Konzept",
         "Logo und Wortmarke",
@@ -16,8 +16,8 @@
     {
       "slug": "fotografie",
       "title": "Fotografie & Content",
-      "summary": "Eigene Bilder statt Stockfotos. Produkte, Räume, Menschen und Material für Kanäle aller Art.",
-      "description": "Gutes Bildmaterial ist der Unterschied zwischen austauschbar und erkennbar. Weil ich gestalte und fotografiere, entstehen Bilder, die vom ersten Moment an zum Erscheinungsbild passen.",
+      "summary": "Produkte, Menschen, Räume und Material für deine Kanäle.",
+      "description": "Ich fotografiere, was ich gestalte. Die Bilder entstehen mit dem Layout im Kopf und passen deshalb ohne Umwege ins Erscheinungsbild.",
       "items": [
         "Produkt- und Sachfotografie",
         "Porträt und Team",
@@ -29,8 +29,8 @@
     {
       "slug": "grafikdesign",
       "title": "Grafikdesign",
-      "summary": "Drucksachen und Medien, die gelesen werden wollen. Sorgfältig gesetzt und produktionsreif.",
-      "description": "Von der Geschäftsausstattung bis zum Katalog: Ich gestalte Medien mit klarer Hierarchie und sauberem Satz. Die Dateien kommen druckfertig, und auf Wunsch kümmere ich mich auch um die Abstimmung mit der Druckerei.",
+      "summary": "Drucksachen, sauber gesetzt und druckfertig.",
+      "description": "Geschäftsausstattung, Plakate, Kataloge, Verpackungen. Ich liefere druckfertige Dateien und spreche auf Wunsch auch mit der Druckerei.",
       "items": [
         "Geschäftsausstattung",
         "Broschüren, Kataloge, Magazine",
@@ -42,8 +42,8 @@
     {
       "slug": "social-media",
       "title": "Social Media & Marketing",
-      "summary": "Ein Auftritt mit Plan: Strategie, Gestaltung und Inhalte, die zur Marke passen.",
-      "description": "Ich helfe dabei, Kanäle sinnvoll auszuwählen, einen realistischen Rhythmus zu finden und Inhalte zu gestalten, die zur Marke gehören. Als einzelnes Projekt oder als laufende Betreuung.",
+      "summary": "Plan, Vorlagen und Beiträge, die zur Marke gehören.",
+      "description": "Welche Kanäle, wie oft, mit welchen Inhalten: Das legen wir realistisch fest. Danach gestalte ich die Beiträge selbst oder baue dir Vorlagen, mit denen du weitermachen kannst. Als Projekt oder laufend.",
       "items": [
         "Kommunikationsstrategie",
         "Vorlagen und Gestaltungsraster",
@@ -55,8 +55,8 @@
     {
       "slug": "web",
       "title": "Web & Digital",
-      "summary": "Websites, die schnell laden, leicht zu pflegen sind und gestalterisch zur Marke gehören.",
-      "description": "Ich gestalte und programmiere Websites selbst. Das heißt: keine Brüche zwischen Entwurf und Umsetzung, schlanker Code und Seiten, die du später selbst pflegen kannst.",
+      "summary": "Websites, die schnell laden und die du selbst pflegen kannst.",
+      "description": "Ich gestalte und programmiere selbst. Entwurf und fertige Seite sehen deshalb gleich aus, und du kannst Inhalte später selbst ändern.",
       "items": [
         "Webdesign",
         "Entwicklung und Umsetzung",
@@ -70,19 +70,19 @@
     {
       "topic": "projekt",
       "label": "Einzelprojekt",
-      "text": "Ein klar umrissenes Vorhaben mit Anfang und Ende. Zum Beispiel ein neues Logo, eine Broschüre oder eine Website. Du bekommst vorab ein Angebot mit festem Umfang.",
+      "text": "Ein Vorhaben mit Anfang und Ende, etwa ein Logo, eine Broschüre oder eine Website. Vorab gibt es ein Angebot mit festem Umfang.",
       "cta": "Projekt anfragen"
     },
     {
       "topic": "zusammenarbeit",
       "label": "Laufende Zusammenarbeit",
-      "text": "Für alle, die regelmäßig gestalterische Unterstützung brauchen. Wir legen einen Rahmen fest, und ich arbeite mich einmal richtig ein, statt jedes Mal neu anzufangen.",
+      "text": "Für regelmäßige Arbeit. Ich arbeite mich einmal richtig ein und bleibe dann dran.",
       "cta": "Zusammenarbeit anfragen"
     },
     {
       "topic": "projekt",
       "label": "Pakete",
-      "text": "Feste Pakete mit klarem Umfang und Zeitraum, zum Beispiel drei Monate Social Media. Du weißt vorher genau, was du bekommst.",
+      "text": "Fester Umfang, fester Preis, zum Beispiel drei Monate Social Media.",
       "cta": "Pakete ansehen",
       "href": "/pakete"
     }

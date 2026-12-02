@@ -2,7 +2,7 @@
 title: Schall & Rauch Festival
 client: Konzeptprojekt
 services: [branding, social-media, grafikdesign]
-summary: Marken- und Kommunikationskonzept für ein Festivalformat, mit Fokus auf Community, Wiedererkennbarkeit und visuelle Identität.
+summary: "Konzept für ein Festival: Zeichen, Farben, Merch und Social Media."
 order: 5
 color: "#2b1f63"
 featured: true
@@ -13,7 +13,7 @@ blocks:
   - type: text
     label: Schwerpunkte
     text: |
-      Die Ausarbeitung einer kreativen Markenwelt, Merchandise-Ideen, Social-Media-Konzepte sowie Print- und Festivalanwendungen.
+      Logo, Wellenmuster und vier Farben, die auf Bändchen, Shirts und im Feed funktionieren.
   - type: pair
     items:
       - src: ../../assets/projekte/schall-und-rauch/02.jpg
@@ -30,7 +30,7 @@ blocks:
   - type: text
     label: Hinweis zur Umsetzung
     text: |
-      Da der Schwerpunkt auf der strategischen Konzeption lag, wurden einzelne Anwendungen bewusst als Visualisierungen umgesetzt und teilweise mithilfe von KI dargestellt. Konzept, Gestaltungsidee und Creative Direction stammen vollständig aus eigener Entwicklung.
+      Einzelne Anwendungen sind Visualisierungen, teils mit KI erstellt. Konzept, Gestaltung und Art Direction sind von mir.
 ---
 
-Entwicklung eines ganzheitlichen Marken- und Kommunikationskonzepts für ein Festivalformat mit Fokus auf Community, Wiedererkennbarkeit und visuelle Identität.
+Ein Konzeptprojekt für ein Festival, bei dem Bändchen, Merch und Instagram zusammengehören.

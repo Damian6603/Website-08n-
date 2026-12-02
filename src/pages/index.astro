@@ -24,10 +24,14 @@ import { getFeaturedProjects, getProjects } from '@/lib/projects';
 
 const projects = await getFeaturedProjects();
 const total = (await getProjects()).length;
-const pad = (n: number) => String(n).padStart(2, '0');
 const photoItems = serviceBySlug('fotografie')?.items ?? [];
 const contentGroup = packagesData.groups.find((g) => g.slug === 'fotografie');
 const contentFrom = contentGroup?.items[0]?.price;
+const miniFrom = (contentGroup?.extras as { title: string; price?: string }[] | undefined)?.find((x) => /mini/i.test(x.title))?.price;
+const featuredCount = homeSections.find((x) => x.type === 'work')?.count || 3;
+const all = await getProjects();
+const shownIds = projects.slice(0, featuredCount).map((p) => p.id);
+const others = all.filter((p) => !shownIds.includes(p.id));
 const paperClass = {
   paper: '',
   dotted: 'dotted',
@@ -45,12 +49,11 @@ const paperClass = {
         const hid = s.type === 'hero' ? 'hero-title' : `h-${s.id}`;
         return (
           <section
-            class:list={['sheet', paperClass[s.paper] ?? '', { 'hero-sheet': s.type === 'hero' }]}
+            class:list={['sheet', `is-${s.type}`, paperClass[s.paper] ?? '', { 'hero-sheet': s.type === 'hero' }]}
             id={s.id}
             aria-labelledby={hid}
           >
             <a class="sheet-tab" href={`#${s.id}`} style={`--tab-i:${i}`} tabindex="-1" aria-hidden="true">
-              <span>{pad(i + 1)}</span>
               <b>{s.tab}</b>
             </a>
             {s.type === 'hero' && <Hero />}
@@ -58,110 +61,82 @@ const paperClass = {
               <div class="wrap">
                 {s.type === 'noes' && (
                   <>
-                    <div class="reveal">
-                      <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
-                    </div>
-                    <div class="after-head">
+                    <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
+                    <div class="after-head reveal">
                       <NoList />
                     </div>
                   </>
                 )}
                 {s.type === 'services' && (
-                  <>
-                    <div class="reveal">
-                      <SectionHead
-                        compact
-                        label={s.tab}
-                        title={s.title}
-                        mark={s.mark}
-                        markType={s.markType}
-                        id={hid}
-                        link={{ href: '/leistungen', label: s.linkLabel || 'Alle Leistungen' }}
-                      />
+                  <div class="services grid">
+                    <div class="services-side reveal">
+                      <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
+                      <div class="services-ways">
+                        <Engagement />
+                      </div>
                     </div>
-                    <div class="after-head reveal">
+                    <div class="services-list reveal">
                       <ServiceList />
                     </div>
-                    <div class="after-block reveal">
-                      <Engagement />
-                    </div>
-                  </>
+                  </div>
                 )}
                 {s.type === 'photo' && (
-                  <>
-                    <div class="reveal">
+                  <div class="photo">
+                    <div class="photo-text reveal">
                       <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
+                      {(s.text ?? '')
+                        .split(/\n\s*\n/)
+                        .filter((p) => p.trim())
+                        .map((p) => (
+                          <p class="photo-lead">{p.trim()}</p>
+                        ))}
+                      <p class="photo-list">{photoItems.join(' · ')}</p>
+                      <p class="photo-cta">
+                        <a class="btn" href={s.buttonLink || '/kontakt?anliegen=projekt&von=foto'}>
+                          {s.buttonLabel || 'Shooting anfragen'} <span class="arrow" aria-hidden="true">→</span>
+                        </a>
+                        <a class="photo-more" href="/arbeiten?leistung=fotografie">Alle Fotoprojekte</a>
+                      </p>
+                      {contentFrom && (
+                        <p class="photo-price">
+                          Feste Foto-Pakete von 30 Minuten bis zum ganzen Tag,{' '}
+                          <a href="/pakete#fotografie">ab {miniFrom ?? contentFrom} netto ({gross(miniFrom ?? contentFrom)} inkl. USt)</a>.
+                        </p>
+                      )}
                     </div>
-                    <div class="after-head photo">
-                      <div class="photo-text reveal">
-                        {(s.text ?? '')
-                          .split(/\n\s*\n/)
-                          .filter((p) => p.trim())
-                          .map((p) => (
-                            <p class="photo-lead">{p.trim()}</p>
-                          ))}
-                        <ul role="list" class="photo-list">
-                          {photoItems.map((it, i) => (
-                            <li>
-                              <span class="meta">{pad(i + 1)}</span> {it}
-                            </li>
-                          ))}
-                        </ul>
-                        <div class="photo-cta">
-                          <a class="btn" href={s.buttonLink || '/kontakt?anliegen=projekt&von=foto'}>
-                            {s.buttonLabel || 'Shooting anfragen'} <span class="arrow" aria-hidden="true">→</span>
-                          </a>
-                          <a class="photo-more" href="/arbeiten?leistung=fotografie">Alle Fotoprojekte</a>
-                        </div>
-                        {contentFrom && (
-                          <p class="photo-price meta">
-                            Feste Foto-Pakete:{' '}
-                            <a href="/pakete#fotografie">2 bis 6 Stunden, ab {contentFrom} netto ({gross(contentFrom)} inkl. USt)</a>
-                          </p>
-                        )}
-                      </div>
-                      <div class="photo-sheet reveal">
-                        <ContactSheet />
-                      </div>
+                    <div class="photo-sheet reveal">
+                      <ContactSheet />
                     </div>
-                  </>
+                  </div>
                 )}
                 {s.type === 'work' && (
                   <>
-                    <div class="reveal">
-                      <SectionHead
-                        compact
-                        label={s.tab}
-                        title={s.title}
-                        mark={s.mark}
-                        markType={s.markType}
-                        id={hid}
-                        link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
+                    <SectionHead
+                      compact
+                      label={s.tab}
+                      title={s.title}
+                      mark={s.mark}
+                      markType={s.markType}
+                      id={hid}
+                      link={{ href: '/arbeiten', label: `Alle ${total} Projekte` }}
+                    />
+                    <div class="after-head reveal">
+                      <ProjectCards
+                        layout="feature"
+                        projects={projects.slice(0, s.count || 3)}
                       />
                     </div>
-                    <div class="after-head reveal">
-                      <ProjectCards projects={projects.slice(0, s.count || 3)} columns={3} />
-                    </div>
-                    <p class="all reveal">
-                      <a href="/arbeiten" class="btn">
-                        Alle {total} Projekte ansehen <span class="arrow" aria-hidden="true">→</span>
-                      </a>
-                    </p>
                   </>
                 )}
                 {s.type === 'about' && (
                   <>
                     <SectionHead compact label={s.tab} id={hid} />
-                    <div class="after-head reveal">
-                      <AboutTeaser portrait={false} heading={s.title} />
-                    </div>
+                    <AboutTeaser portrait={false} heading={s.title} />
                   </>
                 )}
                 {s.type === 'text' && (
                   <>
-                    <div class="reveal">
-                      <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
-                    </div>
+                    <SectionHead compact label={s.tab} title={s.title} mark={s.mark} markType={s.markType} id={hid} />
                     <div class="after-head free reveal">
                       {(s.text ?? '')
                         .split(/\n\s*\n/)
@@ -182,9 +157,7 @@ const paperClass = {
                 {s.type === 'contact' && (
                   <>
                     <SectionHead compact label={s.tab} id={hid} />
-                    <div class="after-head">
-                      <ContactBlock />
-                    </div>
+                    <ContactBlock />
                   </>
                 )}
               </div>
@@ -207,73 +180,96 @@ const paperClass = {
   }
   .stack > .sheet {
     padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+    /* etwas mehr Luft unten, damit das letzte Stück lesbar bleibt,
+       bevor das nächste Blatt darübergleitet */
+    padding-bottom: calc(var(--space-section) + 1.25rem);
   }
   .hero-sheet {
-    padding-block: 0 var(--space-7);
+    padding-block: 0 calc(var(--space-section) + 1.25rem);
   }
   .after-head {
     margin-top: var(--space-block);
   }
-  .after-block {
-    margin-top: var(--space-section);
-  }
-  .photo {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-block) clamp(2rem, 5vw, 5rem);
+
+  /* ---- Leistungen: links Überschrift und Wege, rechts die Namen groß ------ */
+  .services {
+    row-gap: var(--space-7);
     align-items: start;
   }
-  @media (max-width: 56em) {
+  .services-side {
+    grid-column: 1 / span 4;
+    display: grid;
+    gap: var(--space-7);
+  }
+  .services-list {
+    grid-column: 6 / -1;
+    padding-top: 0.4rem;
+  }
+  @media (max-width: 63.99em) {
+    .services-side {
+      display: contents;
+    }
+    .services-side > :global(*),
+    .services-list {
+      grid-column: 1 / -1;
+    }
+    .services-list {
+      order: 2;
+    }
+    .services-ways {
+      order: 3;
+      margin-top: var(--space-4);
+    }
+  }
+
+  /* ---- Fotografie: Text schmal, Kontaktbogen breit ------------------------- */
+  .photo {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-block) clamp(2rem, 4vw, 4.5rem);
+    align-items: start;
+  }
+  @media (max-width: 63.99em) {
     .photo {
       grid-template-columns: 1fr;
     }
   }
+  .photo-text {
+    display: grid;
+    gap: var(--space-4);
+  }
   .photo-lead {
+    margin-top: var(--space-3);
     font-size: var(--fs-lead);
     line-height: var(--lh-snug);
-    letter-spacing: var(--track-heading);
+    letter-spacing: -0.015em;
   }
   .photo-list {
-    margin-top: var(--space-6);
-    border-top: var(--rule);
-  }
-  .photo-list li {
-    display: flex;
-    gap: var(--space-4);
-    align-items: baseline;
-    padding-block: 0.7rem;
-    border-bottom: var(--rule-soft);
-    font-size: var(--fs-body);
-    font-weight: 550;
-  }
-  .photo-list .meta {
     color: var(--color-ink-soft);
-    font-weight: 400;
   }
   .photo-cta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3) var(--space-5);
-    margin-top: var(--space-6);
+    margin-top: var(--space-3);
   }
   .photo-more {
     font-weight: 600;
-    color: var(--color-ink);
-    text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
   }
   .photo-price {
-    margin-top: var(--space-5);
+    font-size: var(--fs-small);
     color: var(--color-ink-soft);
   }
   .photo-price a {
     color: var(--color-ink);
   }
-  .all {
-    margin-top: var(--space-block);
+  .photo-sheet {
+    padding-top: var(--space-4);
   }
+
   .free {
     display: grid;
     gap: var(--space-4);

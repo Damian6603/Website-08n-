@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/PageHeader.astro';
-import SectionHead from '@/components/SectionHead.astro';
 import AboutTeaser from '@/components/AboutTeaser.astro';
 import { about } from '@/config/about';
 import { brand, person } from '@/config/site';
@@ -9,7 +8,7 @@ import { brand, person } from '@/config/site';
 
 <BaseLayout
   title="Über"
-  description={`${person.name}, ${person.title}. Grafikdesign, Fotografie, Marketing und digitale Lösungen aus einer Hand.`}
+  description={`${person.name}, ${person.title}. Grafikdesign, Fotografie und Social Media zwischen Bühl und Freiburg.`}
 >
   <PageHeader label="Über" title={brand.name === person.name ? 'Über mich' : `Hinter ${brand.name}`} />
 
@@ -17,147 +16,175 @@ import { brand, person } from '@/config/site';
     <AboutTeaser showLink={false} />
   </section>
 
-  <section class="wrap section" aria-labelledby="h-haltung">
-    <SectionHead number="→" label="Haltung" id="h-haltung" />
-    <div class="grid gap">
-      <blockquote class="quote h2"><p>„{about.quote}“</p></blockquote>
-    </div>
-  </section>
-
-  <section class="wrap section" aria-labelledby="h-ki">
-    <SectionHead number="→" label="KI" id="h-ki" />
-    <div class="grid gap">
-      <h2 class="h2 studio-h">{about.ai.heading}</h2>
-      <div class="col">
-        {about.ai.text.map((t) => <p>{t}</p>)}
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap section" aria-labelledby="h-werkzeuge">
-    <SectionHead number="→" label="Werkzeuge" id="h-werkzeuge" />
-    <div class="grid gap">
-      <ul role="list" class="tools">
-        {about.tools.map((t) => <li>{t}</li>)}
-      </ul>
-    </div>
-  </section>
-
   <section class="wrap section" aria-labelledby="h-werdegang">
-    <SectionHead number="→" label={about.background.heading} id="h-werdegang" />
-    <div class="grid gap">
-      <div class="col">
-        <p class="lead">{about.background.text}</p>
-        <ol class="cv" role="list">
-          {about.background.stations.map((st) => (
-            <li>
-              <span class="cv-period meta">{st.period}</span>
-              <span class="cv-place">{st.place}</span>
-              <span class="cv-role">{st.role}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <div class="grid cv-head">
+      <h2 class="small-h" id="h-werdegang">{about.background.heading}</h2>
+      <p class="cv-intro">{about.background.text}</p>
+    </div>
+    <ol class="cv" role="list">
+      {
+        about.background.stations.map((st) => (
+          <li class="grid">
+            <span class="cv-period">{st.period}</span>
+            <span class="cv-role">{st.role}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="wrap section grid pair" aria-label="Werkzeuge und KI">
+    <div class="tools-col">
+      <h2 class="small-h">Werkzeuge</h2>
+      <p class="tools">{about.tools.join(', ')}.</p>
+    </div>
+    <div class="ai-col">
+      <h2 class="small-h">{about.ai.heading}</h2>
+      {about.ai.text.map((t) => <p>{t}</p>)}
     </div>
   </section>
 
-  <section class="wrap section last" aria-labelledby="h-studio">
-    <SectionHead number="→" label="Studio" id="h-studio" />
-    <div class="grid gap">
-      <h2 class="h2 studio-h" id="h-studio-text">{about.studio.heading}</h2>
-      <div class="col">
-        <p class="lead">{about.studio.text}</p>
-        <a class="cta" href="/kontakt">Lass uns sprechen<span aria-hidden="true"> →</span></a>
-      </div>
+  {
+    about.quote && (
+      <section class="wrap section" aria-label="Haltung">
+        <blockquote class="quote">
+          <p>„{about.quote}“</p>
+        </blockquote>
+      </section>
+    )
+  }
+
+  <section class="wrap section last grid" aria-labelledby="h-studio">
+    <h2 class="studio-h" id="h-studio">{about.studio.heading}</h2>
+    <div class="studio-text">
+      <p>{about.studio.text}</p>
+      <a class="btn" href="/kontakt">Schreib mir <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  .small-h {
+    font-size: var(--fs-body);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Werdegang: eine Tabelle über die ganze Breite ------------------------ */
+  .cv-head {
+    row-gap: var(--space-3);
+    align-items: baseline;
+  }
+  .cv-head .small-h {
+    grid-column: 1 / span 3;
+  }
+  .cv-intro {
+    grid-column: 4 / span 6;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    max-width: 26em;
+  }
   .cv {
+    margin-top: var(--space-7);
     border-top: var(--rule);
-    margin-top: var(--space-4);
   }
   .cv li {
-    display: grid;
-    grid-template-columns: 9rem 1fr;
-    column-gap: var(--space-5);
-    row-gap: var(--space-1);
     padding-block: var(--space-4);
     border-bottom: var(--rule-soft);
+    align-items: baseline;
+    row-gap: var(--space-1);
   }
   .cv-period {
-    grid-row: span 2;
-    padding-top: 0.35em;
-    color: var(--color-accent);
+    grid-column: 1 / span 3;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-soft);
   }
-  .cv-place {
+  .cv-role {
+    grid-column: 4 / -1;
     font-size: var(--fs-h3);
     font-weight: 500;
+    font-stretch: var(--stretch-display);
     letter-spacing: -0.02em;
     line-height: 1.1;
   }
-  .cv-role {
+  .cv-place {
+    grid-column: 8 / -1;
     color: var(--color-ink-soft);
   }
-  @media (max-width: 47.99em) {
-    .cv li {
-      grid-template-columns: 1fr;
-    }
-    .cv-period {
-      grid-row: auto;
-    }
+
+  /* ---- Werkzeuge und KI nebeneinander --------------------------------------- */
+  .pair {
+    row-gap: var(--space-7);
   }
-  .gap {
-    margin-top: var(--space-block);
-    row-gap: var(--space-6);
-  }
-  .col {
-    grid-column: 5 / span 7;
+  .tools-col {
+    grid-column: 1 / span 5;
     display: grid;
-    gap: var(--space-5);
-    max-width: 30em;
-  }
-  .studio-h {
-    grid-column: 1 / span 6;
-    font-weight: 500;
-  }
-  .studio-h + .col {
-    grid-column: 8 / -1;
-    align-self: end;
-  }
-  .quote {
-    grid-column: 2 / span 10;
-    font-weight: 400;
-    max-width: 20em;
-    margin: 0;
+    gap: var(--space-3);
+    align-content: start;
   }
   .tools {
-    grid-column: 5 / -1;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+  }
+  .ai-col {
+    grid-column: 7 / span 5;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gutter);
-    border-top: var(--rule-soft);
+    gap: var(--space-3);
+    align-content: start;
+    max-width: 30em;
   }
-  .tools li {
-    border-bottom: var(--rule-soft);
-    padding-block: var(--space-3);
+
+  .quote {
+    margin: 0;
+    max-width: 20em;
+    font-size: var(--fs-h3);
   }
-  .cta {
-    justify-self: start;
-    font-weight: 500;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
-  }
+
+  /* ---- Studio ---------------------------------------------------------------- */
   .last {
     padding-bottom: 0;
+    row-gap: var(--space-5);
+    align-items: end;
   }
+  .studio-h {
+    grid-column: 1 / span 8;
+    font-size: clamp(2.5rem, 1rem + 5vw, 7rem);
+    font-weight: 500;
+    font-stretch: 78%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  .studio-text {
+    grid-column: 9 / -1;
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    max-width: 22em;
+  }
+
   @media (max-width: 63.99em) {
-    .col,
-    .quote,
-    .tools,
+    .cv-head .small-h,
+    .cv-intro,
+    .tools-col,
+    .ai-col,
     .studio-h,
-    .studio-h + .col {
+    .studio-text {
+      grid-column: 1 / -1;
+    }
+    .cv-period {
+      grid-column: 1 / span 3;
+    }
+    .cv-role {
+      grid-column: 4 / -1;
+    }
+    .cv-place {
+      grid-column: 4 / -1;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .cv-period,
+    .cv-role,
+    .cv-place {
       grid-column: 1 / -1;
     }
   }

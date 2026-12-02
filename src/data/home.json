@@ -23,10 +23,10 @@
       "id": "leistungen",
       "paper": "dark",
       "visible": true,
-      "title": "Was ich für dich mache",
-      "mark": "dich",
-      "markType": "underline",
-      "linkLabel": "Alle Leistungen"
+      "title": "Was ich mache",
+      "linkLabel": "Alle Leistungen",
+      "mark": "mache",
+      "markType": "underline"
     },
     {
       "type": "photo",
@@ -35,11 +35,11 @@
       "paper": "stone",
       "visible": true,
       "title": "Ich fotografiere auch.",
-      "mark": "auch",
-      "markType": "circle",
-      "text": "Weil ich gestalte und fotografiere, passen die Bilder von Anfang an zum Erscheinungsbild. Keine Stockfotos, kein Bruch zwischen Bild und Marke.",
+      "text": "Gestaltung und Fotos kommen von derselben Person. Deshalb passen die Bilder von Anfang an zum Erscheinungsbild, und niemand muss zwischen Agentur und Fotograf vermitteln.",
       "buttonLabel": "Shooting anfragen",
-      "buttonLink": "/kontakt?anliegen=projekt&von=foto"
+      "buttonLink": "/kontakt?anliegen=projekt&von=foto",
+      "mark": "auch",
+      "markType": "circle"
     },
     {
       "type": "work",
@@ -48,9 +48,9 @@
       "paper": "white",
       "visible": true,
       "title": "Ein paar Arbeiten",
+      "count": 3,
       "mark": "Arbeiten",
-      "markType": "underline",
-      "count": 2
+      "markType": "underline"
     },
     {
       "type": "about",

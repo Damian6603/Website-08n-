@@ -6,127 +6,161 @@ interface Props {
   /** Auf der Startseite mit Link zur Über-Seite. */
   showLink?: boolean;
   /** Porträt zeigen. Auf der Startseite steht es schon im Einstieg,
-   *  dort steht stattdessen nur die Überschrift. */
+   *  dort steht stattdessen die Überschrift und eine kurze Station-Liste. */
   portrait?: boolean;
   /** Überschrift ohne Porträt (Startseite). */
   heading?: string;
 }
 const { showLink = true, portrait = true, heading = 'So arbeite ich.' } = Astro.props;
+const stations = about.background.stations.slice(0, 4);
 ---
 
-<div class="about grid">
+<div class:list={['about grid', { 'has-portrait': portrait }]}>
   {
     portrait ? (
       <div class="portrait">
         <Media src={about.portrait} alt={about.portraitAlt} ratio="4/5" sizes="(min-width: 48em) 36vw, 80vw" />
       </div>
     ) : (
-      <h3 class="h2 heading portrait">{heading}</h3>
+      <div class="side">
+        <h3 class="heading big">{heading}</h3>
+        {stations.length > 0 && (
+          <ol role="list" class="stations">
+            {stations.map((st) => (
+              <li>
+                <span class="period meta">{st.period}</span>
+                <span class="role">{st.role}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
     )
   }
   <div class="text">
-    {portrait && <h3 class="h2 heading">{about.heading}</h3>}
+    {portrait && <h2 class="heading">{about.heading}</h2>}
     <p class="lead">{about.lead}</p>
-    <div class="prose">
-      {about.body.map((p) => <p>{p}</p>)}
-    </div>
-    {showLink && <a class="more" href="/ueber">Mehr über mich und die Arbeitsweise<span aria-hidden="true"> →</span></a>}
+    {about.body.map((p) => <p>{p}</p>)}
+    {showLink && <a class="more" href="/ueber">Mehr über mich<span aria-hidden="true"> →</span></a>}
   </div>
-  <ol role="list" class="principles">
-    {
-      about.principles.map((p) => (
-        <li>
-          <h4 class="p-title">{p.title}</h4>
-          <p>{p.text}</p>
-        </li>
-      ))
-    }
-  </ol>
+  {
+    about.principles.length > 0 && (
+      <ul role="list" class="principles">
+        {(about.principles as { title: string; text: string }[]).map((p) => (
+          <li>
+            <h4 class="p-title">{p.title}</h4>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </div>
 
 <style>
   .about {
-    row-gap: var(--space-8);
+    row-gap: var(--space-7);
+    align-items: start;
+  }
+  .heading.big {
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: var(--track-heading);
   }
   .portrait {
     grid-column: 1 / span 5;
-    align-self: start;
   }
   .text {
     grid-column: 7 / span 5;
     display: grid;
-    gap: var(--space-5);
-    align-content: start;
+    gap: var(--space-4);
+    max-width: 34em;
   }
-  .heading {
-    font-weight: 500;
-    margin-bottom: var(--space-2);
-  }
-  .more {
-    justify-self: start;
-    font-size: var(--fs-body);
+  .has-portrait .heading {
+    font-size: var(--fs-h3);
     font-weight: 600;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
-    margin-top: var(--space-2);
   }
-  /* Nur drei Größen: Überschrift, Einleitung, Fließtext. Eine Schrift. */
   .lead {
     font-size: var(--fs-lead);
     line-height: var(--lh-snug);
   }
-  .prose p,
-  .principles p {
-    font-size: var(--fs-body);
+  .more {
+    justify-self: start;
+    font-weight: 600;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+    margin-top: var(--space-2);
   }
+
+  /* Stationen: knapp, als Fakten statt Selbstbeschreibung */
+  .side {
+    grid-column: 1 / span 5;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-7);
+  }
+  .stations {
+    border-top: var(--rule);
+  }
+  .stations li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    column-gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-soft);
+  }
+  .period {
+    padding-top: 0.2em;
+    color: var(--color-ink-soft);
+  }
+  .role {
+    font-weight: 600;
+  }
+  .place {
+    color: var(--color-ink-soft);
+  }
+
   .principles {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--gutter);
-    row-gap: var(--space-6);
-  }
-  .principles li {
-    border-top: var(--rule);
-    padding-top: var(--space-4);
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-  }
-  .p-title {
-    font-size: var(--fs-body);
-    line-height: var(--lh-snug);
-    font-weight: 650;
-  }
-  .principles p {
-    color: var(--color-ink-soft);
-    max-width: 24em;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--gutter);
   }
 
   @media (max-width: 63.99em) {
-    .principles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .portrait {
-      grid-column: 1 / span 5;
-    }
-    .text {
-      grid-column: 6 / -1;
-    }
-  }
-
-  @media (max-width: 47.99em) {
-    .about {
-      row-gap: var(--space-6);
-    }
-    .portrait {
-      grid-column: 1 / span 5;
-    }
+    .side,
     .text {
       grid-column: 1 / -1;
     }
-    .principles {
+    .side {
+      display: contents;
+    }
+    .heading.big {
+      grid-column: 1 / -1;
+    }
+    .stations {
+      grid-column: 1 / -1;
+      order: 3;
+    }
+    .has-portrait .text {
+      grid-column: 6 / -1;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .portrait {
+      grid-column: 1 / span 5;
+    }
+    .has-portrait .text {
+      grid-column: 1 / -1;
+    }
+    .stations li {
       grid-template-columns: 1fr;
+    }
+    .period {
+      grid-row: auto;
     }
   }
 </style>

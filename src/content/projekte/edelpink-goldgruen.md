@@ -2,7 +2,7 @@
 title: Edelpink & Goldgrün
 client: Edelpink & Goldgrün
 services: [grafikdesign, fotografie]
-summary: Visuelle Markenkommunikation für eine Premium-Marke für Kunstfloristik. Lookbooks, Printmedien und Produktfotografie.
+summary: Kataloge, Lookbooks und Produktfotos für eine Marke für Kunstfloristik.
 order: 2
 color: "#3b1d20"
 featured: true
@@ -13,7 +13,7 @@ blocks:
   - type: text
     label: Fokus
     text: |
-      Eine luxuriöse, konsistente Bildsprache sowie die Gestaltung von Printmedien, Produktinszenierungen und saisonalen Lookbooks.
+      Jede Saison ein neuer Katalog. Die Kränze habe ich fotografiert und die Seiten gesetzt, damit Bild und Layout zusammenpassen.
   - type: pair
     items:
       - src: ../../assets/projekte/edelpink-goldgruen/02.jpg
@@ -21,7 +21,7 @@ blocks:
       - src: ../../assets/projekte/edelpink-goldgruen/03.jpg
         alt: Lookbook „Springflowers 2026“ mit aufgeschlagener Doppelseite voller Blütenfotos
   - type: statement
-    text: Editorial Design, Produktfotografie und Markenästhetik aus einer Hand.
+    text: Foto und Layout von einer Person.
   - type: gallery
     columns: 3
     items:
@@ -39,4 +39,4 @@ blocks:
         alt: Nahaufnahme rot-orangefarbener Tulpenblüten
 ---
 
-Konzeption und Umsetzung visueller Markenkommunikation für eine Premium-Marke im Bereich hochwertiger Kunstfloristik. Durch die Verbindung aus Editorial Design, Produktfotografie und Markenästhetik entstand ein hochwertiger Auftritt mit starker Wiedererkennbarkeit.
+Kataloge, Lookbooks und Produktfotos für Edelpink & Goldgrün, eine Marke für hochwertige Kunstfloristik. Hier habe ich von 2025 bis 2026 als Marketingmanager gearbeitet.

@@ -2,7 +2,7 @@
 title: SIRO
 client: SIRO
 services: [branding, grafikdesign, web]
-summary: Markenidentität, Packaging und Online-Shop für eine Parfümmarke zwischen Natürlichkeit, Eleganz und Premiumanspruch.
+summary: Erscheinungsbild, Verpackung und Online-Shop für eine Parfümmarke.
 order: 3
 color: "#2c3d38"
 featured: true
@@ -13,7 +13,7 @@ blocks:
   - type: text
     label: Ziel
     text: |
-      Eine visuelle Sprache, die hochwertige Inhaltsstoffe, Naturverbundenheit und einen modernen Premiumcharakter vereint.
+      Natürlich und hochwertig. Die Strukturen auf den Schachteln sind von den Düften abgeleitet, die Farbe ist ein gedecktes Grün auf Creme.
   - type: pair
     offset: true
     items:
@@ -24,7 +24,7 @@ blocks:
   - type: text
     label: Umfang
     text: |
-      Corporate Design, Packaging, Farbwelt sowie visuelle Anwendungen für Print und Markenkommunikation.
+      Erscheinungsbild, Farben, Verpackung und Gestaltungsrichtlinien.
   - type: image
     size: small
     align: center
@@ -44,4 +44,4 @@ blocks:
         alt: Produktseite „Ungendered 01“ im SIRO-Shop
 ---
 
-Entwicklung einer ganzheitlichen Markenidentität für eine Parfümmarke mit Fokus auf Natürlichkeit, Eleganz und Wiedererkennbarkeit.
+Eine Marke für Düfte ohne Geschlechterzuordnung, von der Verpackung bis zum Shop.

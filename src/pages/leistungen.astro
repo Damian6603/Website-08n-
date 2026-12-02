@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/PageHeader.astro';
-import SectionHead from '@/components/SectionHead.astro';
 import ServiceList from '@/components/ServiceList.astro';
 import Engagement from '@/components/Engagement.astro';
 ---
@@ -13,65 +12,78 @@ import Engagement from '@/components/Engagement.astro';
   <PageHeader
     label="Leistungen"
     title="Was ich mache"
-    intro="Fünf Bereiche, die eng zusammenhängen. Du kannst einzelne Leistungen anfragen oder alles aus einer Hand bekommen. Der Vorteil: Marke, Bild und Website sprechen dieselbe Sprache."
+    intro="Fünf Bereiche, die zusammenhängen. Du kannst einen davon buchen oder alles zusammen, dann passen Marke, Bilder und Website von selbst zueinander."
   />
 
   <section class="wrap" aria-label="Leistungsbereiche">
     <ServiceList detailed />
   </section>
 
-  <section class="wrap section" aria-labelledby="h-zusammenarbeit">
-    <SectionHead label="Zusammenarbeit" id="h-zusammenarbeit" number="→" />
-    <div class="gap"><Engagement /></div>
+  <section class="wrap section ways grid" aria-labelledby="h-zusammenarbeit">
+    <h2 class="ways-title" id="h-zusammenarbeit">So können wir zusammenarbeiten</h2>
+    <div class="ways-list"><Engagement /></div>
   </section>
 
-  <section class="wrap section process" aria-labelledby="h-ablauf">
-    <SectionHead label="Ablauf" id="h-ablauf" number="→" />
-    <ol role="list" class="steps gap">
-      <li><span class="meta">01</span><h3 class="h3">Gespräch</h3><p>Wir klären, worum es geht, was du brauchst und was nicht. Unverbindlich und ohne Vorbereitung.</p></li>
-      <li><span class="meta">02</span><h3 class="h3">Angebot</h3><p>Du bekommst ein schriftliches Angebot mit Umfang, Zeitplan und Preis. Keine versteckten Positionen.</p></li>
-      <li><span class="meta">03</span><h3 class="h3">Entwurf</h3><p>Ich entwickle das Konzept und zeige dir die Richtung früh, damit wir gemeinsam nachschärfen können.</p></li>
-      <li><span class="meta">04</span><h3 class="h3">Umsetzung</h3><p>Alles wird sauber ausgearbeitet und so übergeben, dass du damit arbeiten kannst.</p></li>
+  <section class="wrap section process grid" aria-labelledby="h-ablauf">
+    <h2 class="ways-title" id="h-ablauf">Ablauf</h2>
+    <ol role="list" class="steps">
+      <li><h3>Gespräch</h3><p>Wir klären unverbindlich, worum es geht und was du brauchst. Vorbereiten musst du nichts.</p></li>
+      <li><h3>Angebot</h3><p>Schriftlich, mit Umfang, Zeitplan und Preis.</p></li>
+      <li><h3>Entwurf</h3><p>Ich zeige dir die Richtung früh, damit wir nachschärfen können, bevor alles ausgearbeitet ist.</p></li>
+      <li><h3>Übergabe</h3><p>Fertige Dateien, so aufbereitet, dass du oder deine Druckerei direkt damit arbeiten können.</p></li>
     </ol>
   </section>
 </BaseLayout>
 
 <style>
-  .gap {
-    margin-top: var(--space-block);
+  .ways,
+  .process {
+    border-top: var(--rule);
+    padding-top: var(--space-5);
+    row-gap: var(--space-6);
+    align-items: start;
   }
   .process {
     padding-bottom: 0;
   }
+  .ways-title {
+    grid-column: 1 / span 6;
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .ways-list,
   .steps {
+    grid-column: 8 / -1;
+  }
+  .steps {
+    counter-reset: step;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-7) var(--gutter);
+    gap: var(--space-4);
   }
   .steps li {
     display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    border-top: var(--rule-soft);
-    padding-top: var(--space-3);
-  }
-  .steps .meta {
-    color: var(--color-ink-soft);
+    grid-template-columns: 7rem 1fr;
+    column-gap: var(--space-4);
+    align-items: baseline;
   }
   .steps h3 {
-    margin-top: var(--space-5);
+    font-size: var(--fs-body);
+    font-weight: 650;
   }
   .steps p {
     color: var(--color-ink-soft);
-    max-width: 22em;
+    max-width: 28em;
   }
   @media (max-width: 63.99em) {
+    .ways-title,
+    .ways-list,
     .steps {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-column: 1 / -1;
     }
   }
   @media (max-width: 47.99em) {
-    .steps {
+    .steps li {
       grid-template-columns: 1fr;
     }
   }

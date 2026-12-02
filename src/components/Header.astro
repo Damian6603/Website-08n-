@@ -76,7 +76,6 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
           navigation.map((item, i) => (
             <li>
               <a href={item.href} class:list={{ 'is-small': item.small }} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                <span class="menu-n">{pad(i + 1)}</span>
                 <span class="menu-t">{item.label}{item.small && " →"}</span>
                 {counts[item.href] !== undefined && <sup class="count">{counts[item.href]}</sup>}
               </a>
@@ -101,7 +100,6 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
             aria-current={i === 0 ? 'true' : 'false'}
             style={`--tab-i:${i}`}
           >
-            <span>{pad(i + 1)}</span>
             <b>{s.label}</b>
           </a>
         ))}
@@ -172,7 +170,6 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     top: 0;
     z-index: 20;
     background: var(--color-desk);
-    padding-top: 0.5rem;
   }
 
   /* ---- Papierstreifen ------------------------------------------------------ */
@@ -182,15 +179,10 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     display: flex;
     align-items: center;
     gap: clamp(1rem, 0.25rem + 2vw, 2.5rem);
-    margin-inline: var(--sheet-inset);
-    min-height: 3.5rem;
-    padding: 0.375rem 0.375rem 0.375rem clamp(0.875rem, 0.5rem + 1vw, 1.5rem);
+    min-height: 3.75rem;
+    padding: 0.5rem max(var(--sheet-inset), 0.5rem) 0.5rem clamp(1rem, 0.5rem + 1.5vw, 2rem);
     background: #fbfaf7;
-    border-radius: 10px;
-    box-shadow:
-      0 0 0 1px rgb(23 23 23 / 0.06),
-      0 1px 2px rgb(0 0 0 / 0.06),
-      0 10px 24px -16px rgb(0 0 0 / 0.35);
+    border-bottom: 1px solid rgb(23 23 23 / 0.12);
   }
 
   .home {
@@ -217,7 +209,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     margin-top: -1.25rem;
     width: 0;
     background: var(--color-desk);
-    border-radius: 7px;
+    border-radius: 0;
     opacity: 0;
     pointer-events: none;
   }
@@ -240,7 +232,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     letter-spacing: -0.01em;
     color: var(--color-ink);
     text-decoration: none;
-    border-radius: 7px;
+    border-radius: 0;
     transition: color 0.2s var(--ease);
   }
   /* ohne JavaScript: aktuelle Seite direkt eingefärbt */
@@ -273,7 +265,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     white-space: nowrap;
     color: var(--color-ink);
     border: 1.5px dashed color-mix(in srgb, var(--color-accent) 70%, transparent);
-    border-radius: 999px;
+    border-radius: 0;
   }
   .nav a.is-small:hover,
   .nav a.is-small[aria-current='page'] {
@@ -288,7 +280,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     font-weight: 550;
     padding: 0.3em 0.9em;
     border: 1.5px dashed var(--color-accent);
-    border-radius: 999px;
+    border-radius: 0;
     text-decoration: none !important;
   }
   .nav a.to-start {
@@ -320,7 +312,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     text-decoration: none;
     color: var(--color-paper);
     background: var(--color-ink);
-    border-radius: 7px;
+    border-radius: 0;
     transition: background-color var(--duration-fast) var(--ease);
   }
   .cta .arrow {
@@ -350,7 +342,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     color: var(--color-ink);
     background: var(--color-desk);
     border: 0;
-    border-radius: 7px;
+    border-radius: 0;
     cursor: pointer;
   }
   .menu-icon {
@@ -364,7 +356,7 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
     right: 0;
     height: 1.5px;
     background: currentColor;
-    border-radius: 1px;
+    border-radius: 0;
     transition: transform var(--duration) var(--ease), top var(--duration) var(--ease);
   }
   .menu-icon i:first-child {
@@ -385,13 +377,13 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
   .menu {
     position: absolute;
     z-index: 1;
-    left: var(--sheet-inset);
-    right: var(--sheet-inset);
-    top: calc(100% - 0.25rem);
+    left: 0;
+    right: 0;
+    top: 100%;
     display: grid;
     gap: var(--space-6);
     padding: var(--space-6) var(--space-5) var(--space-5);
-    border-radius: 0 0 10px 10px;
+    border-radius: 0;
     box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
     max-height: calc(100svh - 5rem);
     overflow-y: auto;

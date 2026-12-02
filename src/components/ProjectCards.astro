@@ -1,111 +1,120 @@
 ---
 /**
- * Projekte als gleichmäßiges Raster aus Karten: großes Bild, Titel,
- * Auftraggeber und Leistungen. Optional mit Filter nach Leistungen
- * (ohne JavaScript bleibt die vollständige Liste stehen).
+ * Projekte als Bildstrecke. Bewusst kein Raster aus gleichen Karten:
+ * Die Breite wechselt in einem festen Rhythmus (breit, schmal versetzt,
+ * drei gleiche), das Format kommt vom Bild selbst. So wirkt die Seite wie
+ * ein Layout und nicht wie eine Kachelwand. Beim Zeigen setzen sich
+ * Schnittmarken an die Bildecken.
  *
- * Titelbilder in üblichen Querformaten füllen die Karte. Sehr hohe oder
- * sehr breite Bilder liegen vollständig auf einer Fläche in der Projektfarbe,
- * damit nichts Wichtiges abgeschnitten wird.
+ * layout="grid": Portfolio, optional mit Filter nach Leistungen
+ * (ohne JavaScript bleibt die vollständige Liste stehen).
+ * layout="feature": Startseite, drei Projekte versetzt plus Liste der übrigen.
+ *
+ * Sehr hohe oder sehr breite Titelbilder liegen vollständig auf einer Fläche
+ * in der Projektfarbe, damit nichts Wichtiges abgeschnitten wird.
  */
 import { Picture } from 'astro:assets';
-import { type Project, projectUrl, serviceLabels, pad } from '@/lib/projects';
+import { type Project, projectUrl, serviceLabels } from '@/lib/projects';
 import { services } from '@/config/services';
 
 interface Props {
   projects: Project[];
-  columns?: 2 | 3;
+  layout?: 'grid' | 'feature';
+  /** Nur layout="feature": weitere Projekte, die als Textliste folgen. */
+  more?: Project[];
   filter?: boolean;
   headingLevel?: 'h2' | 'h3';
 }
-const { projects, columns = 2, filter = false, headingLevel: H = 'h3' } = Astro.props;
+const { projects, layout = 'grid', more = [], filter = false, headingLevel: H = 'h3' } = Astro.props;
 
-const CARD_RATIO = 4 / 3;
-const fit = (p: Project) => {
-  const src = p.data.cover.src;
-  if (!src) return 'contain';
-  const r = src.width / src.height;
-  return r >= 1.15 && r <= 1.55 ? 'cover' : 'contain';
-};
+/** Rhythmus: Anzahl Positionen, bevor er sich wiederholt (Breiten im CSS: .s0 … .s4). */
+const RHYTHM_LENGTH = layout === 'grid' ? 5 : 3;
+
+/** Ohne Bild bleibt die Fläche in der Projektfarbe stehen. */
+const fit = (p: Project) => (p.data.cover.src ? 'cover' : 'contain');
 const usedServices = services
   .map((s) => ({ ...s, count: projects.filter((p) => p.data.services.includes(s.slug)).length }))
   .filter((s) => s.count > 0);
-const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 92vw' : '(min-width: 48em) 46vw, 92vw';
 ---
 
-<div class="cards-root" data-cards>
+<div class:list={['cards-root', `is-${layout}`]} data-cards>
   {
     filter && (
       <div class="filter" role="group" aria-label="Nach Leistung filtern" hidden data-filter>
-        <button type="button" class="chip" aria-pressed="true" data-service="">
-          Alle <span class="n">{projects.length}</span>
+        <button type="button" aria-pressed="true" data-service="">
+          Alle<sup>{projects.length}</sup>
         </button>
         {usedServices.map((s) => (
-          <button type="button" class="chip" aria-pressed="false" data-service={s.slug}>
-            {s.title} <span class="n">{s.count}</span>
+          <button type="button" aria-pressed="false" data-service={s.slug}>
+            {s.title}<sup>{s.count}</sup>
           </button>
         ))}
       </div>
     )
   }
 
-  <ol class:list={["cards", `cols-${columns}`]} role="list">
+  <ul class="cards" role="list">
     {
       projects.map((p, i) => {
         const { data } = p;
-        const mode = fit(p);
+        const slot = i % RHYTHM_LENGTH;
         const src = data.cover.src;
         return (
           <li
-            class:list={['card', `fit-${mode}`]}
-            style={data.color ? `--project:${data.color}` : undefined}
+            class:list={['card', `fit-${fit(p)}`, `s${slot}`]}
+            style={[
+              data.color ? `--project:${data.color}` : '',
+              src ? `--img-ratio:${Math.min(1.8, Math.max(0.75, src.width / src.height)).toFixed(3)}` : '',
+              // nicht stärker vergrößern, als die Bildauflösung hergibt
+              src ? `--img-max:${Math.round(src.width * 1.4)}px` : '',
+            ].join(';')}
             data-services={data.services.join(' ')}
           >
-            <div class="img" style={`aspect-ratio:${CARD_RATIO}`}>
+            <a class="img crop-marks" href={projectUrl(p)} tabindex="-1" aria-hidden="true">
               {src ? (
                 <Picture
                   src={src}
-                  alt={data.cover.alt}
-                  widths={[480, 768, 1080].filter((w) => w <= src.width).concat(src.width < 480 ? [src.width] : [])}
-                  sizes={sizes}
+                  alt=""
+                  widths={[480, 768, 1080, 1440].filter((w) => w <= src.width)}
+                  sizes="(min-width: 64em) 55vw, (min-width: 48em) 50vw, 92vw"
                   formats={['avif', 'webp']}
-                  loading="lazy"
+                  loading={layout === 'feature' || i > 1 ? 'lazy' : 'eager'}
                   decoding="async"
                 />
               ) : (
-                <span class="ph" role="img" aria-label={`Bildplatzhalter: ${data.cover.alt}`}>
-                  Bild folgt
-                </span>
+                <span class="ph">Bild folgt</span>
               )}
-              <span class="num" aria-hidden="true">
-                {pad(i + 1)}
-              </span>
-              <span class="go" aria-hidden="true">
-                Projekt ansehen <span class="arrow">→</span>
-              </span>
-            </div>
+            </a>
             <div class="body">
               <H class="title">
-                <a class="stretch" href={projectUrl(p)}>
-                  {data.title}
-                </a>
+                <a href={projectUrl(p)}>{data.title}</a>
               </H>
-              <p class="client">
-                {data.client}
-                {data.year && <span> · {data.year}</span>}
+              <p class="meta-line">
+                {data.client !== data.title && <span>{data.client}</span>}
+                <span>{serviceLabels(p).join(', ')}</span>
               </p>
-              <ul class="tags" role="list" aria-label="Leistungen">
-                {serviceLabels(p).map((s) => (
-                  <li>{s}</li>
-                ))}
-              </ul>
               {data.placeholder && <p class="placeholder-note">Platzhalter</p>}
             </div>
           </li>
         );
       })
     }
-  </ol>
+    {
+      layout === 'feature' && more.length > 0 && (
+        <li class="index">
+          <p>
+            <span class="index-label">Außerdem im Portfolio:</span>{' '}
+            {more.map((p, i) => (
+              <>
+                <a href={projectUrl(p)}>{p.data.title}</a>
+                {i < more.length - 1 ? ', ' : '.'}
+              </>
+            ))}
+          </p>
+        </li>
+      )
+    }
+  </ul>
   {filter && <p class="empty" hidden data-empty>Keine Projekte in dieser Kategorie.</p>}
 </div>
 
@@ -116,6 +125,7 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
     const cards = [...root.querySelectorAll<HTMLElement>('li[data-services]')];
     const empty = root.querySelector<HTMLElement>('[data-empty]');
     const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    const slots = 5;
     bar.hidden = false;
     buttons.forEach((btn) =>
       btn.addEventListener('click', () => {
@@ -125,7 +135,9 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
         cards.forEach((card) => {
           const show = !slug || (card.dataset.services ?? '').split(' ').includes(slug);
           card.hidden = !show;
-          if (show) visible++;
+          // Rhythmus neu verteilen, damit keine Lücken entstehen
+          for (let s = 0; s < slots; s++) card.classList.remove(`s${s}`);
+          if (show) card.classList.add(`s${visible++ % slots}`);
         });
         if (empty) empty.hidden = visible > 0;
       }),
@@ -137,7 +149,7 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
 </script>
 
 <style>
-  /* ---- Filter ----------------------------------------------------------------- */
+  /* ---- Filter: Textschalter, der aktive ist unterstrichen ------------------ */
   .filter {
     display: flex;
     flex-wrap: wrap;
@@ -147,72 +159,116 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
   .filter[hidden] {
     display: none;
   }
-  .chip {
-    font: inherit;
+  .filter button {
+    padding: 0.5rem 1rem;
     font-size: var(--fs-small);
-    font-weight: 500;
+    font-weight: 550;
     color: var(--color-ink);
-    background: transparent;
-    border: 1.5px solid var(--color-line);
+    background: none;
+    border: 1.5px solid var(--color-ink);
     border-radius: 999px;
-    padding: 0.55em 1.05em;
-    cursor: pointer;
-    transition:
-      background-color var(--duration-fast) var(--ease),
-      border-color var(--duration-fast) var(--ease),
-      color var(--duration-fast) var(--ease);
+    transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
   }
-  .chip .n {
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-    color: var(--color-ink-soft);
-    margin-left: 0.3em;
+  .filter button:hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
-  .chip:hover {
-    border-color: var(--color-ink);
-  }
-  .chip[aria-pressed='true'] {
+  .filter button[aria-pressed='true'] {
     background: var(--color-ink);
-    border-color: var(--color-ink);
     color: var(--color-paper);
   }
-  .chip[aria-pressed='true'] .n {
+  .filter button[aria-pressed='true'] sup {
     color: var(--color-accent);
   }
+  .filter sup {
+    font-family: var(--font-mono);
+    font-size: 0.7em;
+    font-weight: 400;
+    margin-left: 0.2em;
+  }
 
-  /* ---- Raster ----------------------------------------------------------------- */
+  /* ---- Bildstrecke ----------------------------------------------------------- */
   .cards {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--gutter);
-    row-gap: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
-  }
-  .cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: clamp(3rem, 2rem + 3vw, 6rem);
+    align-items: start;
   }
   .card {
-    position: relative;
+    --span: 12;
+    --ratio: 4 / 3;
+    grid-column: span var(--span);
     display: grid;
-    grid-template-rows: auto 1fr;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
   .card[hidden] {
     display: none;
   }
 
+  .is-grid .s0 { --span: 7; --ratio: 3 / 2; }
+  .is-grid .s1 { --span: 5; --ratio: 4 / 5; margin-top: clamp(2rem, 1rem + 5vw, 7rem); }
+  .is-grid .s2 { --span: 4; --ratio: 1; }
+  .is-grid .s3 { --span: 4; --ratio: 4 / 5; }
+  .is-grid .s4 { --span: 4; --ratio: 1; margin-top: clamp(1rem, 0.5rem + 3vw, 4rem); }
+
+  /* Startseite: drei Projekte nebeneinander, oben und links bündig */
+  .is-feature .s0 { --ratio: 4 / 3; grid-column: 1 / span 4; grid-row: 1; }
+  .is-feature .s1 { --ratio: 4 / 3; grid-column: 5 / span 4; grid-row: 1; }
+  .is-feature .s2 { --ratio: 4 / 3; grid-column: 9 / span 4; grid-row: 1; }
+  .is-feature .img {
+    aspect-ratio: 4 / 3;
+    max-width: none;
+  }
+  /* Die übrigen Projekte als Fließtext, wie ein Register im Buch */
+  .index {
+    grid-column: 1 / span 10;
+    grid-row: 2;
+    border-top: var(--rule);
+    padding-top: var(--space-4);
+    font-size: clamp(1.375rem, 1rem + 1.2vw, 2.25rem);
+    font-weight: 500;
+    font-stretch: var(--stretch-display);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: pretty;
+  }
+  .index-label {
+    color: var(--color-ink-soft);
+  }
+  .index a {
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.14em;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  }
+  .index a:hover {
+    text-decoration-color: var(--color-accent);
+  }
+
   /* ---- Bild ------------------------------------------------------------------- */
+  /* Das Bild behält sein eigenes Format (in Grenzen), die Breite gibt der Rhythmus vor */
   .img {
-    position: relative;
-    overflow: hidden;
+    display: block;
+    aspect-ratio: var(--img-ratio, var(--ratio));
+    width: 100%;
+    max-width: var(--img-max, none);
     background: var(--project, var(--color-stone));
   }
   .img :global(picture) {
-    display: contents;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
   }
-  .fit-cover .img :global(img) {
+  .img :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:hover .img :global(img) {
+      transform: scale(1.035);
+    }
   }
   .fit-contain .img {
     display: flex;
@@ -220,18 +276,18 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
     justify-content: center;
     padding: 8%;
   }
+  .fit-contain .img :global(picture) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
   .fit-contain .img :global(img) {
     width: auto;
     height: auto;
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.14),
-      0 20px 40px -20px rgb(0 0 0 / 0.5);
-  }
-  .img :global(img) {
-    transition: transform var(--duration-slow) var(--ease);
   }
   .ph {
     display: grid;
@@ -241,96 +297,53 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
     color: var(--color-ink-soft);
   }
 
-  .num {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    padding: 0.2em 0.55em;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    border-radius: 999px;
+  /* Schnittmarken erscheinen beim Zeigen und rücken an die Ecken */
+  .img::before,
+  .img::after {
+    opacity: 0;
+    inset: calc(-1 * var(--crop-m) - 10px);
+    transition:
+      opacity var(--duration-fast) var(--ease),
+      inset var(--duration) var(--ease);
   }
-
-  .go {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: var(--space-3) var(--space-4);
-    font-weight: 550;
-    background: var(--color-accent);
-    color: #171717;
-    transform: translateY(101%);
-    transition: transform var(--duration) var(--ease);
+  @media (hover: hover) {
+    .card:hover .img::before,
+    .card:hover .img::after {
+      opacity: 1;
+      inset: calc(-1 * var(--crop-m));
+    }
+  }
+  .card:focus-within .img::before,
+  .card:focus-within .img::after {
+    opacity: 1;
+    inset: calc(-1 * var(--crop-m));
   }
 
   /* ---- Text ------------------------------------------------------------------- */
   .body {
     display: grid;
-    gap: var(--space-2);
-    align-content: start;
+    gap: 0.2rem;
   }
   .title {
-    font-size: clamp(1.5rem, 1.05rem + 1.4vw, 2.5rem);
+    font-size: clamp(1.375rem, 1rem + 1.1vw, 2.125rem);
     font-weight: 550;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
   }
   .title a {
-    text-decoration: none;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+    text-decoration-color: transparent;
   }
-  .client {
-    color: var(--color-ink-soft);
+  .card:hover .title a {
+    text-decoration-color: var(--color-accent);
   }
-  .tags {
+  .meta-line {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
-    margin-top: var(--space-1);
-  }
-  .tags li {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    padding: 0.2em 0.65em;
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-  }
-
-  .stretch::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-  }
-  .stretch:focus-visible {
-    outline: none;
-  }
-  .stretch:focus-visible::after {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
-  }
-
-  @media (hover: hover) {
-    .card:hover .img :global(img) {
-      transform: scale(1.04);
-    }
-    .card:hover .go {
-      transform: none;
-    }
-    .card:hover .title a {
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 0.12em;
-      text-decoration-color: var(--color-accent);
-    }
-  }
-  .card:focus-within .go {
-    transform: none;
+    gap: 0 0.9em;
+    font-size: var(--fs-small);
+    color: var(--color-ink-soft);
   }
 
   .empty {
@@ -339,13 +352,45 @@ const sizes = columns === 3 ? '(min-width: 64em) 31vw, (min-width: 48em) 46vw, 9
   }
 
   @media (max-width: 63.99em) {
-    .cards.cols-3 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .is-grid .card {
+      --span: 6;
+    }
+    .is-grid .s4 {
+      margin-top: 0;
+    }
+    .is-grid .s1,
+    .is-grid .s3 {
+      margin-top: clamp(2rem, 1rem + 4vw, 5rem);
+    }
+    .is-feature .s0 {
+      grid-column: 1 / span 6;
+      grid-row: 1;
+    }
+    .is-feature .s1 {
+      grid-column: 7 / -1;
+      grid-row: 1;
+    }
+    .is-feature .s2 {
+      grid-column: 1 / span 6;
+      grid-row: 2;
+    }
+    .is-feature .index {
+      grid-row: 3;
+    }
+    .index {
+      grid-column: 1 / -1;
     }
   }
   @media (max-width: 47.99em) {
-    .cards.cards {
-      grid-template-columns: minmax(0, 1fr);
+    .cards {
+      row-gap: var(--space-7);
+    }
+    .card.card,
+    .is-feature .card,
+    .index {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      margin-top: 0;
     }
   }
 </style>

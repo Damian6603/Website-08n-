@@ -2,23 +2,19 @@
   "items": [
     {
       "no": "Stockfotos von Leuten, die in einen Laptop lachen.",
-      "instead": "Ich fotografiere selbst. Deine Leute, dein Produkt, dein Ort."
+      "instead": "Ich fotografiere selbst. Deine Leute, dein Produkt, dein Laden."
     },
     {
       "no": "Ein Logo aus dem Baukasten.",
-      "instead": "Ein Zeichen, das aus deiner Geschichte entsteht und nur zu dir passt."
+      "instead": "Ein Zeichen mit Regeln dazu, wie es auf Visitenkarte, Shirt und Website funktioniert. So wie bei Naturcoaching."
     },
     {
       "no": "„Wir sind eine junge, dynamische Agentur.“",
-      "instead": "Eine Person. Du weißt immer, wer an deinem Projekt sitzt."
+      "instead": "Ich bin eine Person. Wer mir schreibt, redet mit dem, der auch gestaltet."
     },
     {
-      "no": "Drei Dienstleister für Design, Foto und Social Media.",
-      "instead": "Alles aus einer Hand, vom Logo über das Foto bis zum Post."
-    },
-    {
-      "no": "Gestaltung, die nur gut aussieht.",
-      "instead": "Erst verstehen, dann gestalten. Jede Entscheidung hat einen Grund."
+      "no": "Drei Dienstleister für Logo, Fotos und Posts.",
+      "instead": "Bei Edelpink & Goldgrün kamen Katalog und Produktfotos von mir."
     }
   ]
 }

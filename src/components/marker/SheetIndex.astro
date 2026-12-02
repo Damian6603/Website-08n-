@@ -10,21 +10,19 @@ interface Props {
   items: { id: string; label: string }[];
 }
 const { items } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <details class="pill" data-index-pill>
   <summary>
-    <span class="n" data-index-current-n>01</span>
     <span data-index-current>{items[0].label}</span>
-    <span class="of">/ {pad(items.length)}</span>
+    <span class="of" aria-hidden="true">↕</span>
   </summary>
   <ol role="list">
     {
       items.map((item, i) => (
         <li>
           <a href={`#${item.id}`} data-index-link={item.id}>
-            <span class="n">{pad(i + 1)}</span> {item.label}
+            {item.label}
           </a>
         </li>
       ))

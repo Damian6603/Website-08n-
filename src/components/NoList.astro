@@ -1,36 +1,29 @@
 ---
 /**
- * „08/15? Nö.“ Der Korrekturstift streicht beim Scrollen die üblichen
- * Floskeln durch, daneben steht, was es stattdessen gibt.
- * Texte: src/config/noes.ts
+ * „08/15? Nö.“ Der Stift streicht beim Scrollen die üblichen Floskeln durch,
+ * daneben steht in einem Satz, was es bei mir gibt.
+ * Texte: src/data/noes.json
  */
 import Strike from './marker/Strike.astro';
 import { noes } from '@/config/noes';
-import { pad } from '@/lib/projects';
 ---
 
-<div class="noes">
-  <ol role="list">
-    {
-      noes.items.map((item, i) => (
-        <li class="row">
-          <span class="num">{pad(i + 1)}</span>
-          <p class="no">
-            <span class="visually-hidden">Nicht: </span>
-            <Strike>{item.no}</Strike>
-          </p>
-          <p class="instead">
-            <span class="label">Stattdessen</span>
-            {item.instead}
-          </p>
-        </li>
-      ))
-    }
-  </ol>
-</div>
+<ul role="list" class="noes">
+  {
+    noes.items.map((item) => (
+      <li class="row">
+        <p class="no">
+          <span class="visually-hidden">Nicht: </span>
+          <Strike>{item.no}</Strike>
+        </p>
+        <p class="instead">{item.instead}</p>
+      </li>
+    ))
+  }
+</ul>
 
 <style>
-  ol {
+  .noes {
     border-top: var(--rule);
   }
   .row {
@@ -39,58 +32,36 @@ import { pad } from '@/lib/projects';
     column-gap: var(--gutter);
     row-gap: var(--space-3);
     align-items: baseline;
-    padding-block: var(--space-6) var(--space-7);
-    border-bottom: var(--rule);
-  }
-  .num {
-    grid-column: 1 / span 1;
-    font-family: var(--font-sans);
-    font-size: var(--fs-h3);
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    color: var(--color-ink-soft);
+    padding-block: var(--space-5) var(--space-6);
+    border-bottom: var(--rule-soft);
   }
   .no {
-    grid-column: 2 / span 6;
-    font-size: var(--fs-h3);
+    grid-column: 1 / span 7;
+    font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
     font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
+    font-stretch: var(--stretch-display);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
     color: var(--color-ink-soft);
     text-wrap: balance;
   }
   .instead {
-    grid-column: 9 / -1;
-    font-size: var(--fs-lead);
-    line-height: var(--lh-snug);
-    letter-spacing: -0.015em;
-  }
-  .label {
-    display: block;
-    margin-bottom: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--color-accent);
+    grid-column: 1 / span 7;
+    font-size: var(--fs-body);
+    line-height: var(--lh-text);
+    max-width: 24em;
   }
   @media (max-width: 63.99em) {
     .no {
-      grid-column: 2 / -1;
+      grid-column: 1 / -1;
     }
     .instead {
-      grid-column: 2 / -1;
+      grid-column: 1 / -1;
     }
   }
   @media (max-width: 47.99em) {
-    .row {
-      grid-template-columns: 2.25rem 1fr;
-    }
-    .num {
-      grid-column: 1;
-    }
-    .no,
     .instead {
-      grid-column: 2;
+      grid-column: 1 / -1;
     }
   }
 </style>

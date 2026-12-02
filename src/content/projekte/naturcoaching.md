@@ -2,7 +2,7 @@
 title: Naturcoaching
 client: Dennis Bartelmäs
 services: [branding, grafikdesign]
-summary: Ein ganzheitlicher Markenauftritt für ein Naturcoaching-Angebot, mit Fokus auf Vertrauen, Ruhe und Orientierung.
+summary: Logo, Farben und Drucksachen für ein Naturcoaching-Angebot.
 order: 1
 color: "#24493c"
 featured: true
@@ -13,7 +13,7 @@ blocks:
   - type: text
     label: Ziel
     text: |
-      Eine visuelle Identität, die Natürlichkeit modern interpretiert und gleichzeitig professionell wirkt.
+      Natürlich, aber professionell. Dazu gehören ein Höhenlinien-Muster, ein dunkles Waldgrün und Wegzeichen als wiederkehrendes Bildelement.
   - type: image
     size: small
     align: right
@@ -24,7 +24,7 @@ blocks:
   - type: text
     label: Umfang
     text: |
-      Logoentwicklung, Farbwelt, Typografie sowie Anwendungen auf Print- und Merchandise-Medien.
+      Logo, Farben, Schrift, Visitenkarten, Faltflyer und T-Shirts.
   - type: pair
     offset: true
     items:
@@ -34,4 +34,4 @@ blocks:
         alt: Dunkelgrünes T-Shirt mit weißem Naturcoaching-Logo
 ---
 
-Entwicklung eines ganzheitlichen Markenauftritts für ein Naturcoaching-Angebot mit Fokus auf Vertrauen, Ruhe und Orientierung.
+Ein Erscheinungsbild für Dennis Bartelmäs und sein Naturcoaching, vom Zeichen bis zum Shirt.

@@ -49,7 +49,7 @@ const ask = (group: string, title: string, unit = '') =>
         packageGroups.map((g, gi) => (
           <article class="paper" id={g.slug} aria-label={g.title} data-card>
             <header class="paper-top">
-              <span class="meta">Bereich {pad(gi + 1)}</span>
+              <span class="meta"></span>
               <span class="meta">{g.items.length} Stufen</span>
             </header>
             <h2 class="group-title">
@@ -158,7 +158,7 @@ const ask = (group: string, title: string, unit = '') =>
         <header class="paper-top">
           <span class="meta">Leeres Blatt</span>
         </header>
-        <h2 class="group-title">Dein Paket ist nicht dabei?</h2>
+        <h2 class="group-title">Nichts Passendes dabei?</h2>
         <p class="for">
           Erzähl mir, was du brauchst. Ich stelle dir einen Rahmen zusammen, der zu deinem Vorhaben und deinem Budget passt.
         </p>

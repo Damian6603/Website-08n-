@@ -44,8 +44,12 @@ function stageWidth(size: 'medium' | 'small', media: { src?: { width: number; he
   } else if (media.src) {
     ratio = media.src.width / media.src.height;
   }
+  // Lange Boards (hochkant) laufen in lesbarer Breite durch, statt winzig zu werden
+  if (ratio < 0.8) return `--r:${ratio.toFixed(4)};width:${size === 'medium' ? 48 : 40}%`;
   return `--r:${ratio.toFixed(4)};width:min(${base}%, calc(78vh * var(--r)))`;
 }
+const isTall = (media: { src?: { width: number; height: number } }) =>
+  !!media.src && media.src.width / media.src.height < 0.8;
 
 // Textabschnitte fortlaufend nummerieren
 let textIndex = 0;
@@ -62,7 +66,6 @@ const numbered = blocks.map((b) => ({ block: b, n: b.type === 'text' || b.type =
           return (
             <section class="b-text wrap grid">
               <h2 class="label">
-                <span class="meta num">{pad(n)}</span>
                 <span class="label-text">{block.label}</span>
               </h2>
               <div class="content">
@@ -80,11 +83,20 @@ const numbered = blocks.map((b) => ({ block: b, n: b.type === 'text' || b.type =
           if (block.size === 'medium' || block.size === 'small') {
             return (
               <div class="wrap">
-                <div class:list={['stage', `align-${block.align}`, { colored: !!color }]}>
-                  <div class="stage-item" style={stageWidth(block.size, block.media)}>
-                    <Media {...block.media} sizes={imageSizes[block.size]} />
+                {isTall(block.media) ? (
+                  <div class:list={['stage', 'stage--tall', `align-${block.align}`, { colored: !!color }]}>
+                    {block.media.caption && <p class="stage-caption">{block.media.caption}</p>}
+                    <div class="stage-item" style={stageWidth(block.size, block.media)}>
+                      <Media {...block.media} caption={undefined} sizes={imageSizes[block.size]} />
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div class:list={['stage', `align-${block.align}`, { colored: !!color }]}>
+                    <div class="stage-item" style={stageWidth(block.size, block.media)}>
+                      <Media {...block.media} sizes={imageSizes[block.size]} />
+                    </div>
+                  </div>
+                )}
               </div>
             );
           }
@@ -125,7 +137,6 @@ const numbered = blocks.map((b) => ({ block: b, n: b.type === 'text' || b.type =
           return (
             <section class="b-text wrap grid">
               <h2 class="label">
-                <span class="meta num">{pad(n)}</span>
                 <span class="label-text">{block.label}</span>
               </h2>
               <ul role="list" class="list">
@@ -214,6 +225,40 @@ const numbered = blocks.map((b) => ({ block: b, n: b.type === 'text' || b.type =
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.12),
       0 24px 48px -24px rgb(0 0 0 / 0.45);
+  }
+  /* Langes Board: Bildunterschrift steht daneben und bleibt beim Scrollen stehen */
+  .stage--tall {
+    align-items: flex-start;
+    gap: var(--gutter);
+  }
+  .stage--tall.align-right,
+  .stage--tall.align-left {
+    justify-content: space-between;
+  }
+  .stage--tall.align-left .stage-caption {
+    order: 2;
+  }
+  .stage-caption {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+    max-width: 14em;
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+  }
+  .stage.colored .stage-caption {
+    color: #f5f3ee;
+  }
+  @media (max-width: 47.99em) {
+    .stage--tall {
+      flex-direction: column;
+    }
+    .stage--tall .stage-item {
+      width: 100% !important;
+    }
+    .stage-caption {
+      position: static;
+    }
   }
   .stage.colored :global(figcaption) {
     color: color-mix(in srgb, #f5f3ee 75%, var(--project));

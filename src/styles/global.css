@@ -383,7 +383,7 @@ a:hover {
 
 .rise {
   animation: rise var(--duration-slow) var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation-delay: calc(var(--i, 0) * 90ms);
 }
 
 /* ---- Buttons ---------------------------------------------------------------- */
@@ -402,7 +402,6 @@ a:hover {
   border: 1.5px solid var(--color-ink);
   background: var(--color-ink);
   color: var(--color-paper);
-  border-radius: 999px;
   transition:
     background-color var(--duration-fast) var(--ease),
     color var(--duration-fast) var(--ease),
@@ -432,10 +431,15 @@ a:hover {
   font-size: 0.9375rem;
 }
 .btn .arrow {
+  color: var(--color-accent);
   transition: transform var(--duration) var(--ease);
 }
 .btn:hover .arrow {
   transform: translateX(0.25em);
+}
+.btn:hover .arrow,
+.btn--accent .arrow {
+  color: inherit;
 }
 
 /* ---- Skizzenblock: gepunktete Blätter -------------------------------------- */
@@ -554,6 +558,18 @@ body.desk {
   }
 }
 
+/* Unterseiten: ein Blatt für den ganzen Inhalt */
+.page-sheet {
+  margin-top: var(--sheet-inset);
+  background: var(--color-paper);
+  padding-block: 0 var(--space-section);
+  overflow: hidden;
+}
+main > .sheet:last-child,
+main > .stack:last-child {
+  margin-bottom: var(--sheet-inset);
+}
+
 /* Inhalte tauchen beim Scrollen auf (wo der Browser es kann) */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -575,14 +591,30 @@ body.desk {
   }
 }
 
-/* Unterseiten: ein Blatt für den ganzen Inhalt */
-.page-sheet {
-  margin-top: var(--sheet-inset);
-  background: var(--color-paper);
-  padding-block: 0 var(--space-section);
-  overflow: hidden;
+/* ---- Schnittmarken ----------------------------------------------------------
+   Kurze Linien an den Ecken außerhalb eines Bildes, wie auf dem Druckbogen.
+   Auf dem Porträt dauerhaft, auf Projektbildern erst beim Zeigen.          */
+:root {
+  --crop-m: 14px;
 }
-main > .sheet:last-child,
-main > .stack:last-child {
-  margin-bottom: var(--sheet-inset);
+.crop-marks {
+  position: relative;
+}
+.crop-marks::before,
+.crop-marks::after {
+  --c: var(--crop-color, var(--color-ink));
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--crop-m));
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) 0 var(--crop-m) / calc(var(--crop-m) - 4px) 1px,
+    linear-gradient(var(--c), var(--c)) var(--crop-m) 0 / 1px calc(var(--crop-m) - 4px),
+    linear-gradient(var(--c), var(--c)) 100% var(--crop-m) / calc(var(--crop-m) - 4px) 1px,
+    linear-gradient(var(--c), var(--c)) calc(100% - var(--crop-m)) 0 / 1px calc(var(--crop-m) - 4px);
+  background-repeat: no-repeat;
+}
+.crop-marks::after {
+  transform: scaleY(-1);
 }

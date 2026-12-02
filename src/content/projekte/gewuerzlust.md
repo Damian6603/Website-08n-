@@ -2,7 +2,7 @@
 title: Gewürzlust
 client: Abschlussprojekt der Grafikdesign-Prüfung
 services: [branding, grafikdesign, web]
-summary: Markenidentität, Packaging und Website für eine moderne Gewürzmarke. Entstanden im Rahmen meiner Grafikdesign-Prüfung.
+summary: Marke, Verpackung und Website für eine Gewürzmarke. Mein Abschlussprojekt an der Akademie.
 order: 4
 color: "#2a2520"
 featured: true
@@ -13,7 +13,7 @@ blocks:
   - type: text
     label: Ziel
     text: |
-      Ein authentischer und wiedererkennbarer Markenauftritt, der Natürlichkeit, Genuss und einen modernen Charakter verbindet.
+      Schwarze Gläser, farbige Deckel und Etiketten, dazu ein Logo, das in jeder Farbvariante funktioniert.
   - type: pair
     offset: true
     items:
@@ -31,7 +31,7 @@ blocks:
   - type: text
     label: Umfang
     text: |
-      Konzeption von Corporate Design, Packaging, Markenkommunikation sowie verschiedenen Printanwendungen, von der visuellen Identität bis zur Produktinszenierung.
+      Logo, Etiketten, Schiebeschachtel, Rezeptanhänger und eine Website mit Shop.
   - type: gallery
     columns: 3
     items:
@@ -43,4 +43,4 @@ blocks:
         alt: Startseite von Gewürzlust mit „Würz dein Leben“
 ---
 
-Im Rahmen meiner Grafikdesign-Prüfung entstand die Entwicklung einer eigenständigen Markenidentität für eine moderne Gewürzmarke.
+Für meine Abschlussprüfung als Grafikdesigner habe ich eine Gewürzmarke von Grund auf entwickelt.

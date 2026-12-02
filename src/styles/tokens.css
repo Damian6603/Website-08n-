@@ -37,7 +37,7 @@
 
   /* Breitenachse der Grotesk (62 % bis 125 %). Headlines etwas schmaler,
      Fließtext normal.                                                     */
-  --stretch-display: 88%;
+  --stretch-display: 80%;
   --stretch-text: 100%;
 
   /* ---- Schriftgrößen (fluid zwischen 360 px und 1600 px Breite) --------- */

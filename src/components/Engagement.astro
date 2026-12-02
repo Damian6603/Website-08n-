@@ -1,70 +1,44 @@
 ---
-/** Wege der Zusammenarbeit, jeweils mit direktem nächsten Schritt. */
+/** Wege der Zusammenarbeit als kurze Liste, jeweils mit direktem nächsten Schritt. */
 import { engagementModels } from '@/config/services';
 ---
 
-<div class="engagement">
-  <p class="intro h3">Ein einzelnes Projekt, eine längere Zusammenarbeit oder ein festes Paket.</p>
-  <div class="models">
-    {
-      engagementModels.map((model) => (
-        <div class="model">
-          <h3 class="label">{model.label}</h3>
-          <p>{model.text}</p>
-          <a class="cta" href={'href' in model && model.href ? model.href : `/kontakt?anliegen=${model.topic}#formular`}>
-            {model.cta}
-            <span aria-hidden="true"> →</span>
+<dl class="engagement">
+  {
+    engagementModels.map((model) => (
+      <div class="model">
+        <dt>
+          <a href={'href' in model && model.href ? model.href : `/kontakt?anliegen=${model.topic}#formular`}>
+            {model.label}
+            <span class="arrow" aria-hidden="true"> →</span>
           </a>
-        </div>
-      ))
-    }
-  </div>
-</div>
+        </dt>
+        <dd>{model.text}</dd>
+      </div>
+    ))
+  }
+</dl>
 
 <style>
   .engagement {
     display: grid;
-    gap: var(--space-7);
-  }
-  .intro {
-    font-weight: 400;
-    max-width: 22em;
-  }
-  .models {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gutter);
+    gap: var(--space-4);
   }
   .model {
     display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    grid-template-rows: auto 1fr auto;
-    border: 1px solid var(--color-line);
-    border-radius: var(--sheet-radius);
-    padding: var(--space-5);
+    gap: var(--space-1);
   }
-  .label {
-    font-size: var(--fs-lead);
-    font-weight: 550;
-    letter-spacing: -0.015em;
-  }
-  .model p {
-    color: var(--color-ink-soft);
-  }
-  .cta {
-    justify-self: start;
-    font-weight: 550;
-    text-decoration-thickness: 2px;
+  dt a {
+    font-weight: 650;
+    text-decoration-thickness: 1.5px;
     text-underline-offset: 0.25em;
-    margin-top: var(--space-2);
   }
-  .cta span {
+  .arrow {
     color: var(--color-accent);
   }
-  @media (max-width: 63.99em) {
-    .models {
-      grid-template-columns: 1fr;
-    }
+  dd {
+    margin: 0;
+    color: var(--color-ink-soft);
+    max-width: 30em;
   }
 </style>
