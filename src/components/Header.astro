@@ -455,19 +455,21 @@ const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', ston
       box-shadow: none;
       transition:
         background-color var(--duration-fast) var(--ease),
-        transform var(--duration) var(--ease);
+        height var(--duration) var(--ease);
     }
     /* hintere Reiter: etwas abgedunkelt und tiefer gesteckt */
     /* hintere Reiter: alle im selben ruhigen Ton, etwas tiefer gesteckt.
        Nur der vordere zeigt die Papierfarbe seines Blatts. */
+    /* hintere Reiter etwas niedriger, aber unten bündig mit dem Blatt
+       (nicht verschoben, sonst ragen sie ins Blatt hinein) */
     .rail-tab[aria-current='false'] {
       background: #d7d2c6;
       color: #4f4c46;
-      transform: translateY(0.35rem);
+      height: calc(var(--tab-h) - 0.35rem);
     }
     .rail-tab[aria-current='false']:hover {
       background: #ebe7de;
-      transform: translateY(0.1rem);
+      height: calc(var(--tab-h) - 0.1rem);
     }
     .rail-tab[aria-current='true'] {
       box-shadow: 0 -6px 14px -10px rgb(0 0 0 / 0.35);
