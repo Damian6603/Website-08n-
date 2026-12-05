@@ -411,7 +411,21 @@ export class Portal extends DurableObject<PortalEnv> {
         );
         this.log(id, 'studio', `Zur Freigabe: ${name}`);
         this.touch(id);
-        return json({ ok: true });
+        // Kunde per Mail informieren
+        let mail: { ok: boolean; error?: string } = { ok: false };
+        const pr = this.one('SELECT * FROM projects WHERE id=?', id);
+        if (form.get('notify') === 'on' && pr?.email) {
+          const link = `${new URL(req.url).origin}/k/${pr.code}`;
+          const q = clean(form.get('question'), 1000);
+          mail = await sendMail(this.env, {
+            to: [pr.email],
+            reply_to: this.env.CONTACT_TO?.split(',')[0]?.trim(),
+            subject: `Zur Freigabe: ${name}`.slice(0, 200),
+            text: `Hallo${pr.client ? ' ' + pr.client : ''},\n\nfür „${pr.title}“ gibt es etwas Neues zum Anschauen: ${name}.${q ? `\n\n${q}` : ''}\n\nHier kannst du es ansehen und freigeben oder Änderungen wünschen:\n${link}\n\nViele Grüße\nDamian Demsky\nhello@damian-demsky.de · damian-demsky.de`,
+          });
+          if (mail.ok) this.log(id, 'studio', `Mail an ${pr.email}: Freigabe ${name}`);
+        }
+        return json({ ok: true, mailed: mail.ok, mailError: form.get('notify') === 'on' && !mail.ok ? mail.error || 'Keine E-Mail-Adresse' : null });
       }
       if (m === 'DELETE' && sid) {
         const a = this.one('SELECT * FROM approvals WHERE id=? AND project=?', sid, id);
@@ -457,7 +471,8 @@ export class Portal extends DurableObject<PortalEnv> {
       const f = files.find((x) => x.id === sid);
       if (!f || f.kind === 'link' || (f.kind === 'file' && !finalsOpen)) return err(404, 'Nicht gefunden');
       const full = this.one('SELECT * FROM files WHERE id=?', sid)!;
-      return this.serveFile(full, new URL(req.url).searchParams.has('dl'));
+      // Entwürfe und Galerie nur ansehen, nicht herunterladen; nur finale Dateien als Download
+      return this.serveFile(full, full.kind === 'file' && new URL(req.url).searchParams.has('dl'));
     }
     if (m !== 'POST') return err(405, 'Nicht erlaubt');
     const b = (await req.json().catch(() => ({}))) as Row;

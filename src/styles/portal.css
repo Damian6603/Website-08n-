@@ -191,3 +191,9 @@ dialog .sheet { width: 100%; }
 /* Checkbox mit Text daneben (Angebot annehmen, Geschäftskunde) */
 .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
 .check input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+
+/* Entwurf zur Freigabe: groß ansehen, scrollbar (lange PDF-Vorschauen), nicht speicherbar */
+.thumb.ph { border: 0; padding: 0; cursor: zoom-in; width: 100%; }
+.thumb img { -webkit-touch-callout: none; user-select: none; -webkit-user-drag: none; }
+.light.draft .scrollimg { max-height: calc(100svh - 170px); overflow: auto; border-radius: 3px; background: #222; }
+.light.draft .scrollimg img { max-height: none; width: 100%; height: auto; display: block; pointer-events: none; }

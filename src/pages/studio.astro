@@ -147,6 +147,7 @@ import '@/styles/portal.css';
 
     <script>
       import { createBuch } from '../studio/buch';
+      import { imagePreview, clientPreview } from '../studio/vorschau';
       type Any = Record<string, any>;
       const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
       const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
@@ -350,21 +351,7 @@ import '@/styles/portal.css';
         if (gu) gu.onchange = () => uploadAll([...gu.files!], 'gallery', $('#galBar'));
       }
 
-      async function preview(file: File): Promise<File> {
-        const img = await createImageBitmap(file);
-        const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
-        const c = document.createElement('canvas'); c.width = w; c.height = h;
-        const g = c.getContext('2d')!;
-        g.drawImage(img, 0, 0, w, h);
-        g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 7);
-        g.font = `700 ${Math.round(w / 22)}px Archivo, Arial, sans-serif`; g.textAlign = 'center';
-        g.fillStyle = 'rgba(255,255,255,0.32)'; g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 1;
-        for (let y = -h; y <= h; y += w / 6) for (let x = -w; x <= w; x += w / 2.2) { const off = (Math.round(y / (w / 6)) % 2) * (w / 4.4); g.fillText('© Damian Demsky · Vorschau', x + off, y); g.strokeText('© Damian Demsky · Vorschau', x + off, y); }
-        g.restore();
-        const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.82));
-        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
-      }
+      const preview = (file: File) => imagePreview(file);
       async function uploadAll(files: File[], kind: string, bar: HTMLElement) {
         if (!files.length) return;
         bar.hidden = false; const fill = bar.firstElementChild as HTMLElement;
@@ -430,10 +417,24 @@ import '@/styles/portal.css';
         sheet(`<h2>Zur Freigabe schicken</h2>
           <label>Was soll freigegeben werden?<input name="name" required maxlength="160" placeholder="z. B. Logo, Entwurf 2"></label>
           <label>Frage an den Kunden<textarea name="question" rows="3" maxlength="1000" placeholder="z. B. Passt die Schrift so?"></textarea></label>
-          <label>Entwurf (Bild oder PDF, bis 30 MB)<input name="file" type="file" accept="image/*,application/pdf"></label>
-          <p class="error" hidden></p>
+          <label>Entwurf (Bild oder PDF)<input name="file" type="file" accept="image/*,application/pdf"></label>
+          <p class="note">Der Kunde sieht nur eine Vorschau mit Wasserzeichen und kann sie nicht herunterladen. PDFs werden dafür in Bilder umgewandelt (bis 12 Seiten).</p>
+          ${S.proj.email ? `<label class="check"><input type="checkbox" name="notify" checked> <span>Kunden per Mail benachrichtigen <span class="soft">(${esc(S.proj.email)})</span></span></label>` : '<p class="note">Beim Projekt ist keine E-Mail hinterlegt, daher geht keine Benachrichtigung raus.</p>'}
+          <p class="error" hidden></p><p class="note" id="aprog" hidden></p>
           <div class="row"><button class="btn acc" value="ok">Schicken</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
-          async (f) => { await api(`projects/${S.proj.id}/approvals`, { method: 'POST', body: new FormData(f) }); await reloadProj(); toast('Steht beim Kunden zur Freigabe'); });
+          async (f) => {
+            const fd = new FormData(f);
+            const file = fd.get('file') as File | null;
+            const pr = $('#aprog', f);
+            const btn = $<HTMLButtonElement>('button.acc', f); btn.disabled = true;
+            try {
+              if (file && file.size) { pr.hidden = false; pr.textContent = 'Vorschau wird erstellt …'; fd.set('file', await clientPreview(file, (n, t) => (pr.textContent = `Seite ${n} von ${t} wird umgewandelt …`))); }
+              pr.textContent = 'Wird hochgeladen …';
+              const r = await api(`projects/${S.proj.id}/approvals`, { method: 'POST', body: fd });
+              await reloadProj();
+              toast(r.mailed ? 'Steht zur Freigabe, Kunde ist per Mail informiert' : r.mailError ? `Steht zur Freigabe. Mail ging nicht raus: ${r.mailError}` : 'Steht beim Kunden zur Freigabe');
+            } finally { btn.disabled = false; }
+          });
       }
       function addLink() {
         sheet(`<h2>Link hinzufügen</h2>
