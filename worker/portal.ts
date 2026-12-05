@@ -106,7 +106,9 @@ export class Portal extends DurableObject<PortalEnv> {
         valid_days INTEGER DEFAULT 30, status TEXT DEFAULT 'entwurf', created INTEGER, updated INTEGER, sent INTEGER,
         emailed INTEGER DEFAULT 0, accepted INTEGER, accepted_name TEXT, viewed INTEGER);
     `);
-    if (!this.all('PRAGMA table_info(inquiries)').some((c) => c.name === 'address')) this.sql.exec('ALTER TABLE inquiries ADD COLUMN address TEXT');
+    const ic = this.all('PRAGMA table_info(inquiries)').map((c) => c.name);
+    if (!ic.includes('address')) this.sql.exec('ALTER TABLE inquiries ADD COLUMN address TEXT');
+    if (!ic.includes('offer')) this.sql.exec('ALTER TABLE inquiries ADD COLUMN offer TEXT');
     // v4: Privat- oder Geschäftskunde, früher Leistungsbeginn, Widerruf (§ 356a BGB)
     const oc = this.all('PRAGMA table_info(offers)').map((c) => c.name);
     for (const [c, t] of [['b2b', 'INTEGER DEFAULT 0'], ['early_start', 'INTEGER DEFAULT 0'], ['withdrawn', 'INTEGER'], ['withdrawn_name', 'TEXT'], ['withdrawn_email', 'TEXT'], ['change_note', 'TEXT'], ['change_at', 'INTEGER'], ['change_count', 'INTEGER DEFAULT 0'], ['replaces', 'TEXT'], ['replaced_by', 'TEXT']])
@@ -497,9 +499,11 @@ export class Portal extends DurableObject<PortalEnv> {
   offerRow(r: Row): Offer {
     return { ...r, items: JSON.parse(r.items || '[]'), totals: undefined } as Offer;
   }
-  offerOut(r: Row) {
+  offerOut(r: Row, deep = true): Row {
     const o = this.offerRow(r);
-    return { ...o, totals: totals(o), validUntil: validUntil(o), link: `/angebot/${o.code}` };
+    // Neue Version: vorherige Fassung samt Änderungswunsch mitgeben
+    const p = deep && r.replaces ? this.one('SELECT * FROM offers WHERE id=?', r.replaces) : undefined;
+    return { ...o, totals: totals(o), validUntil: validUntil(o), link: `/angebot/${o.code}`, prev: p ? this.offerOut(p, false) : null };
   }
   nextNumber() {
     const y = new Date().getFullYear();
@@ -526,7 +530,8 @@ export class Portal extends DurableObject<PortalEnv> {
       if (!id && m === 'GET') {
         const rows = this.all('SELECT * FROM inquiries ORDER BY created DESC LIMIT 300');
         const offers = this.all('SELECT id, inquiry, number, status FROM offers WHERE inquiry IS NOT NULL');
-        return json({ inquiries: rows.map((r) => ({ ...r, offers: offers.filter((o) => o.inquiry === r.id) })) });
+        const ref = (oid: string) => { const o = this.one('SELECT * FROM offers WHERE id=?', oid); return o ? this.offerOut(o) : null; };
+        return json({ inquiries: rows.map((r) => ({ ...r, offers: offers.filter((o) => o.inquiry === r.id), ref: r.offer ? ref(r.offer) : null })) });
       }
       if (id && m === 'PATCH') {
         const b = (await req.json().catch(() => ({}))) as Row;
@@ -682,8 +687,8 @@ export class Portal extends DurableObject<PortalEnv> {
     const at = Date.now();
     if (r && r.status === 'angenommen') this.sql.exec("UPDATE offers SET status='widerrufen', withdrawn=?, withdrawn_name=?, withdrawn_email=?, updated=? WHERE id=?", at, name, email, at, r.id);
     this.sql.exec(
-      'INSERT INTO inquiries (id, created, status, name, email, topic, message) VALUES (?,?,?,?,?,?,?)',
-      rand(8), at, 'neu', name, email, 'Widerruf', `WIDERRUF eingegangen am ${fmtDateTime(at)}\nVertrag: ${contract}${r ? '' : ' (nicht automatisch zugeordnet)'}${note ? '\n\n' + note : ''}`,
+      'INSERT INTO inquiries (id, created, status, name, email, topic, offer, message) VALUES (?,?,?,?,?,?,?,?)',
+      rand(8), at, 'neu', name, email, 'Widerruf', r?.id ?? null, `WIDERRUF eingegangen am ${fmtDateTime(at)}\nVertrag: ${contract}${r ? '' : ' (nicht automatisch zugeordnet)'}${note ? '\n\n' + note : ''}`,
     );
     const conf = withdrawalMail(name, contract, at, note);
     const sent = await sendMail(this.env, { to: [email], reply_to: this.env.CONTACT_TO?.split(',')[0]?.trim(), ...conf });
@@ -749,8 +754,8 @@ export class Portal extends DurableObject<PortalEnv> {
       const at = Date.now();
       this.sql.exec("UPDATE offers SET status='aenderung', change_note=?, change_at=?, change_count=COALESCE(change_count,0)+1, updated=? WHERE id=?", msg, at, at, r.id);
       this.sql.exec(
-        'INSERT INTO inquiries (id, created, status, name, email, topic, message) VALUES (?,?,?,?,?,?,?)',
-        rand(8), at, 'neu', name || r.client || r.company || '', r.email || '', 'Änderungswunsch', `Änderungswunsch zu Angebot ${r.number} („${r.title}“):\n\n${msg}`,
+        'INSERT INTO inquiries (id, created, status, name, email, topic, offer, message) VALUES (?,?,?,?,?,?,?,?)',
+        rand(8), at, 'neu', name || r.client || r.company || '', r.email || '', 'Änderungswunsch', r.id, `Änderungswunsch zu Angebot ${r.number} („${r.title}“):\n\n${msg}`,
       );
       if (this.env.CONTACT_TO) {
         await sendMail(this.env, {

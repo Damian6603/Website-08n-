@@ -52,6 +52,13 @@ import '@/styles/portal.css';
       .kv dt { color: var(--soft); }
       .kv dd { margin: 0; overflow-wrap: anywhere; }
       .msgbox { white-space: pre-line; background: var(--stone); border-radius: 4px; padding: 14px 16px; }
+      .prev { display: grid; gap: 10px; }
+      .prev .head { flex-wrap: wrap; }
+      .prevt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      .prevt td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+      .prevt td + td { text-align: right; white-space: nowrap; }
+      .prevt .soft { font-size: 13px; }
+      .prev .r { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
       .pos { display: grid; grid-template-columns: minmax(0, 1fr) 80px 120px 130px 44px; gap: 8px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
       .pos:first-child { border-top: 0; }
       .pos .tt { display: grid; gap: 6px; }
@@ -442,10 +449,10 @@ import '@/styles/portal.css';
         }));
         $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); }));
         if (!q) return;
-        $('#mkOffer').onclick = async () => { try { const r = await send('offers', 'POST', { inquiry: q.id }); S.selOff = r.id; S.mode = 'off'; S.tab = 'proj'; await loadOff(); toast('Angebot angelegt'); } catch (e) { fail(e); } };
+        $('#mkOffer').onclick = async () => { try { const r = await send('offers', 'POST', q.ref && q.topic === 'Änderungswunsch' ? { from: q.ref.id } : { inquiry: q.id });
+          if (q.status === 'neu') await send('inquiries/' + q.id, 'PATCH', { status: 'gelesen' }).catch(() => {}); S.selOff = r.id; S.mode = 'off'; S.tab = 'proj'; await loadOff(); toast('Angebot angelegt'); } catch (e) { fail(e); } };
         $('#inqDone').onclick = async () => { await send('inquiries/' + q.id, 'PATCH', { status: q.status === 'erledigt' ? 'gelesen' : 'erledigt' }).catch(fail); loadInq(); };
         $('#inqDel').onclick = () => confirmBox('Anfrage löschen?', 'Die Anfrage wird endgültig gelöscht. Angebote dazu bleiben erhalten.', async () => { await send('inquiries/' + q.id, 'DELETE'); S.selInq = null; S.tab = 'list'; loadInq(); });
-        $$('[data-openoff]').forEach((b) => (b.onclick = async () => { S.selOff = b.dataset.openoff; S.mode = 'off'; S.tab = 'proj'; await loadOff(); }));
       }
       function inqView(q: Any) {
         const row = (k: string, v: string) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : '');
@@ -454,7 +461,8 @@ import '@/styles/portal.css';
             ${row('Name', esc(q.name))}${row('E-Mail', `<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>`)}${row('Unternehmen', esc(q.company))}${row('Anschrift', esc(q.address || '').replace(/\n/g, '<br>'))}${row('Website', esc(q.site))}
             ${row('Art', esc(q.topic))}${row('Leistungen', esc(q.areas))}${row('Paket', esc(q.paket))}${row('Budget', esc(q.budget))}${row('Start', esc(q.start))}
           </dl><p class="msgbox">${esc(q.message)}</p>
-          <div class="row"><button class="btn acc" id="mkOffer">Angebot erstellen</button><a class="btn ghost" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Deine Anfrage')}">Per Mail antworten</a><button class="btn ghost" id="inqDone">${q.status === 'erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren'}</button><button class="btn danger" id="inqDel">Löschen</button></div></div>
+          ${q.ref ? prevHtml(q.ref, q.topic === 'Änderungswunsch' ? 'Bisheriges Angebot' : 'Betroffenes Angebot') : ''}
+          <div class="row">${q.topic === 'Widerruf' ? '' : `<button class="btn acc" id="mkOffer">${q.ref ? 'Überarbeitete Version erstellen' : 'Angebot erstellen'}</button>`}<a class="btn ghost" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Deine Anfrage')}">Per Mail antworten</a><button class="btn ghost" id="inqDone">${q.status === 'erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren'}</button><button class="btn danger" id="inqDel">Löschen</button></div></div>
           ${q.offers?.length ? `<div class="panel"><h2>Angebote zu dieser Anfrage</h2><div class="list">${q.offers.map((o: Any) => `<button class="item" data-openoff="${o.id}"><span class="t">${esc(o.number || 'Entwurf')}</span><span class="chip ${OFF_ST[o.status]?.[0]}">${OFF_ST[o.status]?.[1]}</span></button>`).join('')}</div></div>` : ''}`;
       }
 
@@ -469,7 +477,7 @@ import '@/styles/portal.css';
       }
       const curOff = () => S.off?.offers.find((x: Any) => x.id === S.selOff);
       const offTotal = (o: Any) => {
-        const t = o.totals, g = (p: Any) => (S.off.smallBusiness ? p.net : p.gross);
+        const t = o.totals, g = (p: Any) => (S.off?.smallBusiness && p.vat === 0 ? p.net : p.gross);
         return [t.once.count ? eur(g(t.once)) : '', t.monthly.count ? eur(g(t.monthly)) + ' / Monat' : ''].filter(Boolean).join(' + ') || '–';
       };
       function renderOff() {
@@ -486,6 +494,18 @@ import '@/styles/portal.css';
         $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); }));
         if (o) (o.status === 'entwurf' ? bindEditor : bindView)(o);
       }
+      document.addEventListener('click', async (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-openoff]');
+        if (!b) return;
+        S.selOff = b.dataset.openoff; S.mode = 'off'; S.tab = 'proj'; await loadOff();
+      });
+      /** Kompakte Ansicht eines (früheren) Angebots: Positionen und Summe */
+      function prevHtml(p: Any, label: string) {
+        return `<div class="prev"><div class="head"><p><b>${label} ${esc(p.number || '')}</b> <span class="soft">· ${esc(p.title)} · ${OFF_ST[p.status]?.[1] ?? ''}</span></p><span class="row"><button type="button" class="btn ghost" data-openoff="${p.id}">Öffnen</button><a class="btn ghost" href="/api/studio/offers/${p.id}/pdf" target="_blank">PDF</a></span></div>
+          <table class="prevt">${p.items.map((i: Any) => `<tr><td>${esc(i.title)}${i.desc ? `<div class="soft">${esc(i.desc)}</div>` : ''}</td><td>${String(i.qty).replace('.', ',')} ${esc(i.unit)}</td><td>${eur(i.unit === 'Monat' ? i.price : Math.round(i.qty * i.price))}${i.unit === 'Monat' ? ' / Mon.' : ''}</td></tr>`).join('')}</table>
+          <p class="r"><span>${p.discount ? `Rabatt ${String(p.discount).replace('.', ',')} % · ` : ''}Summe</span><b>${offTotal(p)}</b></p>
+          ${p.terms ? `<p class="soft" style="white-space:pre-line">${esc(p.terms)}</p>` : ''}</div>`;
+      }
       function sumsHtml(o: Any) {
         const t = o.totals, sb = S.off.smallBusiness, vr = S.off.vatRate;
         const part = (label: string, p: Any, sfx: string) => !p.count ? '' : `${label ? `<p class="mono soft" style="margin-top:6px">${label}</p>` : ''}
@@ -496,6 +516,7 @@ import '@/styles/portal.css';
       function offEditor(o: Any) {
         const units: string[] = S.off.units;
         return `<div class="head"><div><p class="mono soft">Entwurf · wird beim Abschicken nummeriert</p><h1>${esc(o.title || 'Neues Angebot')}</h1></div><span class="saved" id="saved">gespeichert</span></div>
+          ${o.prev ? `<div class="panel" style="border-color:var(--acc)">${o.prev.change_note ? `<p><b>Änderungswunsch des Kunden</b> <span class="soft">· ${new Date(o.prev.change_at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}</span></p><p class="msgbox">${esc(o.prev.change_note)}</p>` : ''}${prevHtml(o.prev, 'Vorherige Version')}</div>` : ''}
           <form class="panel" id="offForm" autocomplete="off">
             <h2>Kunde</h2>
             <div class="form"><label>Name<input name="client" maxlength="200" value="${esc(o.client)}"></label><label>Firma (optional)<input name="company" maxlength="200" value="${esc(o.company)}"></label>
@@ -599,6 +620,7 @@ import '@/styles/portal.css';
         const link = location.origin + o.link;
         return `<div class="head"><div><p class="mono soft">${esc(o.number)} · verschickt ${new Date(o.sent).toLocaleDateString('de-DE')}${o.emailed ? ' per Mail' : ''}${o.viewed ? ' · vom Kunden geöffnet' : ''}</p><h1>${esc(o.title)}</h1></div><span class="chip ${OFF_ST[o.status]?.[0]}">${OFF_ST[o.status]?.[1]}</span></div>
           ${o.accepted ? `<p class="panel" style="border-color:var(--ok)"><b>Angenommen am ${new Date(o.accepted).toLocaleDateString('de-DE')} von ${esc(o.accepted_name)}.</b>${o.b2b ? '' : ` Privatkunde: Widerrufsfrist bis ${new Date(o.accepted + 14 * 864e5).toLocaleDateString('de-DE')}.`}${o.status === 'angenommen' ? `<span class="row" style="margin-top:12px"><button class="btn acc" id="toProj2">${o.project ? 'Projekt öffnen' : 'In Projekt umwandeln'}</button></span>` : ''}</p>` : ''}
+          ${o.prev ? `<details class="panel"><summary><b>Vorherige Version ${esc(o.prev.number || '')}</b>${o.prev.change_note ? ' und Änderungswunsch' : ''}</summary>${o.prev.change_note ? `<p class="msgbox" style="margin-top:10px">${esc(o.prev.change_note)}</p>` : ''}${prevHtml(o.prev, 'Vorherige Version')}</details>` : ''}
           ${o.status === 'aenderung' ? `<div class="panel" style="border-color:var(--acc)"><p><b>Änderungswunsch vom ${new Date(o.change_at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}</b></p><p style="white-space:pre-line">${esc(o.change_note)}</p><div class="row"><button class="btn acc" id="newVer2">Überarbeitete Version erstellen</button></div><p class="note">Die neue Version übernimmt alles als Entwurf. Sobald du sie abschickst, sieht der Kunde unter dem alten Link einen Hinweis auf die neue Version.</p></div>` : ''}
           ${o.status === 'ersetzt' ? `<p class="panel">Durch eine neuere Version ersetzt.</p>` : ''}
           ${o.status === 'widerrufen' ? `<p class="panel" style="border-color:var(--danger, #b42318)"><b>Widerrufen am ${new Date(o.withdrawn).toLocaleString('de-DE')} von ${esc(o.withdrawn_name)} (${esc(o.withdrawn_email)}).</b> Bitte prüfen und dem Kunden antworten.</p>` : ''}
