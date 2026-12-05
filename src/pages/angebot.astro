@@ -1,0 +1,204 @@
+---
+/**
+ * Angebotsseite für Kunden: damian-demsky.de/angebot/<code>
+ * (worker/index.ts liefert diese Seite aus, Daten aus /api/angebot/<code>).
+ * Nicht in Suchmaschinen.
+ */
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@/styles/portal.css';
+import { contact, person } from '@/config/site';
+import { BELEHRUNG, FORMULAR, FRUEHSTART } from '@/config/widerruf';
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Dein Angebot · NullAchtNö</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <style is:global>
+      .doc { max-width: 900px; margin: 0 auto; padding-block: 26px 80px; display: grid; gap: 20px; }
+      .paper { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: clamp(18px, 4vw, 44px); display: grid; gap: 26px; box-shadow: 0 24px 50px -36px rgba(0, 0, 0, 0.45); border-top: 6px solid var(--acc); }
+      .meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 24px; align-items: start; }
+      .meta dl { display: grid; grid-template-columns: auto auto; gap: 4px 16px; margin: 0; font-size: 14px; }
+      .meta dt { color: var(--soft); }
+      .meta dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; }
+      .to { font-size: 15px; white-space: pre-line; }
+      .intro { white-space: pre-line; max-width: 62ch; }
+      .items { width: 100%; border-collapse: collapse; font-size: 15px; }
+      .items th { text-align: left; font-size: 13px; font-weight: 600; color: var(--soft); padding: 8px 8px 8px 0; border-bottom: 1.5px solid var(--ink); }
+      .items td { padding: 12px 8px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+      .items .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .items .d { color: var(--soft); font-size: 13.5px; margin-top: 3px; }
+      .sum { justify-self: end; width: min(360px, 100%); display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+      .sum .r { display: flex; justify-content: space-between; gap: 16px; }
+      .sum .lbl { font: 600 12px 'IBM Plex Mono', monospace; color: #c2390f; margin-top: 8px; }
+      .sum .total { border-top: 1.5px solid var(--ink); padding-top: 8px; font-weight: 750; font-size: 20px; font-stretch: 90%; }
+      .small { font-size: 13.5px; color: var(--soft); display: grid; gap: 4px; }
+      .act { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--ink); color: var(--bg); padding: 14px 14px 14px 20px; border-radius: 6px; position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+      .act .btn.ghost { color: var(--bg); border-color: #444; }
+      .ok { background: #e6f2ea; border: 1px solid #b9dcc6; color: #14532d; border-radius: 4px; padding: 14px 16px; font-weight: 600; }
+      .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+      .check input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+      .wr { font-size: 14px; color: var(--soft); }
+      .wr summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+      .wr h3 { font-size: 15px; margin: 14px 0 4px; color: var(--ink); }
+      .wr p { margin: 0 0 8px; }
+      .wdbox { border: 2px solid var(--acc); border-radius: 4px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+      .wdbox p { margin: 0; }
+      .wdone { white-space: pre-line; }
+      dialog .sheet { max-height: 88vh; overflow-y: auto; }
+      @media (max-width: 640px) {
+        .meta { grid-template-columns: minmax(0, 1fr); }
+        .meta dd { text-align: left; }
+        .items thead { display: none; }
+        .items tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+        .items td { border: 0; padding: 0; }
+        .items td:first-child { grid-column: 1 / -1; }
+        .items td.q, .items td.p { color: var(--soft); font-size: 13.5px; text-align: left; }
+        .items td.p { grid-column: 1; }
+        .items td.t { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
+      }
+      @media print {
+        .top, .act, .noprint { display: none !important; }
+        body { background: #fff; }
+        .paper { box-shadow: none; border: 0; padding: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top wrap">
+      <a class="logo" href="/">NullAchtNö<span>.</span></a>
+      <span class="note">Angebot</span>
+    </header>
+    <main class="wrap"><div class="doc" id="app"><p class="soft">Lädt …</p></div></main>
+    <dialog id="dlg"></dialog>
+
+    <script define:vars={{ mail: contact.email, name: person.name, addr: person.address, wr: BELEHRUNG, wf: FORMULAR, early: FRUEHSTART }}>
+      window.__P = { mail, name, addr, wr, wf, early };
+    </script>
+    <script>
+      type Any = Record<string, any>;
+      const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+      const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+      const P = (window as Any).__P;
+      const app = $('#app'), dlg = $<HTMLDialogElement>('#dlg');
+      const code = (location.pathname.match(/^\/angebot\/([a-z0-9-]{6,40})/) || [])[1] || '';
+      const base = '/api/angebot/' + code;
+      const eur = (c: number) => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      const date = (t: number) => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const qty = (i: Any) => (i.unit === 'pauschal' ? 'pauschal' : i.unit === 'Monat' ? `mind. ${String(i.qty).replace('.', ',')} ${i.qty === 1 ? 'Monat' : 'Monate'}` : `${String(i.qty).replace('.', ',')} × ${i.unit}`);
+      let O: Any;
+
+      async function load() {
+        const r = code ? await fetch(base).catch(() => null) : null;
+        if (!r || !r.ok) {
+          app.innerHTML = `<div class="sheet" style="margin:10vh auto"><h1>Angebot nicht gefunden</h1><p class="note">Dieser Link ist nicht (mehr) gültig. Schreib mir kurz an <a href="mailto:${esc(P.mail)}">${esc(P.mail)}</a>.</p></div>`;
+          return;
+        }
+        O = await r.json();
+        render();
+      }
+      function sumBlock(label: string, p: Any, suffix: string) {
+        if (!p.count) return '';
+        const row = (k: string, v: string, cls = '') => `<div class="r ${cls}"><span>${k}</span><span>${v}${suffix}</span></div>`;
+        return `${label ? `<p class="lbl">${label}</p>` : ''}
+          ${p.discount ? row('Zwischensumme', eur(p.sum)) + row(`Rabatt ${String(O.discount).replace('.', ',')} %`, '– ' + eur(p.discount)) : ''}
+          ${O.smallBusiness ? row('Gesamtbetrag', eur(p.net), 'total') : row('Summe netto', eur(p.net)) + row(`zzgl. ${O.vatRate} % USt`, eur(p.vat)) + row('Gesamt brutto', eur(p.gross), 'total')}`;
+      }
+      const belehrung = (open = false) => `<details class="wr"${open ? ' open' : ''}><summary>Widerrufsbelehrung und Muster-Widerrufsformular</summary>
+        <p style="margin-top:8px">Gilt für Verbraucher (Privatpersonen).</p>
+        ${P.wr.map((s: Any) => `<h3>${esc(s.h)}</h3>${s.p.map((p: string) => `<p>${esc(p)}</p>`).join('')}`).join('')}
+        <h3>Muster-Widerrufsformular</h3>${P.wf.map((p: string) => `<p>${esc(p)}</p>`).join('')}</details>`;
+      function render() {
+        const t = O.totals;
+        const to = [O.company, O.client, O.address].filter(Boolean).join('\n');
+        const accepted = O.status === 'angenommen';
+        app.innerHTML = `
+          <article class="paper">
+            <div class="meta">
+              <div class="to"><p class="mono soft" style="margin-bottom:6px">${esc(P.name)} · ${esc(P.addr.street)} · ${esc(P.addr.zip)} ${esc(P.addr.city)}</p>${esc(to)}</div>
+              <dl><dt>Angebot</dt><dd>${esc(O.number)}</dd><dt>Datum</dt><dd>${date(O.sent)}</dd><dt>Gültig bis</dt><dd>${date(O.validUntil)}</dd></dl>
+            </div>
+            <div style="display:grid;gap:10px"><h1>${esc(O.title)}</h1>${O.intro ? `<p class="intro">${esc(O.intro)}</p>` : ''}</div>
+            <div style="overflow-x:auto"><table class="items">
+              <thead><tr><th>Leistung</th><th class="num">Menge</th><th class="num">Einzelpreis</th><th class="num">Gesamt</th></tr></thead>
+              <tbody>${O.items.map((i: Any) => `<tr><td><b>${esc(i.title)}</b>${i.desc ? `<div class="d">${esc(i.desc)}</div>` : ''}</td><td class="num q">${esc(qty(i))}</td><td class="num p">${eur(i.price)}${i.unit === 'pauschal' ? '' : ' / ' + esc(i.unit)}</td><td class="num t"><b>${eur(i.unit === 'Monat' ? i.price : Math.round(i.qty * i.price))}</b>${i.unit === 'Monat' ? ' / Monat' : ''}</td></tr>`).join('')}</tbody>
+            </table></div>
+            <div class="sum">${sumBlock(t.monthly.count ? 'Einmalig' : '', t.once, '')}${sumBlock('Monatlich', t.monthly, ' / Monat')}</div>
+            <div class="small">
+              <p>${O.smallBusiness ? 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.' : `Alle Preise netto zzgl. ${O.vatRate} % Umsatzsteuer. Der Bruttobetrag ist oben ausgewiesen.`}</p>
+              ${O.terms ? `<p style="white-space:pre-line">${esc(O.terms)}</p>` : ''}
+              <p>Fragen? Schreib mir an <a href="mailto:${esc(P.mail)}">${esc(P.mail)}</a>.</p>
+            </div>
+          </article>
+          ${accepted ? `<p class="ok">Angenommen am ${date(O.accepted)} von ${esc(O.accepted_name)}. Danke! Ich melde mich mit den nächsten Schritten.</p>` : ''}
+          ${O.status === 'widerrufen' ? `<p class="lock">Dieser Vertrag wurde am ${date(O.withdrawn)} widerrufen.</p>` : ''}
+          ${O.withdrawable ? `<div class="wdbox noprint"><p>Du hast als Privatperson 14 Tage Widerrufsrecht.</p><button class="btn ghost" id="wdOpen" style="border-color:var(--acc)">Vertrag widerrufen</button></div>` : ''}
+          ${!O.b2b ? `<div class="paper" style="border-top:0;gap:0;padding-block:14px">${belehrung()}</div>` : ''}
+          ${O.expired ? `<p class="lock">Dieses Angebot ist abgelaufen. Schreib mir kurz, dann schicke ich dir ein aktuelles.</p>` : ''}
+          <div class="act noprint">
+            <span>${accepted ? 'Angenommen' : O.status === 'abgelehnt' ? 'Nicht mehr gültig' : `Gültig bis ${date(O.validUntil)}`}</span>
+            <span class="row"><a class="btn ghost" href="${base}/pdf" download="Angebot-${esc(O.number)}.pdf">Als PDF herunterladen</a>${O.status === 'gesendet' && !O.expired ? '<button class="btn acc" id="accept">Angebot annehmen</button>' : ''}</span>
+          </div>
+          <p class="small noprint"><span>Diese Seite ist nur über deinen persönlichen Link erreichbar. <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></span></p>`;
+        const a = $('#accept');
+        if (a) a.onclick = accept;
+        const w = $('#wdOpen');
+        if (w) w.onclick = withdraw;
+      }
+      function accept() {
+        dlg.innerHTML = `<form class="sheet" method="dialog"><h2>Angebot annehmen</h2>
+          <p class="note">Angebot ${esc(O.number)}: ${esc(O.title)}</p>
+          <label>Dein Name<input name="name" required maxlength="120" autocomplete="name" value="${esc(O.client || '')}"></label>
+          <label class="check"><input type="checkbox" name="confirm" required> Ich nehme dieses Angebot verbindlich an.</label>
+          ${O.b2b ? '' : `<label class="check"><input type="checkbox" name="early"> <span>${esc(P.early)} <span class="soft">(freiwillig; ohne Häkchen fange ich nach 14 Tagen an)</span></span></label>${belehrung()}`}
+          <p class="error" hidden></p>
+          <div class="row"><button class="btn acc" value="ok">Verbindlich annehmen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div></form>`;
+        dlg.showModal();
+        const f = $<HTMLFormElement>('form', dlg);
+        f.onsubmit = async (e) => {
+          if ((e as SubmitEvent).submitter?.getAttribute('value') === 'x') return;
+          e.preventDefault();
+          const fd = new FormData(f);
+          const r = await fetch(base + '/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fd.get('name'), confirm: fd.get('confirm') === 'on', early: fd.get('early') === 'on' }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) { const er = $('.error', f); er.textContent = j.error || 'Das hat nicht geklappt.'; er.hidden = false; return; }
+          dlg.close();
+          load();
+        };
+      }
+      function withdraw() {
+        dlg.innerHTML = `<form class="sheet" method="dialog" novalidate><h2>Vertrag widerrufen</h2>
+          <label>Vertrag<input name="contract" readonly value="Angebot ${esc(O.number)}: ${esc(O.title)}"></label>
+          <label>Dein Name<input name="name" required maxlength="120" autocomplete="name" value="${esc(O.accepted_name || O.client || '')}"></label>
+          <label>E-Mail für die Eingangsbestätigung<input name="email" type="email" required maxlength="200" autocomplete="email" value="${esc(O.email || '')}"></label>
+          <label>Nachricht (freiwillig)<textarea name="note" rows="3" maxlength="2000"></textarea></label>
+          <p class="error" hidden></p>
+          <div class="row"><button class="btn acc" value="ok">Widerruf bestätigen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div></form>`;
+        dlg.showModal();
+        const f = $<HTMLFormElement>('form', dlg);
+        f.onsubmit = async (e) => {
+          if ((e as SubmitEvent).submitter?.getAttribute('value') === 'x') return;
+          e.preventDefault();
+          const er = $('.error', f);
+          if (!f.reportValidity()) return;
+          const fd = Object.fromEntries(new FormData(f));
+          const r = await fetch(base + '/widerruf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fd) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) { er.textContent = j.error || 'Das hat nicht geklappt.'; er.hidden = false; return; }
+          const at = new Date(j.at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'medium' });
+          f.innerHTML = `<h2>Widerruf eingegangen</h2><p class="ok wdone">Eingegangen am ${esc(at)} Uhr\nVertrag: ${esc(j.contract)}\n${j.mailed ? 'Eine Eingangsbestätigung ist unterwegs an ' + esc(fd.email) + '.' : 'Die Bestätigung per E-Mail schicke ich dir in Kürze. Mach dir gern einen Screenshot.'}</p><p class="note">Ob und in welchem Umfang der Widerruf wirksam ist, prüfe ich noch und melde mich.</p><div class="row"><button class="btn" value="x">Schließen</button></div>`;
+          dlg.addEventListener('close', () => load(), { once: true });
+        };
+      }
+      load();
+    </script>
+  </body>
+</html>

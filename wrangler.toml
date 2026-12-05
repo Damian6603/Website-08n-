@@ -29,7 +29,7 @@ binding = "ASSETS"
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
 # Nur das Formular läuft durch den Worker, alles andere kommt direkt als Datei.
-run_worker_first = ["/api/*", "/k/*"]
+run_worker_first = ["/api/*", "/k/*", "/angebot/*"]
 
 # Kundenportal: Datenbank und Dateien in einem Durable Object mit SQLite
 # (im kostenlosen Tarif enthalten, nichts im Dashboard anzulegen).

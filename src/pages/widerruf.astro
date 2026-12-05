@@ -1,0 +1,90 @@
+---
+/**
+ * Widerrufsbelehrung, Muster-Widerrufsformular und Widerrufsfunktion
+ * nach § 356a BGB („Vertrag widerrufen“ → „Widerruf bestätigen“).
+ * Text: src/config/widerruf.ts. Eingänge landen im Studio unter „Anfragen“.
+ */
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import { BELEHRUNG, FORMULAR } from '@/config/widerruf';
+---
+
+<LegalLayout title="Widerruf" draft={false}>
+  <p>
+    Diese Belehrung gilt für Verbraucher, also Privatpersonen. Wenn du als Unternehmen oder für deine
+    berufliche Tätigkeit bestellt hast, besteht kein gesetzliches Widerrufsrecht.
+  </p>
+
+  <div class="wd-box" id="widerrufen">
+    <p><strong>Du möchtest einen Vertrag widerrufen?</strong> Das geht direkt hier online.</p>
+    <button type="button" class="btn btn--accent" id="wdOpen">Vertrag widerrufen</button>
+    <form id="wdForm" hidden novalidate>
+      <label>Dein Name<input name="name" required maxlength="120" autocomplete="name" /></label>
+      <label>Welcher Vertrag? (z. B. Angebotsnummer AN-2026-001 oder kurze Beschreibung)<input name="contract" required maxlength="300" /></label>
+      <label>E-Mail für die Eingangsbestätigung<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+      <label>Nachricht (freiwillig)<textarea name="note" rows="3" maxlength="2000"></textarea></label>
+      <label class="wd-hp" aria-hidden="true">Fax<input name="fax" tabindex="-1" autocomplete="off" /></label>
+      <p class="wd-err" role="alert" hidden></p>
+      <button class="btn btn--accent" id="wdSend">Widerruf bestätigen</button>
+    </form>
+    <div id="wdDone" hidden role="status"></div>
+  </div>
+
+  {
+    BELEHRUNG.map((s, i) => (
+      <>
+        {i === 0 && <h2>Widerrufsbelehrung</h2>}
+        <h3>{s.h}</h3>
+        {s.p.map((p) => <p>{p}</p>)}
+      </>
+    ))
+  }
+
+  <h2>Muster-Widerrufsformular</h2>
+  {FORMULAR.map((p) => <p>{p}</p>)}
+</LegalLayout>
+
+<style is:global>
+  .wd-box { border: 2px solid var(--color-accent); padding: 20px; margin: 28px 0 36px; display: grid; gap: 14px; justify-items: start; }
+  .wd-box p { margin: 0; }
+  .wd-box form { display: grid; gap: 12px; width: 100%; max-width: 34em; }
+  .wd-box label { display: grid; gap: 4px; font-size: 15px; }
+  .wd-box input, .wd-box textarea { font: inherit; font-size: 16px; padding: 10px 12px; border: 1.5px solid currentColor; background: transparent; color: inherit; border-radius: 2px; width: 100%; }
+  .wd-box .wd-hp { position: absolute; left: -9999px; }
+  .wd-box .wd-err { color: #b42318; font-weight: 600; }
+  .wd-box #wdDone { white-space: pre-line; background: #e6f2ea; color: #14532d; padding: 14px 16px; width: 100%; }
+</style>
+
+<script>
+  const open = document.getElementById('wdOpen') as HTMLButtonElement;
+  const form = document.getElementById('wdForm') as HTMLFormElement;
+  const done = document.getElementById('wdDone') as HTMLElement;
+  const errEl = form.querySelector('.wd-err') as HTMLElement;
+  open.addEventListener('click', () => {
+    form.hidden = false;
+    open.hidden = true;
+    (form.querySelector('input') as HTMLInputElement).focus();
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errEl.hidden = true;
+    if (!form.reportValidity()) return;
+    const fd = Object.fromEntries(new FormData(form));
+    const btn = document.getElementById('wdSend') as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/widerruf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fd) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Das hat nicht geklappt.');
+      const at = new Date(j.at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'medium' });
+      form.hidden = true;
+      done.hidden = false;
+      done.textContent = `Dein Widerruf ist eingegangen am ${at} Uhr.\nVertrag: ${j.contract}\n` +
+        (j.mailed ? `Eine Eingangsbestätigung ist unterwegs an ${fd.email}.` : `Die Bestätigung per E-Mail schicke ich dir in Kürze. Mach dir gern einen Screenshot dieser Meldung.`) +
+        `\nOb und in welchem Umfang der Widerruf wirksam ist, prüfe ich noch und melde mich.`;
+    } catch (x) {
+      errEl.textContent = (x as Error).message || 'Das hat nicht geklappt. Schreib mir bitte per E-Mail.';
+      errEl.hidden = false;
+      btn.disabled = false;
+    }
+  });
+</script>

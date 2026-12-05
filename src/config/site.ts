@@ -99,6 +99,7 @@ export const footerLinks: { title: string; items: { label: string; href: string 
 export const legalNavigation: { label: string; href: string }[] = [
   { label: 'Impressum', href: '/impressum' },
   { label: 'Datenschutz', href: '/datenschutz' },
+  { label: 'Vertrag widerrufen', href: '/widerruf' },
 ];
 
 /* -------------------------------------------------------------------------- */

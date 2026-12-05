@@ -56,7 +56,7 @@ const socialLinks = social.filter((s) => s.url);
       <a href="/" class="home" aria-label={`${brand.name}, zur Startseite`}><Wordmark /></a>
       <p class="copy">© {year} {person.name} · {person.address?.city ?? person.place}</p>
       <ul role="list" class="legal">
-        {legalNavigation.map((item) => <li><a class="link-quiet" href={item.href}>{item.label}</a></li>)}
+        {legalNavigation.map((item) => <li><a class:list={['link-quiet', { wd: item.href === '/widerruf' }]} href={item.href}>{item.label}</a></li>)}
       </ul>
     </div>
   </div>
@@ -68,6 +68,12 @@ const socialLinks = social.filter((s) => s.url);
     color: var(--color-invert-fg);
     padding-block: var(--space-8) var(--space-5);
     margin-top: var(--space-section);
+  }
+  /* Widerrufsfunktion (§ 356a BGB): hervorgehoben, nicht nur ein schlichter Textlink */
+  .footer .legal a.wd {
+    border: 1.5px solid var(--color-accent);
+    padding: 0.15em 0.6em;
+    border-radius: 2px;
   }
   .footer a:focus-visible {
     outline-color: var(--color-accent);

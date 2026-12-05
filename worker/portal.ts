@@ -10,8 +10,9 @@
  * in wrangler.toml ist nur dessen Hash). Danach gilt nur noch das Passwort.
  */
 import { DurableObject } from 'cloudflare:workers';
+import { catalog, totals, offerPdf, offerMail, acceptMail, withdrawalMail, fmtDateTime, sendMail, mailReady, base64, validUntil, UNITS, VAT_RATE, SMALL_BUSINESS, type Offer, type MailEnv } from './offers';
 
-export interface PortalEnv {
+export interface PortalEnv extends MailEnv {
   SETUP_CODE_SHA256?: string;
 }
 
@@ -92,6 +93,21 @@ export class Portal extends DurableObject<PortalEnv> {
     `);
     // v2: Dateien können auch Links auf externen Speicher sein (Drive, Dropbox …)
     if (!this.all('PRAGMA table_info(files)').some((c) => c.name === 'url')) this.sql.exec('ALTER TABLE files ADD COLUMN url TEXT');
+    // v3: Anfragen aus dem Kontaktformular und Angebote
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS inquiries (
+        id TEXT PRIMARY KEY, created INTEGER, status TEXT DEFAULT 'neu', name TEXT, email TEXT, company TEXT,
+        site TEXT, topic TEXT, areas TEXT, paket TEXT, paket_slug TEXT, budget TEXT, start TEXT, message TEXT, mailed INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS offers (
+        id TEXT PRIMARY KEY, code TEXT UNIQUE, number TEXT, inquiry TEXT, project TEXT, client TEXT, company TEXT,
+        email TEXT, address TEXT, title TEXT, intro TEXT, terms TEXT, items TEXT DEFAULT '[]', discount REAL DEFAULT 0,
+        valid_days INTEGER DEFAULT 30, status TEXT DEFAULT 'entwurf', created INTEGER, updated INTEGER, sent INTEGER,
+        emailed INTEGER DEFAULT 0, accepted INTEGER, accepted_name TEXT, viewed INTEGER);
+    `);
+    // v4: Privat- oder Geschäftskunde, früher Leistungsbeginn, Widerruf (§ 356a BGB)
+    const oc = this.all('PRAGMA table_info(offers)').map((c) => c.name);
+    for (const [c, t] of [['b2b', 'INTEGER DEFAULT 0'], ['early_start', 'INTEGER DEFAULT 0'], ['withdrawn', 'INTEGER'], ['withdrawn_name', 'TEXT'], ['withdrawn_email', 'TEXT']])
+      if (!oc.includes(c)) this.sql.exec(`ALTER TABLE offers ADD COLUMN ${c} ${t}`);
   }
 
   /* ---------- Hilfen ------------------------------------------------------ */
@@ -234,9 +250,13 @@ export class Portal extends DurableObject<PortalEnv> {
       return json({
         used,
         templates: TEMPLATES,
+        newInquiries: this.one("SELECT COUNT(*) AS n FROM inquiries WHERE status='neu'")?.n ?? 0,
+        openOffers: this.one("SELECT COUNT(*) AS n FROM offers WHERE status IN ('entwurf','gesendet')")?.n ?? 0,
+        mail: mailReady(this.env),
         projects: rows.map((r) => ({ ...this.project(r), waiting: this.waiting(r) })),
       });
     }
+    if (res === 'inquiries' || res === 'offers') return this.sales(req, res, id, sub);
     if (res === 'files' && id && m === 'GET') {
       const f = this.one('SELECT * FROM files WHERE id=?', id);
       if (f?.kind === 'link') return Response.redirect(f.url, 302);
@@ -458,12 +478,278 @@ export class Portal extends DurableObject<PortalEnv> {
     return err(404, 'Unbekannt');
   }
 
+
+  /* ---------- Anfragen und Angebote --------------------------------------- */
+  async storeInquiry(req: Request) {
+    const b = (await req.json().catch(() => ({}))) as Row;
+    const id = rand(8);
+    this.sql.exec(
+      'INSERT INTO inquiries (id, created, name, email, company, site, topic, areas, paket, paket_slug, budget, start, message, mailed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      id, Date.now(), clean(b.name, 120), clean(b.email, 200), clean(b.company, 160), clean(b.site, 200), clean(b.topic, 80),
+      clean(b.areas, 300), clean(b.paket, 200), clean(b.paketSlug, 120), clean(b.budget, 80), clean(b.start, 120), clean(b.message, 5000), b.mailed ? 1 : 0,
+    );
+    return json({ id });
+  }
+  offerRow(r: Row): Offer {
+    return { ...r, items: JSON.parse(r.items || '[]'), totals: undefined } as Offer;
+  }
+  offerOut(r: Row) {
+    const o = this.offerRow(r);
+    return { ...o, totals: totals(o), validUntil: validUntil(o), link: `/angebot/${o.code}` };
+  }
+  nextNumber() {
+    const y = new Date().getFullYear();
+    const key = `offer-seq-${y}`;
+    const n = Number(this.one('SELECT v FROM meta WHERE k=?', key)?.v ?? 0) + 1;
+    this.sql.exec('INSERT OR REPLACE INTO meta VALUES (?, ?)', key, String(n));
+    return `AN-${y}-${String(n).padStart(3, '0')}`;
+  }
+  cleanItems(v: unknown) {
+    if (!Array.isArray(v)) return [];
+    return v.slice(0, 60).map((i: Row) => ({
+      title: clean(i.title, 200),
+      desc: clean(i.desc, 1500),
+      qty: Math.max(0, Math.min(9999, Math.round(Number(String(i.qty).replace(',', '.')) * 100) / 100 || 0)),
+      unit: UNITS.includes(i.unit) ? i.unit : 'pauschal',
+      price: Math.max(-10_000_000, Math.min(100_000_000, Math.round(Number(i.price) || 0))),
+    })).filter((i) => i.title);
+  }
+
+  async sales(req: Request, res: string, id?: string, sub?: string) {
+    const m = req.method;
+    const origin = new URL(req.url).origin;
+    if (res === 'inquiries') {
+      if (!id && m === 'GET') {
+        const rows = this.all('SELECT * FROM inquiries ORDER BY created DESC LIMIT 300');
+        const offers = this.all('SELECT id, inquiry, number, status FROM offers WHERE inquiry IS NOT NULL');
+        return json({ inquiries: rows.map((r) => ({ ...r, offers: offers.filter((o) => o.inquiry === r.id) })) });
+      }
+      if (id && m === 'PATCH') {
+        const b = (await req.json().catch(() => ({}))) as Row;
+        if (['neu', 'gelesen', 'erledigt'].includes(b.status)) this.sql.exec('UPDATE inquiries SET status=? WHERE id=?', b.status, id);
+        return json({ ok: true });
+      }
+      if (id && m === 'DELETE') {
+        this.sql.exec('DELETE FROM inquiries WHERE id=?', id);
+        return json({ ok: true });
+      }
+      return err(405, 'Nicht erlaubt');
+    }
+
+    // Angebote
+    if (!id) {
+      if (m === 'GET') {
+        return json({
+          offers: this.all('SELECT * FROM offers ORDER BY updated DESC LIMIT 300').map((r) => this.offerOut(r)),
+          catalog: catalog(),
+          units: UNITS,
+          vatRate: VAT_RATE,
+          smallBusiness: SMALL_BUSINESS,
+          mail: mailReady(this.env),
+        });
+      }
+      if (m !== 'POST') return err(405, 'Nicht erlaubt');
+      const b = (await req.json().catch(() => ({}))) as Row;
+      const inq = b.inquiry ? this.one('SELECT * FROM inquiries WHERE id=?', b.inquiry) : undefined;
+      const src = b.from ? this.one('SELECT * FROM offers WHERE id=?', b.from) : undefined;
+      const oid = rand(8);
+      const now = Date.now();
+      let items: unknown[] = [];
+      if (src) items = JSON.parse(src.items);
+      else if (inq?.paket_slug) {
+        const c = catalog().find((x) => x.slug === inq.paket_slug);
+        if (c) items = [{ title: c.title, desc: c.desc, qty: c.unit === 'Monat' ? 3 : 1, unit: c.unit, price: c.price }];
+      }
+      const title = src?.title ?? (inq ? (inq.paket ? inq.paket.replace(/\s*\(.*\)$/, '').replace(' · ', ': ') : inq.areas || 'Dein Projekt') : 'Neues Angebot');
+      this.sql.exec(
+        'INSERT INTO offers (id, code, inquiry, client, company, email, address, title, intro, terms, items, discount, valid_days, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        oid, linkCode(), src?.inquiry ?? inq?.id ?? null, src?.client ?? inq?.name ?? '', src?.company ?? inq?.company ?? '', src?.email ?? inq?.email ?? '',
+        src?.address ?? '', title, src?.intro ?? (inq ? 'danke für deine Anfrage. Wie besprochen, hier mein Angebot:' : ''), src?.terms ?? '',
+        JSON.stringify(items), src?.discount ?? 0, src?.valid_days ?? 30, now, now,
+      );
+      if (src?.b2b) this.sql.exec('UPDATE offers SET b2b=1 WHERE id=?', oid);
+      if (inq && inq.status === 'neu') this.sql.exec("UPDATE inquiries SET status='gelesen' WHERE id=?", inq.id);
+      return json({ id: oid });
+    }
+    const r = this.one('SELECT * FROM offers WHERE id=?', id);
+    if (!r) return err(404, 'Angebot nicht gefunden');
+
+    if (!sub) {
+      if (m === 'GET') return json(this.offerOut(r));
+      if (m === 'DELETE') {
+        this.sql.exec('DELETE FROM offers WHERE id=?', id);
+        return json({ ok: true });
+      }
+      if (m === 'PATCH') {
+        const b = (await req.json().catch(() => ({}))) as Row;
+        if (r.status !== 'entwurf') {
+          if (['gesendet', 'angenommen', 'abgelehnt', 'widerrufen'].includes(b.status)) {
+            this.sql.exec('UPDATE offers SET status=?, updated=? WHERE id=?', b.status, Date.now(), id);
+            return json({ ok: true });
+          }
+          return err(400, 'Ein verschicktes Angebot kann nicht mehr geändert werden. Erstelle eine neue Version.');
+        }
+        for (const k of ['client', 'company', 'email', 'title'] as const) if (typeof b[k] === 'string') this.sql.exec(`UPDATE offers SET ${k}=? WHERE id=?`, clean(b[k], 200), id);
+        for (const k of ['address', 'intro', 'terms'] as const) if (typeof b[k] === 'string') this.sql.exec(`UPDATE offers SET ${k}=? WHERE id=?`, clean(b[k], 3000), id);
+        if (b.items) this.sql.exec('UPDATE offers SET items=? WHERE id=?', JSON.stringify(this.cleanItems(b.items)), id);
+        if (b.b2b !== undefined) this.sql.exec('UPDATE offers SET b2b=? WHERE id=?', b.b2b ? 1 : 0, id);
+        if (b.discount !== undefined) this.sql.exec('UPDATE offers SET discount=? WHERE id=?', Math.max(0, Math.min(100, Number(String(b.discount).replace(',', '.')) || 0)), id);
+        if (b.valid_days !== undefined) this.sql.exec('UPDATE offers SET valid_days=? WHERE id=?', Math.max(1, Math.min(365, Math.round(Number(b.valid_days)) || 30)), id);
+        this.sql.exec('UPDATE offers SET updated=? WHERE id=?', Date.now(), id);
+        return json(this.offerOut(this.one('SELECT * FROM offers WHERE id=?', id)!));
+      }
+      return err(405, 'Nicht erlaubt');
+    }
+    if (sub === 'pdf' && m === 'GET') return this.pdfResponse(r);
+    if (sub === 'send' && m === 'POST') {
+      const b = (await req.json().catch(() => ({}))) as Row;
+      const o = this.offerRow(r);
+      if (r.status === 'entwurf') {
+        if (!o.items.length) return err(400, 'Das Angebot hat noch keine Positionen.');
+        if (!o.client && !o.company) return err(400, 'Bitte trag den Namen des Kunden ein.');
+        const number = r.number || this.nextNumber();
+        this.sql.exec("UPDATE offers SET status='gesendet', number=?, sent=?, updated=? WHERE id=?", number, Date.now(), Date.now(), id);
+      }
+      const fresh = this.offerRow(this.one('SELECT * FROM offers WHERE id=?', id)!);
+      let mail = { ok: false, error: '' as string | undefined };
+      if (b.email !== false && fresh.email) {
+        const msg = offerMail(fresh, `${origin}/angebot/${fresh.code}`, clean(b.message, 3000));
+        mail = await sendMail(this.env, {
+          to: [fresh.email],
+          bcc: this.env.CONTACT_TO ? this.env.CONTACT_TO.split(',').map((x) => x.trim()) : undefined,
+          reply_to: this.env.CONTACT_TO?.split(',')[0]?.trim(),
+          ...msg,
+          attachments: [{ filename: `Angebot-${fresh.number}.pdf`, content: base64(offerPdf(fresh)) }],
+        });
+        if (mail.ok) this.sql.exec('UPDATE offers SET emailed=? WHERE id=?', Date.now(), id);
+      } else if (b.email !== false) mail.error = 'Keine E-Mail-Adresse eingetragen.';
+      if (fresh.inquiry) this.sql.exec("UPDATE inquiries SET status='erledigt' WHERE id=?", fresh.inquiry);
+      return json({ ok: true, emailed: mail.ok, mailError: mail.ok ? null : mail.error, offer: this.offerOut(this.one('SELECT * FROM offers WHERE id=?', id)!) });
+    }
+    if (sub === 'project' && m === 'POST') {
+      if (r.project && this.one('SELECT id FROM projects WHERE id=?', r.project)) return json({ id: r.project });
+      const pid = rand(8);
+      const now = Date.now();
+      const steps = TEMPLATES.anderes;
+      this.sql.exec(
+        'INSERT INTO projects (id, code, client, email, title, type, steps, created, updated, expires) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        pid, linkCode(), clean(r.company || r.client, 120), clean(r.email, 160), clean(r.title, 160), 'anderes', JSON.stringify(steps), now, now, now + LINK_DAYS * DAY,
+      );
+      this.log(pid, 'studio', `Projekt aus Angebot ${r.number} angelegt`);
+      this.sql.exec('UPDATE offers SET project=? WHERE id=?', pid, id);
+      return json({ id: pid });
+    }
+    return err(404, 'Unbekannt');
+  }
+
+  pdfResponse(r: Row) {
+    const o = this.offerRow(r);
+    return new Response(offerPdf(o), {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `inline; filename="Angebot-${o.number || 'Entwurf'}.pdf"`,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  /** Widerrufsbutton nur bei Privatkunden, ab Annahme 14 Tage lang (großzügig: plus 1 Tag). */
+  withdrawable(r: Row) {
+    return !r.b2b && r.status === 'angenommen' && !!r.accepted && Date.now() < r.accepted + 15 * DAY;
+  }
+
+  /** Widerruf über die Online-Funktion (§ 356a BGB): speichern, Eingang bestätigen, Damian informieren. */
+  async storeWithdrawal(req: Request, b: Row, r: Row | undefined) {
+    if (clean(b.fax)) return json({ ok: true, at: Date.now() }); // Honeypot
+    const name = clean(b.name, 120);
+    const email = clean(b.email, 200);
+    const contract = r ? `Angebot ${r.number}: ${r.title}` : clean(b.contract, 300);
+    const note = clean(b.note, 2000);
+    if (!name) return err(400, 'Bitte trag deinen Namen ein.');
+    if (!contract) return err(400, 'Bitte gib an, welchen Vertrag du widerrufen möchtest (z. B. die Angebotsnummer).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(400, 'Bitte gib eine E-Mail-Adresse an, an die ich die Eingangsbestätigung schicken kann.');
+    const at = Date.now();
+    if (r && r.status === 'angenommen') this.sql.exec("UPDATE offers SET status='widerrufen', withdrawn=?, withdrawn_name=?, withdrawn_email=?, updated=? WHERE id=?", at, name, email, at, r.id);
+    this.sql.exec(
+      'INSERT INTO inquiries (id, created, status, name, email, topic, message) VALUES (?,?,?,?,?,?,?)',
+      rand(8), at, 'neu', name, email, 'Widerruf', `WIDERRUF eingegangen am ${fmtDateTime(at)}\nVertrag: ${contract}${r ? '' : ' (nicht automatisch zugeordnet)'}${note ? '\n\n' + note : ''}`,
+    );
+    const conf = withdrawalMail(name, contract, at, note);
+    const sent = await sendMail(this.env, { to: [email], reply_to: this.env.CONTACT_TO?.split(',')[0]?.trim(), ...conf });
+    if (this.env.CONTACT_TO) {
+      await sendMail(this.env, {
+        to: this.env.CONTACT_TO.split(',').map((x) => x.trim()),
+        subject: `Widerruf eingegangen: ${contract}`.slice(0, 200),
+        text: `${name} (${email}) hat am ${fmtDateTime(at)} den Widerruf erklärt.\nVertrag: ${contract}${note ? '\n\nNachricht:\n' + note : ''}\n\nDer Kunde hat ${sent.ok ? 'automatisch' : 'NICHT automatisch (Mailversand fehlgeschlagen)'} eine Eingangsbestätigung bekommen.`,
+      });
+    }
+    return json({ ok: true, at, contract, mailed: sent.ok });
+  }
+
+  async publicOffer(req: Request, parts: string[]) {
+    const [code, sub] = parts;
+    const r = code ? this.one("SELECT * FROM offers WHERE code=? AND status != 'entwurf'", code) : undefined;
+    if (!r) return err(404, 'Dieses Angebot gibt es nicht (mehr).');
+    if (!sub && req.method === 'GET') {
+      if (!r.viewed) this.sql.exec('UPDATE offers SET viewed=? WHERE id=?', Date.now(), r.id);
+      const o = this.offerOut(r);
+      const { id, inquiry, project, emailed, viewed, withdrawn_email, ...pub } = o as Row;
+      void id; void inquiry; void project; void emailed; void viewed; void withdrawn_email;
+      return json({ ...pub, vatRate: VAT_RATE, smallBusiness: SMALL_BUSINESS, expired: validUntil(o) < Date.now() && r.status === 'gesendet', withdrawable: this.withdrawable(r) });
+    }
+    if (sub === 'pdf' && req.method === 'GET') return this.pdfResponse(r);
+    if (sub === 'accept' && req.method === 'POST') {
+      if (r.status !== 'gesendet') return err(400, r.status === 'angenommen' ? 'Das Angebot ist schon angenommen.' : 'Das Angebot kann nicht mehr angenommen werden.');
+      if (validUntil(this.offerRow(r)) < Date.now()) return err(400, 'Das Angebot ist abgelaufen. Schreib mir kurz, dann schicke ich dir ein neues.');
+      const b = (await req.json().catch(() => ({}))) as Row;
+      const name = clean(b.name, 120);
+      if (!name) return err(400, 'Bitte trag deinen Namen ein.');
+      if (b.confirm !== true) return err(400, 'Bitte bestätige, dass du das Angebot annimmst.');
+      const early = !r.b2b && b.early === true ? 1 : 0;
+      this.sql.exec("UPDATE offers SET status='angenommen', accepted=?, accepted_name=?, early_start=?, updated=? WHERE id=?", Date.now(), name, early, Date.now(), r.id);
+      const origin = new URL(req.url).origin;
+      const fresh = this.offerRow(this.one('SELECT * FROM offers WHERE id=?', r.id)!);
+      if (this.env.CONTACT_TO) {
+        await sendMail(this.env, {
+          to: this.env.CONTACT_TO.split(',').map((x) => x.trim()),
+          subject: `Angebot ${r.number} angenommen: ${r.title}`,
+          text: `${name} hat das Angebot ${r.number} („${r.title}“) für ${r.company || r.client} angenommen.${r.b2b ? '' : early ? '\n\nDer Kunde möchte, dass du vor Ablauf der 14-tägigen Widerrufsfrist anfängst.' : '\n\nPrivatkunde ohne Wunsch auf frühen Start: Bitte erst nach Ablauf der 14-tägigen Widerrufsfrist mit der Arbeit beginnen.'}\n\nIm Studio: ${origin}/studio`,
+        });
+      }
+      // Vertragsbestätigung an den Kunden, mit PDF (darin bei Privatkunden auch die Widerrufsbelehrung)
+      if (fresh.email) {
+        await sendMail(this.env, {
+          to: [fresh.email],
+          reply_to: this.env.CONTACT_TO?.split(',')[0]?.trim(),
+          ...acceptMail(fresh, `${origin}/angebot/${fresh.code}`),
+          attachments: [{ filename: `Angebot-${fresh.number}.pdf`, content: base64(offerPdf(fresh)) }],
+        });
+      }
+      return json({ ok: true });
+    }
+    if (sub === 'widerruf' && req.method === 'POST') {
+      const b = (await req.json().catch(() => ({}))) as Row;
+      return this.storeWithdrawal(req, b, r);
+    }
+    return err(404, 'Unbekannt');
+  }
+
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
     const parts = url.pathname.split('/').filter(Boolean); // api, studio|k, ...
     try {
       if (parts[1] === 'studio') return await this.studio(req, parts.slice(2));
       if (parts[1] === 'k') return await this.client(req, parts.slice(2));
+      if (parts[1] === 'angebot') return await this.publicOffer(req, parts.slice(2));
+      if (parts[1] === 'internal' && parts[2] === 'inquiry' && req.method === 'POST') return await this.storeInquiry(req);
+      if (parts[1] === 'widerruf' && !parts[2] && req.method === 'POST') {
+        const b = (await req.json().catch(() => ({}))) as Row;
+        const nr = clean(b.contract, 200);
+        const m = /AN-\d{4}-\d{3,}/i.exec(nr);
+        const r = m ? this.one("SELECT * FROM offers WHERE upper(number)=? AND status IN ('angenommen','widerrufen')", m[0].toUpperCase()) : undefined;
+        return await this.storeWithdrawal(req, b, r);
+      }
     } catch (e) {
       console.error(e);
       return err(500, 'Da ist etwas schiefgelaufen.');

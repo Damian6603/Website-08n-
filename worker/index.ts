@@ -15,6 +15,7 @@ interface Env {
   CONTACT_FROM?: string;
   TURNSTILE_SECRET?: string;
   SETUP_CODE_SHA256?: string;
+  OFFER_FROM?: string;
   PORTAL: DurableObjectNamespace<Portal>;
 }
 
@@ -22,16 +23,17 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/contact') {
-      if (request.method === 'POST') return onRequestPost({ request, env });
+      if (request.method === 'POST') return onRequestPost({ request, env: { ...env, PORTAL: env.PORTAL.get(env.PORTAL.idFromName('main')) } });
       return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
     }
     // Kundenportal: Studio und Kundenlinks laufen über das Durable Object
-    if (pathname.startsWith('/api/studio/') || pathname.startsWith('/api/k/')) {
+    if (pathname.startsWith('/api/studio/') || pathname.startsWith('/api/k/') || pathname.startsWith('/api/angebot/') || pathname === '/api/widerruf') {
       return env.PORTAL.get(env.PORTAL.idFromName('main')).fetch(request);
     }
     // Kundenlink damian-demsky.de/k/abcd-… zeigt die Kundenseite
-    if (pathname.startsWith('/k/')) {
-      const res = await env.ASSETS.fetch(new Request(new URL('/kunde', request.url), request));
+    if (pathname.startsWith('/k/') || pathname.startsWith('/angebot/')) {
+      const page = pathname.startsWith('/k/') ? '/kunde' : '/angebot';
+      const res = await env.ASSETS.fetch(new Request(new URL(page, request.url), request));
       const out = new Response(res.body, res);
       out.headers.set('X-Robots-Tag', 'noindex, nofollow');
       out.headers.set('Referrer-Policy', 'no-referrer');

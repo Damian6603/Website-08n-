@@ -43,6 +43,30 @@ import '@/styles/portal.css';
       .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
       .form .full { grid-column: 1 / -1; }
       .tabs { display: none; }
+      .modes { display: inline-flex; background: var(--stone); border-radius: 999px; padding: 3px; gap: 2px; }
+      .modes button { border: 0; background: none; padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+      .modes button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+      .badge { background: var(--acc); color: #171717; border-radius: 999px; font: 600 11px 'IBM Plex Mono', monospace; padding: 1px 7px; }
+      .back { display: none; }
+      .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 15px; margin: 0; }
+      .kv dt { color: var(--soft); }
+      .kv dd { margin: 0; overflow-wrap: anywhere; }
+      .msgbox { white-space: pre-line; background: var(--stone); border-radius: 4px; padding: 14px 16px; }
+      .pos { display: grid; grid-template-columns: minmax(0, 1fr) 80px 120px 130px 44px; gap: 8px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+      .pos:first-child { border-top: 0; }
+      .pos .tt { display: grid; gap: 6px; }
+      .pos textarea { font-size: 14px; }
+      .pos .tot { text-align: right; padding-top: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .poshead { display: grid; grid-template-columns: minmax(0, 1fr) 80px 120px 130px 44px; gap: 8px; font-size: 13px; color: var(--soft); }
+      .sums { justify-self: end; width: min(340px, 100%); display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+      .sums .r { display: flex; justify-content: space-between; gap: 12px; }
+      .sums .big { font-weight: 750; font-size: 19px; border-top: 1.5px solid var(--ink); padding-top: 6px; }
+      .cat { display: grid; gap: 6px; max-height: 60svh; overflow: auto; }
+      .cat button { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 4px; padding: 10px 12px; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+      .cat button:hover { border-color: var(--ink); }
+      .cat small { grid-column: 1 / -1; color: var(--soft); }
+      .cat h3 { margin-top: 8px; font-size: 14px; color: var(--soft); }
+      .saved { font-size: 13px; color: var(--soft); }
       .link { font-family: 'IBM Plex Mono', monospace; font-size: 14px; overflow-wrap: anywhere; background: var(--stone); padding: 10px 12px; border-radius: 4px; }
       @media (max-width: 820px) {
         .dash { grid-template-columns: minmax(0, 1fr); }
@@ -53,12 +77,24 @@ import '@/styles/portal.css';
         .tabs button[aria-pressed='true'] { color: #c2390f; }
         .tabs i { font-style: normal; font-size: 20px; line-height: 1; }
         .form { grid-template-columns: minmax(0, 1fr); }
+        .modes { display: none; }
+        .back { display: inline-flex; justify-self: start; }
+        .pos { grid-template-columns: 70px minmax(0, 1fr) 44px; }
+        .pos .tt { grid-column: 1 / -1; }
+        .pos .tot { grid-column: 1 / 3; text-align: left; padding-top: 0; }
+        .pos .pr { grid-column: 2; }
+        .poshead { display: none; }
       }
     </style>
   </head>
   <body>
     <header class="top wrap">
       <a class="logo" href="/studio">NullAchtNö<span>.</span> <small>Studio</small></a>
+      <nav class="modes" id="modes" hidden aria-label="Bereiche">
+        <button type="button" data-mode="proj">Projekte</button>
+        <button type="button" data-mode="inq">Anfragen <span class="badge" id="inqBadge" hidden></span></button>
+        <button type="button" data-mode="off">Angebote</button>
+      </nav>
       <div class="row" id="topActions" hidden>
         <button class="btn acc" id="newBtn" type="button">+ Neues Projekt</button>
       </div>
@@ -74,7 +110,7 @@ import '@/styles/portal.css';
       const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
       const app = $('#app'), tabs = $('#tabs'), dlg = $<HTMLDialogElement>('#dlg');
       const TYPE_L: Any = { foto: 'Fotoshooting', design: 'Design', branding: 'Branding', video: 'Video', anderes: 'Anderes' };
-      const S: Any = { tab: 'list', sel: null, editSteps: false, data: null, proj: null };
+      const S: Any = { mode: 'proj', tab: 'list', sel: null, editSteps: false, data: null, proj: null, inq: null, off: null, selInq: null, selOff: null };
 
       const toast = (t: string) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
       const mb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
@@ -140,8 +176,28 @@ import '@/styles/portal.css';
       };
       const linkOf = (p: Any) => `${location.origin}/k/${p.code}`;
 
-      function render() {
+      function chrome() {
         $('#topActions').hidden = false;
+        $('#modes').hidden = false;
+        $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
+        const n = S.data?.newInquiries ?? 0;
+        const bd = $('#inqBadge'); bd.hidden = !n; bd.textContent = String(n);
+        const nb = $('#newBtn');
+        nb.hidden = S.mode === 'inq';
+        nb.textContent = S.mode === 'off' ? '+ Neues Angebot' : '+ Neues Projekt';
+        tabs.hidden = false;
+        tabs.innerHTML = [['proj', '▤', 'Projekte'], ['inq', '✉', 'Anfragen' + (n ? ` (${n})` : '')], ['off', '€', 'Angebote']].map(([k, i, l]) => `<button type="button" data-mtab="${k}" aria-pressed="${S.mode === k}"><i>${i}</i>${l}</button>`).join('');
+        $$('[data-mtab]', tabs).forEach((b) => (b.onclick = () => switchMode(b.dataset.mtab!)));
+      }
+      async function switchMode(m: string) {
+        S.mode = m; S.tab = 'list'; S.editSteps = false;
+        if (m === 'inq') await loadInq(); else if (m === 'off') await loadOff(); else render();
+        scrollTo(0, 0);
+      }
+      function render() {
+        chrome();
+        if (S.mode === 'inq') return renderInq();
+        if (S.mode === 'off') return renderOff();
         const d = S.data, p = S.proj;
         const act = d.projects.filter((x: Any) => !x.archived);
         const wait = act.filter((x: Any) => x.waiting && x.step < x.steps.length - 1).length;
@@ -155,10 +211,8 @@ import '@/styles/portal.css';
             <p class="note">Speicher belegt: ${mb(d.used)} von etwa 5 GB</p>
             <div class="row"><button class="btn ghost" id="pwBtn">Passwort ändern</button><button class="btn ghost" id="outBtn">Abmelden</button></div>
           </aside>
-          <section class="main">${p ? projView(p) : '<div class="empty"><p class="note">Wähle links ein Projekt oder leg ein neues an.</p></div>'}</section>
+          <section class="main"><button class="btn ghost back" data-back>← Alle Projekte</button>${p ? projView(p) : '<div class="empty"><p class="note">Wähle links ein Projekt oder leg ein neues an.</p></div>'}</section>
         </div>`;
-        tabs.hidden = false;
-        tabs.innerHTML = [['list', '▤', 'Projekte'], ['proj', '◉', 'Projekt'], ['new', '+', 'Neu']].map(([k, i, l]) => `<button type="button" data-tab="${k}" aria-pressed="${S.tab === k}"><i>${i}</i>${l}</button>`).join('');
         bind();
       }
 
@@ -212,7 +266,7 @@ import '@/styles/portal.css';
       function bind() {
         const p = S.proj;
         $$('[data-sel]').forEach((b) => (b.onclick = async () => { S.sel = b.dataset.sel; S.tab = 'proj'; S.editSteps = false; S.proj = await api('projects/' + S.sel).catch(fail); render(); scrollTo(0, 0); }));
-        $$('[data-tab]', tabs).forEach((b) => (b.onclick = () => { if (b.dataset.tab === 'new') return newProject(); S.tab = b.dataset.tab; render(); }));
+        $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); scrollTo(0, 0); }));
         $$('[data-new]').forEach((b) => (b.onclick = newProject));
         $('#outBtn').onclick = async () => { await send('auth/logout', 'POST').catch(() => {}); boot(); };
         $('#pwBtn').onclick = changePw;
@@ -353,8 +407,228 @@ import '@/styles/portal.css';
           <div class="row"><button class="btn" value="ok">Ändern</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
           async (f) => { await send('auth/password', 'POST', { password: new FormData(f).get('password') }); toast('Passwort geändert'); });
       }
-      $('#newBtn').onclick = newProject;
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data && !S.editSteps && !dlg.open) load(); });
+      $('#newBtn').onclick = () => (S.mode === 'off' ? newOffer() : newProject());
+      $$('[data-mode]').forEach((b) => (b.onclick = () => switchMode(b.dataset.mode!)));
+      /* ---------- Anfragen ---------- */
+      const eur = (c: number) => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+      const toCents = (v: string) => Math.round(Number(String(v).replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) * 100) || 0;
+      const money = (c: number) => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const INQ_ST: Any = { neu: ['wait', 'neu'], gelesen: ['', 'gelesen'], erledigt: ['done', 'erledigt'] };
+      const OFF_ST: Any = { entwurf: ['', 'Entwurf'], gesendet: ['wait', 'verschickt'], angenommen: ['done', 'angenommen'], abgelehnt: ['', 'abgelehnt'], widerrufen: ['', 'widerrufen'] };
+
+      async function loadInq() {
+        try {
+          S.data = await api('overview');
+          S.inq = (await api('inquiries')).inquiries;
+          if (!S.inq.some((x: Any) => x.id === S.selInq)) S.selInq = S.inq[0]?.id ?? null;
+          render();
+        } catch (e) { fail(e); }
+      }
+      function renderInq() {
+        const list = S.inq || [];
+        const q = list.find((x: Any) => x.id === S.selInq);
+        app.innerHTML = `<div class="dash wrap" data-tab="${S.tab}">
+          <aside class="side"><h1>Anfragen</h1>
+            <p class="note">Alles, was über das Kontaktformular reinkommt. Die Mail bekommst du weiterhin zusätzlich.</p>
+            ${list.length ? `<div class="list">${list.map((x: Any) => `<button class="item" data-inq="${x.id}" aria-current="${x.id === S.selInq}"><span class="t">${esc(x.company || x.name)}</span><span class="chip ${INQ_ST[x.status]?.[0] ?? ''}">${INQ_ST[x.status]?.[1] ?? esc(x.status)}</span><span class="c">${esc(x.paket ? x.paket.replace(/\s*\(.*\)$/, '') : x.areas || x.topic || 'Allgemein')} · ${new Date(x.created).toLocaleDateString('de-DE')}</span></button>`).join('')}</div>`
+              : '<div class="empty"><p class="note">Noch keine Anfragen. Sobald jemand das Kontaktformular abschickt, steht die Anfrage hier.</p></div>'}
+          </aside>
+          <section class="main"><button class="btn ghost back" data-back>← Alle Anfragen</button>${q ? inqView(q) : ''}</section></div>`;
+        $$('[data-inq]').forEach((b) => (b.onclick = async () => {
+          S.selInq = b.dataset.inq; S.tab = 'proj';
+          const x = S.inq.find((i: Any) => i.id === S.selInq);
+          if (x?.status === 'neu') { x.status = 'gelesen'; send('inquiries/' + x.id, 'PATCH', { status: 'gelesen' }).then(() => api('overview')).then((d) => { S.data = d; chrome(); }).catch(() => {}); }
+          render(); scrollTo(0, 0);
+        }));
+        $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); }));
+        if (!q) return;
+        $('#mkOffer').onclick = async () => { try { const r = await send('offers', 'POST', { inquiry: q.id }); S.selOff = r.id; S.mode = 'off'; S.tab = 'proj'; await loadOff(); toast('Angebot angelegt'); } catch (e) { fail(e); } };
+        $('#inqDone').onclick = async () => { await send('inquiries/' + q.id, 'PATCH', { status: q.status === 'erledigt' ? 'gelesen' : 'erledigt' }).catch(fail); loadInq(); };
+        $('#inqDel').onclick = () => confirmBox('Anfrage löschen?', 'Die Anfrage wird endgültig gelöscht. Angebote dazu bleiben erhalten.', async () => { await send('inquiries/' + q.id, 'DELETE'); S.selInq = null; S.tab = 'list'; loadInq(); });
+        $$('[data-openoff]').forEach((b) => (b.onclick = async () => { S.selOff = b.dataset.openoff; S.mode = 'off'; S.tab = 'proj'; await loadOff(); }));
+      }
+      function inqView(q: Any) {
+        const row = (k: string, v: string) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : '');
+        return `<div class="head"><div><p class="mono soft">${new Date(q.created).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}${q.mailed ? '' : ' · ohne Mail eingegangen'}</p><h1>${esc(q.company || q.name)}</h1></div><span class="chip ${INQ_ST[q.status]?.[0] ?? ''}">${INQ_ST[q.status]?.[1] ?? ''}</span></div>
+          <div class="panel"><dl class="kv">
+            ${row('Name', esc(q.name))}${row('E-Mail', `<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>`)}${row('Unternehmen', esc(q.company))}${row('Website', esc(q.site))}
+            ${row('Art', esc(q.topic))}${row('Leistungen', esc(q.areas))}${row('Paket', esc(q.paket))}${row('Budget', esc(q.budget))}${row('Start', esc(q.start))}
+          </dl><p class="msgbox">${esc(q.message)}</p>
+          <div class="row"><button class="btn acc" id="mkOffer">Angebot erstellen</button><a class="btn ghost" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Deine Anfrage')}">Per Mail antworten</a><button class="btn ghost" id="inqDone">${q.status === 'erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren'}</button><button class="btn danger" id="inqDel">Löschen</button></div></div>
+          ${q.offers?.length ? `<div class="panel"><h2>Angebote zu dieser Anfrage</h2><div class="list">${q.offers.map((o: Any) => `<button class="item" data-openoff="${o.id}"><span class="t">${esc(o.number || 'Entwurf')}</span><span class="chip ${OFF_ST[o.status]?.[0]}">${OFF_ST[o.status]?.[1]}</span></button>`).join('')}</div></div>` : ''}`;
+      }
+
+      /* ---------- Angebote ---------- */
+      async function loadOff() {
+        try {
+          S.data = await api('overview');
+          S.off = await api('offers');
+          if (!S.off.offers.some((x: Any) => x.id === S.selOff)) S.selOff = S.off.offers[0]?.id ?? null;
+          render();
+        } catch (e) { fail(e); }
+      }
+      const curOff = () => S.off?.offers.find((x: Any) => x.id === S.selOff);
+      const offTotal = (o: Any) => {
+        const t = o.totals, g = (p: Any) => (S.off.smallBusiness ? p.net : p.gross);
+        return [t.once.count ? eur(g(t.once)) : '', t.monthly.count ? eur(g(t.monthly)) + ' / Monat' : ''].filter(Boolean).join(' + ') || '–';
+      };
+      function renderOff() {
+        const list = S.off?.offers || [];
+        const o = curOff();
+        app.innerHTML = `<div class="dash wrap" data-tab="${S.tab}">
+          <aside class="side"><h1>Angebote</h1>
+            ${S.off && !S.off.mail ? '<p class="note">Der Mailversand ist noch nicht eingerichtet. Du kannst Angebote trotzdem fertig machen und den Link selbst schicken.</p>' : ''}
+            ${list.length ? `<div class="list">${list.map((x: Any) => `<button class="item" data-off="${x.id}" aria-current="${x.id === S.selOff}"><span class="t">${esc(x.title || 'Ohne Titel')}</span><span class="chip ${OFF_ST[x.status]?.[0]}">${OFF_ST[x.status]?.[1]}</span><span class="c">${esc(x.number || 'Entwurf')} · ${esc(x.company || x.client || 'ohne Kunde')} · ${offTotal(x)}</span></button>`).join('')}</div>`
+              : '<div class="empty"><p class="note">Noch keine Angebote. Erstell eins aus einer Anfrage oder über „+ Neues Angebot“.</p></div>'}
+          </aside>
+          <section class="main"><button class="btn ghost back" data-back>← Alle Angebote</button>${o ? (o.status === 'entwurf' ? offEditor(o) : offView(o)) : ''}</section></div>`;
+        $$('[data-off]').forEach((b) => (b.onclick = () => { S.selOff = b.dataset.off; S.tab = 'proj'; render(); scrollTo(0, 0); }));
+        $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); }));
+        if (o) (o.status === 'entwurf' ? bindEditor : bindView)(o);
+      }
+      function sumsHtml(o: Any) {
+        const t = o.totals, sb = S.off.smallBusiness, vr = S.off.vatRate;
+        const part = (label: string, p: Any, sfx: string) => !p.count ? '' : `${label ? `<p class="mono soft" style="margin-top:6px">${label}</p>` : ''}
+          ${p.discount ? `<div class="r"><span>Zwischensumme</span><span>${eur(p.sum)}${sfx}</span></div><div class="r"><span>Rabatt ${String(o.discount).replace('.', ',')} %</span><span>– ${eur(p.discount)}${sfx}</span></div>` : ''}
+          ${sb ? `<div class="r big"><span>Gesamt</span><span>${eur(p.net)}${sfx}</span></div>` : `<div class="r"><span>Netto</span><span>${eur(p.net)}${sfx}</span></div><div class="r"><span>${vr} % USt</span><span>${eur(p.vat)}${sfx}</span></div><div class="r big"><span>Brutto</span><span>${eur(p.gross)}${sfx}</span></div>`}`;
+        return part(t.monthly.count ? 'Einmalig' : '', t.once, '') + part('Monatlich', t.monthly, ' / Mon.') || '<p class="note">Noch keine Positionen.</p>';
+      }
+      function offEditor(o: Any) {
+        const units: string[] = S.off.units;
+        return `<div class="head"><div><p class="mono soft">Entwurf · wird beim Abschicken nummeriert</p><h1>${esc(o.title || 'Neues Angebot')}</h1></div><span class="saved" id="saved">gespeichert</span></div>
+          <form class="panel" id="offForm" autocomplete="off">
+            <h2>Kunde</h2>
+            <div class="form"><label>Name<input name="client" maxlength="200" value="${esc(o.client)}"></label><label>Firma (optional)<input name="company" maxlength="200" value="${esc(o.company)}"></label>
+            <label>E-Mail<input name="email" type="email" maxlength="200" value="${esc(o.email)}"></label><label>Anschrift (optional, für das PDF)<textarea name="address" rows="2" maxlength="3000">${esc(o.address)}</textarea></label></div>
+            <label class="check"><input type="checkbox" name="b2b" ${o.b2b ? 'checked' : ''}> <span>Geschäftskunde <span class="soft">(Firma oder Selbstständige: dann ohne Widerrufsbelehrung. Bei Privatpersonen frei lassen.)</span></span></label>
+            <h2>Angebot</h2>
+            <label>Titel<input name="title" maxlength="200" value="${esc(o.title)}"></label>
+            <label>Einleitung<textarea name="intro" rows="3" maxlength="3000">${esc(o.intro)}</textarea></label>
+            <div class="head"><h2>Positionen</h2><div class="row"><button type="button" class="btn ghost" id="addCat">+ Aus Paketen</button><button type="button" class="btn ghost" id="addOwn">+ Eigene Position</button></div></div>
+            <div class="poshead"><span>Leistung</span><span>Menge*</span><span>Einheit</span><span>Einzelpreis (netto)</span><span></span></div>
+            <div id="pos">${o.items.map((it: Any, i: number) => `<div class="pos" data-i="${i}">
+              <div class="tt"><input data-f="title" value="${esc(it.title)}" aria-label="Leistung" placeholder="Leistung"><textarea data-f="desc" rows="2" placeholder="Beschreibung (optional)" aria-label="Beschreibung">${esc(it.desc)}</textarea></div>
+              <input data-f="qty" inputmode="decimal" value="${String(it.qty).replace('.', ',')}" aria-label="Menge">
+              <select data-f="unit" aria-label="Einheit">${units.map((u) => `<option ${u === it.unit ? 'selected' : ''}>${u}</option>`).join('')}</select>
+              <div class="pr"><input data-f="price" inputmode="decimal" value="${money(it.price)}" aria-label="Einzelpreis in Euro"></div>
+              <button type="button" class="ib" data-rm="${i}" aria-label="Position entfernen">×</button>
+              <span class="tot">${eur(it.unit === 'Monat' ? it.price : Math.round(it.qty * it.price))}${it.unit === 'Monat' ? ' / Mon.' : ''}</span></div>`).join('') || '<p class="note">Füg Pakete aus deiner Preisliste hinzu oder leg eigene Positionen an.</p>'}</div>
+            <p class="note">* Bei „Monat“ ist die Menge die Mindestlaufzeit, der Preis gilt pro Monat.</p>
+            <div class="form"><label>Rabatt in %<input name="discount" inputmode="decimal" value="${String(o.discount || 0).replace('.', ',')}"></label><label>Gültig (Tage)<input name="valid_days" inputmode="numeric" value="${o.valid_days}"></label></div>
+            <label>Hinweise und Bedingungen (optional, z. B. Zahlungsziel, Ablauf)<textarea name="terms" rows="3" maxlength="3000">${esc(o.terms)}</textarea></label>
+            <div class="sums" id="sums">${sumsHtml(o)}</div>
+          </form>
+          <div class="panel"><div class="row"><button class="btn acc" id="sendOff">Angebot abschicken</button><a class="btn ghost" href="/api/studio/offers/${o.id}/pdf" target="_blank">PDF-Vorschau</a><button class="btn danger" id="delOff">Entwurf löschen</button></div></div>`;
+      }
+      let saveT: number | undefined;
+      function readItems() {
+        return $$('#pos .pos').map((r) => {
+          const g = (f: string) => ($(`[data-f="${f}"]`, r) as HTMLInputElement).value;
+          return { title: g('title'), desc: g('desc'), qty: Number(g('qty').replace(',', '.')) || 0, unit: g('unit'), price: toCents(g('price')) };
+        });
+      }
+      function bindEditor(o: Any) {
+        const form = $<HTMLFormElement>('#offForm');
+        const save = async (items?: Any[]) => {
+          clearTimeout(saveT);
+          const fd: Any = Object.fromEntries(new FormData(form));
+          fd.items = items ?? readItems();
+          fd.b2b = (form.elements.namedItem('b2b') as HTMLInputElement).checked;
+          $('#saved').textContent = 'speichert …';
+          try {
+            const r = await send('offers/' + o.id, 'PATCH', fd);
+            const i = S.off.offers.findIndex((x: Any) => x.id === o.id);
+            S.off.offers[i] = r;
+            $('#saved').textContent = 'gespeichert';
+            $('#sums').innerHTML = sumsHtml(r);
+            const li = $('.item[aria-current="true"] .c'); if (li) li.textContent = `Entwurf · ${r.company || r.client || 'ohne Kunde'} · ${offTotal(r)}`;
+            $$('#pos .pos').forEach((row, k) => { const it = r.items[k]; if (it) $('.tot', row).textContent = eur(it.unit === 'Monat' ? it.price : Math.round(it.qty * it.price)) + (it.unit === 'Monat' ? ' / Mon.' : ''); });
+            return r;
+          } catch (e) { $('#saved').textContent = 'nicht gespeichert'; fail(e); }
+        };
+        form.oninput = () => { $('#saved').textContent = '…'; clearTimeout(saveT); saveT = window.setTimeout(() => save(), 700); };
+        form.onchange = () => save();
+        form.onsubmit = (e) => e.preventDefault();
+        const rebuild = async (items: Any[]) => { await save(items); render(); };
+        $$('[data-rm]').forEach((b) => (b.onclick = () => { const it = readItems(); it.splice(+b.dataset.rm!, 1); rebuild(it); }));
+        $('#addOwn').onclick = () => rebuild([...readItems(), { title: 'Neue Position', desc: '', qty: 1, unit: 'pauschal', price: 0 }]);
+        $('#addCat').onclick = () => {
+          const groups: Any = {};
+          for (const c of S.off.catalog) (groups[c.group] ||= []).push(c);
+          sheet(`<h2>Aus Paketen hinzufügen</h2><div class="cat">${Object.entries(groups).map(([g, cs]) => `<h3>${esc(g)}</h3>${(cs as Any[]).map((c) => `<button type="button" data-cat="${esc(c.slug)}"><b>${esc(c.title.replace(g + ': ', ''))}</b><span class="mono">${eur(c.price)}${c.unit === 'Monat' ? ' / Mon.' : ''}</span><small>${esc(c.desc)}</small></button>`).join('')}`).join('')}</div>
+            <div class="row"><button class="btn ghost" value="x" formnovalidate>Schließen</button></div>`);
+          $$('[data-cat]', dlg).forEach((b) => (b.onclick = () => {
+            const c = S.off.catalog.find((x: Any) => x.slug === b.dataset.cat);
+            dlg.close();
+            rebuild([...readItems(), { title: c.title, desc: c.desc, qty: c.unit === 'Monat' ? 3 : 1, unit: c.unit, price: c.price }]);
+          }));
+        };
+        $('#delOff').onclick = () => confirmBox('Entwurf löschen?', 'Der Entwurf wird endgültig gelöscht.', async () => { await send('offers/' + o.id, 'DELETE'); S.selOff = null; S.tab = 'list'; loadOff(); });
+        $('#sendOff').onclick = async () => {
+          const cur = await save();
+          if (!cur) return;
+          if (!cur.items.length) return toast('Füg zuerst mindestens eine Position hinzu.');
+          const canMail = S.off.mail && cur.email;
+          sheet(`<h2>Angebot abschicken</h2>
+            <p class="note">Das Angebot bekommt eine Nummer und wird festgeschrieben. Änderungen danach nur noch als neue Version.</p>
+            <label class="row" style="font-weight:500"><input type="checkbox" name="mail" style="width:22px;height:22px" ${canMail ? 'checked' : 'disabled'}> Per E-Mail an ${esc(cur.email || 'den Kunden')} senden (mit PDF im Anhang)</label>
+            ${!S.off.mail ? '<p class="note">Der Mailversand ist noch nicht eingerichtet. Nach dem Abschicken bekommst du den Link zum Kopieren.</p>' : !cur.email ? '<p class="note">Es ist keine E-Mail-Adresse eingetragen. Du bekommst den Link zum Kopieren.</p>' : ''}
+            <label>Nachricht in der Mail<textarea name="message" rows="4" maxlength="3000">${esc(cur.intro ? '' : `danke für deine Anfrage. Hier ist mein Angebot für „${cur.title}“.`)}</textarea></label>
+            <p class="error" hidden></p>
+            <div class="row"><button class="btn acc" value="ok">Jetzt abschicken</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
+            async (f) => {
+              const fd = new FormData(f);
+              const r = await send(`offers/${o.id}/send`, 'POST', { email: fd.get('mail') === 'on', message: fd.get('message') });
+              await loadOff();
+              setTimeout(() => sentInfo(r), 0);
+            });
+        };
+      }
+      function sentInfo(r: Any) {
+        const link = location.origin + r.offer.link;
+        sheet(`<h2>${r.emailed ? 'Angebot verschickt' : 'Angebot ist fertig'}</h2>
+          <p class="note">${r.emailed ? `Die Mail mit Link und PDF ist an ${esc(r.offer.email)} raus. Du bekommst eine Kopie.` : esc(r.mailError || 'Schick dem Kunden diesen Link:')}</p>
+          <p class="link" id="sentLnk">${esc(link)}</p>
+          <div class="row"><button type="button" class="btn" id="cpSent">Link kopieren</button><button class="btn ghost" value="x">Schließen</button></div>`);
+        $('#cpSent', dlg).onclick = () => copy(link, $('#sentLnk', dlg));
+      }
+      async function copy(text: string, el: HTMLElement) {
+        try { await navigator.clipboard.writeText(text); toast('Link kopiert'); } catch { const r = document.createRange(); r.selectNodeContents(el); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); toast('Link markiert, jetzt kopieren'); }
+      }
+      function offView(o: Any) {
+        const link = location.origin + o.link;
+        return `<div class="head"><div><p class="mono soft">${esc(o.number)} · verschickt ${new Date(o.sent).toLocaleDateString('de-DE')}${o.emailed ? ' per Mail' : ''}${o.viewed ? ' · vom Kunden geöffnet' : ''}</p><h1>${esc(o.title)}</h1></div><span class="chip ${OFF_ST[o.status]?.[0]}">${OFF_ST[o.status]?.[1]}</span></div>
+          ${o.accepted ? `<p class="panel" style="border-color:var(--ok)"><b>Angenommen am ${new Date(o.accepted).toLocaleDateString('de-DE')} von ${esc(o.accepted_name)}.</b>${o.b2b ? '' : o.early_start ? ' Der Kunde möchte, dass du sofort anfängst.' : ` Privatkunde: Start erst nach der Widerrufsfrist, also ab ${new Date(o.accepted + 15 * 864e5).toLocaleDateString('de-DE')}.`}</p>` : ''}
+          ${o.status === 'widerrufen' ? `<p class="panel" style="border-color:var(--danger, #b42318)"><b>Widerrufen am ${new Date(o.withdrawn).toLocaleString('de-DE')} von ${esc(o.withdrawn_name)} (${esc(o.withdrawn_email)}).</b> Bitte prüfen und dem Kunden antworten.</p>` : ''}
+          <div class="panel"><dl class="kv"><dt>Kunde</dt><dd>${esc([o.company, o.client].filter(Boolean).join(', '))}</dd><dt>E-Mail</dt><dd>${esc(o.email || '–')}</dd><dt>Gültig bis</dt><dd>${new Date(o.validUntil).toLocaleDateString('de-DE')}</dd><dt>Summe</dt><dd>${offTotal(o)}</dd></dl>
+            <div>${o.items.map((i: Any) => `<p>${esc(i.title)} <span class="soft">· ${String(i.qty).replace('.', ',')} ${esc(i.unit)} · ${eur(i.unit === 'Monat' ? i.price : Math.round(i.qty * i.price))}</span></p>`).join('')}</div>
+            <p class="link" id="offLnk">${esc(link)}</p>
+            <div class="row"><button class="btn" id="cpOff">Link kopieren</button>${'share' in navigator ? '<button class="btn ghost" id="shOff">Teilen …</button>' : ''}<a class="btn ghost" href="${esc(o.link)}" target="_blank" rel="noopener">Ansehen</a><a class="btn ghost" href="/api/studio/offers/${o.id}/pdf" target="_blank">PDF</a></div></div>
+          <div class="panel"><h2>Weiter</h2><div class="row">
+            ${o.status === 'angenommen' ? `<button class="btn acc" id="toProj">${o.project ? 'Projekt öffnen' : 'Projekt im Portal anlegen'}</button>` : ''}
+            ${o.status === 'gesendet' ? `${S.off.mail && o.email ? '<button class="btn ghost" id="resend">Mail erneut senden</button>' : ''}<button class="btn ghost" data-st="angenommen">Als angenommen markieren</button><button class="btn ghost" data-st="abgelehnt">Als abgelehnt markieren</button>` : ''}
+            <button class="btn ghost" id="newVer">Neue Version erstellen</button><button class="btn danger" id="delSent">Löschen</button></div>
+            <p class="note">Eine neue Version übernimmt alle Positionen als Entwurf. Das alte Angebot bleibt zur Dokumentation stehen.</p></div>`;
+      }
+      function bindView(o: Any) {
+        const link = location.origin + o.link;
+        $('#cpOff').onclick = () => copy(link, $('#offLnk'));
+        const sh = $('#shOff');
+        if (sh) sh.onclick = () => navigator.share({ title: `Angebot ${o.number}`, text: `Hier ist dein Angebot „${o.title}“:`, url: link }).catch(() => {});
+        $$('[data-st]').forEach((b) => (b.onclick = async () => { await send('offers/' + o.id, 'PATCH', { status: b.dataset.st }).catch(fail); loadOff(); }));
+        const rs = $('#resend');
+        if (rs) rs.onclick = async () => { try { const r = await send(`offers/${o.id}/send`, 'POST', { email: true }); toast(r.emailed ? 'Mail ist raus' : r.mailError); loadOff(); } catch (e) { fail(e); } };
+        $('#newVer').onclick = async () => { const r = await send('offers', 'POST', { from: o.id }).catch(fail); if (r) { S.selOff = r.id; await loadOff(); toast('Neue Version als Entwurf angelegt'); } };
+        $('#delSent').onclick = () => confirmBox('Angebot löschen?', 'Das Angebot und sein Link werden endgültig gelöscht. Das ist meist nicht nötig, weil es zur Dokumentation stehen bleiben kann.', async () => { await send('offers/' + o.id, 'DELETE'); S.selOff = null; S.tab = 'list'; loadOff(); });
+        const tp = $('#toProj');
+        if (tp) tp.onclick = async () => { const r = await send(`offers/${o.id}/project`, 'POST').catch(fail); if (r) { S.mode = 'proj'; S.sel = r.id; S.tab = 'proj'; await load(); } };
+      }
+      async function newOffer() {
+        const r = await send('offers', 'POST', {}).catch(fail);
+        if (r) { S.selOff = r.id; S.mode = 'off'; S.tab = 'proj'; await loadOff(); }
+      }
+
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data && S.mode === 'proj' && !S.editSteps && !dlg.open) load(); });
       boot();
     </script>
   </body>

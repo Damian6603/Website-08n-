@@ -18,6 +18,8 @@
  */
 
 interface Env {
+  /** Kundenportal (Studio): speichert jede Anfrage zusätzlich als Nachricht. */
+  PORTAL?: { fetch: (input: string, init?: RequestInit) => Promise<Response> };
   RESEND_API_KEY?: string;
   CONTACT_TO?: string;
   CONTACT_FROM?: string;
@@ -142,8 +144,26 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     }
   }
 
-  if (!env.RESEND_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) {
-    return respond(request, 503, false, 'Der Formularversand ist noch nicht eingerichtet.');
+  const mailReady = !!(env.RESEND_API_KEY && env.CONTACT_TO && env.CONTACT_FROM);
+  // Anfrage im Studio speichern (zusätzlich zur Mail). Klappt das, ist sie angekommen,
+  // auch wenn der Mailversand gerade nicht funktioniert.
+  let stored = false;
+  if (env.PORTAL) {
+    try {
+      const r = await env.PORTAL.fetch('https://portal/api/internal/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, company, site, topic, areas: areas.join(', '), paket, paketSlug: PACKAGES.has(paketRaw) ? paketRaw : '', budget, start, message, mailed: mailReady }),
+      });
+      stored = r.ok;
+    } catch (e) {
+      console.error('Studio-Speicherung fehlgeschlagen', e);
+    }
+  }
+  if (!mailReady) {
+    return stored
+      ? respond(request, 200, true, 'Danke, deine Anfrage ist angekommen.')
+      : respond(request, 503, false, 'Der Formularversand ist noch nicht eingerichtet.');
   }
 
   const row = (label: string, value: string) => (value ? [`${(label + ':').padEnd(13)}${value}`] : []);
@@ -183,11 +203,11 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
 
     if (!res.ok) {
       console.error('Resend error', res.status, await res.text().catch(() => ''));
-      return respond(request, 502, false, 'Der Versand ist fehlgeschlagen.');
+      if (!stored) return respond(request, 502, false, 'Der Versand ist fehlgeschlagen.');
     }
   } catch (error) {
     console.error('Resend request failed', error);
-    return respond(request, 502, false, 'Der Versand ist fehlgeschlagen.');
+    if (!stored) return respond(request, 502, false, 'Der Versand ist fehlgeschlagen.');
   }
 
   return respond(request, 200, true, 'Danke, deine Anfrage ist angekommen.');
