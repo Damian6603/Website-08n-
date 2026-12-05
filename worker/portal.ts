@@ -11,6 +11,7 @@
  */
 import { DurableObject } from 'cloudflare:workers';
 import { booksSchema, booksApi } from './books-api';
+import { isOverdue, invTotals } from './books';
 import { catalog, totals, offerPdf, offerMail, acceptMail, withdrawalMail, fmtDateTime, sendMail, mailReady, base64, validUntil, UNITS, VAT_RATE, SMALL_BUSINESS, type Offer, type MailEnv } from './offers';
 
 export interface PortalEnv extends MailEnv {
@@ -138,6 +139,34 @@ export class Portal extends DurableObject<PortalEnv> {
   fileRows(project: string) {
     return this.all('SELECT id, kind, name, mime, size, created, url FROM files WHERE project=? ORDER BY kind, pos, created', project);
   }
+  /** Startseite „Heute“: alles, was gerade auf Damian wartet. Neueste/dringendste zuerst. */
+  todo() {
+    type T = { kind: string; tone: string; title: string; sub: string; at: number; mode: string; id: string; prio: number };
+    const out: T[] = [];
+    const add = (t: T) => out.push(t);
+    const safe = (fn: () => void) => { try { fn(); } catch (e) { console.error(e); } };
+    safe(() => { for (const q of this.all("SELECT id, name, company, topic, paket, created FROM inquiries WHERE status='neu' AND COALESCE(topic,'') <> 'Änderungswunsch'"))
+      add({ kind: 'Anfrage', tone: q.topic === 'Widerruf' ? 'danger' : 'acc', title: q.topic === 'Widerruf' ? `Widerruf von ${q.company || q.name}` : `Neue Anfrage von ${q.company || q.name}`, sub: q.paket ? String(q.paket).replace(/\s*\(.*\)$/, '') : q.topic || '', at: q.created, mode: 'inq', id: q.id, prio: q.topic === 'Widerruf' ? 0 : 2 }); });
+    safe(() => { for (const o of this.all("SELECT id, number, title, client, company, status, change_at, sent, valid_days, updated, withdrawn FROM offers WHERE status IN ('aenderung','entwurf','gesendet')")) {
+      const who = o.company || o.client || 'ohne Kunde';
+      if (o.status === 'aenderung') add({ kind: 'Angebot', tone: 'acc', title: `Änderungswunsch zu ${o.number}`, sub: `${who} · ${o.title}`, at: o.change_at, mode: 'off', id: o.id, prio: 1 });
+      else if (o.status === 'entwurf') add({ kind: 'Angebot', tone: '', title: 'Angebot noch nicht verschickt', sub: `${who} · ${o.title || 'ohne Titel'}`, at: o.updated, mode: 'off', id: o.id, prio: 4 });
+      else if (o.status === 'gesendet' && validUntil(o as Offer) < Date.now()) add({ kind: 'Angebot', tone: '', title: `${o.number} ist abgelaufen`, sub: `${who} · nachhaken oder neue Version`, at: validUntil(o as Offer), mode: 'off', id: o.id, prio: 5 });
+    } });
+    safe(() => { for (const a of this.all("SELECT a.id, a.name, a.comment, a.answered, a.project, p.title, p.client FROM approvals a JOIN projects p ON p.id=a.project WHERE a.state='änderung' AND p.archived=0 AND NOT EXISTS (SELECT 1 FROM approvals b WHERE b.project=a.project AND b.created > a.created)"))
+      add({ kind: 'Freigabe', tone: 'acc', title: `Änderung gewünscht: ${a.name}`, sub: `${a.client} · ${a.comment ? String(a.comment).slice(0, 90) : a.title}`, at: a.answered, mode: 'proj', id: a.project, prio: 1 }); });
+    safe(() => { for (const a of this.all("SELECT a.name, a.answered, a.project, p.client FROM approvals a JOIN projects p ON p.id=a.project WHERE a.state='freigegeben' AND p.archived=0 AND a.answered > ?", Date.now() - 3 * DAY))
+      add({ kind: 'Freigabe', tone: 'ok', title: `Freigegeben: ${a.name}`, sub: `${a.client} · weiter geht's`, at: a.answered, mode: 'proj', id: a.project, prio: 3 }); });
+    safe(() => { for (const p of this.all("SELECT id, title, client, updated FROM projects WHERE archived=0 AND sent=1 AND unlocked=0 AND type='foto'"))
+      add({ kind: 'Projekt', tone: 'acc', title: 'Bildauswahl ist da', sub: `${p.client} · ${p.title}`, at: p.updated, mode: 'proj', id: p.id, prio: 2 }); });
+    safe(() => { for (const i of this.all("SELECT * FROM invoices WHERE status IN ('offen','entwurf')")) {
+      const who = i.company || i.client || 'ohne Kunde';
+      if (i.status === 'entwurf') add({ kind: 'Rechnung', tone: '', title: 'Rechnungsentwurf fertig machen', sub: `${who} · ${i.title || ''}`, at: i.updated, mode: 'buch', id: i.id, prio: 4 });
+      else if (isOverdue(i)) add({ kind: 'Rechnung', tone: 'danger', title: `${i.number} ist überfällig`, sub: `${who} · ${(invTotals(i).gross / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 })} €`, at: i.issued, mode: 'buch', id: i.id, prio: 1 });
+    } });
+    return out.sort((a, b) => a.prio - b.prio || (b.at || 0) - (a.at || 0)).slice(0, 60);
+  }
+
   waiting(p: Row) {
     const open = this.one("SELECT COUNT(*) AS n FROM approvals WHERE project=? AND state='offen'", p.id)?.n ?? 0;
     const gallery = this.one("SELECT COUNT(*) AS n FROM files WHERE project=? AND kind='gallery'", p.id)?.n ?? 0;
@@ -259,6 +288,7 @@ export class Portal extends DurableObject<PortalEnv> {
         used,
         templates: TEMPLATES,
         newInquiries: this.one("SELECT COUNT(*) AS n FROM inquiries WHERE status='neu'")?.n ?? 0,
+        todo: this.todo(),
         openOffers: this.one("SELECT COUNT(*) AS n FROM offers WHERE status IN ('entwurf','gesendet')")?.n ?? 0,
         mail: mailReady(this.env),
         projects: rows.map((r) => ({ ...this.project(r), waiting: this.waiting(r) })),

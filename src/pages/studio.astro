@@ -107,12 +107,35 @@ import '@/styles/portal.css';
       .cr b { font-variant-numeric: tabular-nums; white-space: nowrap; }
       .modesel { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
       .upl { border: 1.5px dashed var(--line); border-radius: 4px; padding: 14px; }
+      .item[hidden] { display: none; }
+      .fbar { display: grid; gap: 8px; }
+      .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--stone); border-radius: 999px; padding: 3px; gap: 2px; }
+      .seg button { border: 0; background: none; padding: 7px 8px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 600; }
+      .seg button[aria-pressed='true'] { background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+      .fq { font-size: 15px; }
+      .heute { display: grid; gap: 18px; padding-block: 22px 110px; max-width: 900px; }
+      .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      button.stat { border: 0; text-align: left; cursor: pointer; font: inherit; font-size: 14px; color: inherit; }
+      button.stat:hover { outline: 1.5px solid var(--ink); }
+      .todos { display: grid; gap: 6px; }
+      .todo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; text-align: left; border: 1px solid var(--line); border-left: 4px solid var(--line); background: var(--card); border-radius: 4px; padding: 11px 14px; cursor: pointer; font: inherit; color: inherit; }
+      .todo:hover { border-color: var(--ink); }
+      .todo.acc { border-left-color: var(--acc); }
+      .todo.danger { border-left-color: #b42318; }
+      .todo.ok { border-left-color: var(--ok); }
+      .todo .k { font-size: 12px; color: var(--soft); grid-column: 1; }
+      .todo .t { font-weight: 650; grid-column: 1; overflow-wrap: anywhere; }
+      .todo .c { font-size: 14px; color: var(--soft); grid-column: 1; overflow-wrap: anywhere; }
+      .todo .go { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 20px; }
+      .more { font-size: 20px; line-height: 1; padding-inline: 14px; }
+      .menu { display: grid; gap: 8px; }
       @media (max-width: 820px) {
+        .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .dash { grid-template-columns: minmax(0, 1fr); }
         .side { position: static; }
         .dash[data-tab='list'] .main, .dash[data-tab='proj'] .side { display: none; }
-        .tabs:not([hidden]) { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 8; }
-        .tabs button { border: 0; background: none; padding: 9px 4px 11px; font-size: 13px; font-weight: 600; display: grid; justify-items: center; gap: 1px; cursor: pointer; }
+        .tabs:not([hidden]) { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 8; }
+        .tabs button { border: 0; background: none; padding: 9px 2px 11px; font-size: 12px; font-weight: 600; display: grid; justify-items: center; gap: 1px; cursor: pointer; }
         .tabs button[aria-pressed='true'] { color: #c2390f; }
         .tabs i { font-style: normal; font-size: 20px; line-height: 1; }
         .form { grid-template-columns: minmax(0, 1fr); }
@@ -132,13 +155,15 @@ import '@/styles/portal.css';
     <header class="top wrap">
       <a class="logo" href="/studio">NullAchtNö<span>.</span> <small>Studio</small></a>
       <nav class="modes" id="modes" hidden aria-label="Bereiche">
-        <button type="button" data-mode="proj">Projekte</button>
+        <button type="button" data-mode="heute">Heute <span class="badge" id="todoBadge" hidden></span></button>
         <button type="button" data-mode="inq">Anfragen <span class="badge" id="inqBadge" hidden></span></button>
         <button type="button" data-mode="off">Angebote</button>
+        <button type="button" data-mode="proj">Projekte</button>
         <button type="button" data-mode="buch">Buchhaltung</button>
       </nav>
       <div class="row" id="topActions" hidden>
         <button class="btn acc" id="newBtn" type="button">+ Neues Projekt</button>
+        <button class="btn ghost more" id="moreBtn" type="button" aria-label="Mehr">…</button>
       </div>
     </header>
     <div id="app"><p class="wrap center soft">Lädt …</p></div>
@@ -154,7 +179,7 @@ import '@/styles/portal.css';
       const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
       const app = $('#app'), tabs = $('#tabs'), dlg = $<HTMLDialogElement>('#dlg');
       const TYPE_L: Any = { foto: 'Fotoshooting', design: 'Design', branding: 'Branding', video: 'Video', anderes: 'Anderes' };
-      const S: Any = { mode: 'proj', tab: 'list', sel: null, editSteps: false, data: null, proj: null, inq: null, off: null, selInq: null, selOff: null };
+      const S: Any = { mode: 'heute', f: {}, q: {}, tab: 'list', sel: null, editSteps: false, data: null, proj: null, inq: null, off: null, selInq: null, selOff: null };
 
       const toast = (t: string) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
       const mb = (n: number) => (n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
@@ -226,20 +251,23 @@ import '@/styles/portal.css';
         $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
         const n = S.data?.newInquiries ?? 0;
         const bd = $('#inqBadge'); bd.hidden = !n; bd.textContent = String(n);
+        const tn = (S.data?.todo ?? []).filter((t: Any) => t.prio <= 2).length;
+        const tb = $('#todoBadge'); tb.hidden = !tn; tb.textContent = String(tn);
         const nb = $('#newBtn');
-        nb.hidden = S.mode === 'inq' || (S.mode === 'buch' && (S.btab === 'uebersicht' || S.btab === 'einstellungen'));
+        nb.hidden = S.mode === 'inq' || S.mode === 'heute' || (S.mode === 'buch' && (S.btab === 'uebersicht' || S.btab === 'einstellungen'));
         nb.textContent = S.mode === 'off' ? '+ Neues Angebot' : S.mode === 'buch' ? buch().newLabel() : '+ Neues Projekt';
         tabs.hidden = false;
-        tabs.innerHTML = [['proj', '▤', 'Projekte'], ['inq', '✉', 'Anfragen' + (n ? ` (${n})` : '')], ['off', '€', 'Angebote'], ['buch', '∑', 'Buchhaltung']].map(([k, i, l]) => `<button type="button" data-mtab="${k}" aria-pressed="${S.mode === k}"><i>${i}</i>${l}</button>`).join('');
+        tabs.innerHTML = [['heute', '◉', 'Heute' + (tn ? ` (${tn})` : '')], ['inq', '✉', 'Anfragen' + (n ? ` (${n})` : '')], ['off', '€', 'Angebote'], ['proj', '▤', 'Projekte'], ['buch', '∑', 'Buchhaltung']].map(([k, i, l]) => `<button type="button" data-mtab="${k}" aria-pressed="${S.mode === k}"><i>${i}</i>${l}</button>`).join('');
         $$('[data-mtab]', tabs).forEach((b) => (b.onclick = () => switchMode(b.dataset.mtab!)));
       }
       async function switchMode(m: string) {
         S.mode = m; S.tab = 'list'; S.editSteps = false;
-        if (m === 'inq') await loadInq(); else if (m === 'off') await loadOff(); else if (m === 'buch') { S.tab = S.btab === 'uebersicht' || S.btab === 'einstellungen' || !S.btab ? 'proj' : 'list'; await buch().load(); } else render();
+        if (m === 'heute') await load(); else if (m === 'inq') await loadInq(); else if (m === 'off') await loadOff(); else if (m === 'buch') { S.tab = S.btab === 'uebersicht' || S.btab === 'einstellungen' || !S.btab ? 'proj' : 'list'; await buch().load(); } else render();
         scrollTo(0, 0);
       }
       function render() {
         chrome();
+        if (S.mode === 'heute') return renderHeute();
         if (S.mode === 'inq') return renderInq();
         if (S.mode === 'off') return renderOff();
         if (S.mode === 'buch') return buch().render();
@@ -251,14 +279,62 @@ import '@/styles/portal.css';
           <aside class="side">
             <h1>Projekte</h1>
             <div class="stats"><div class="stat"><b>${act.length - done}</b>laufen</div><div class="stat hot"><b>${wait}</b>warten auf Kunden</div><div class="stat"><b>${done}</b>fertig</div></div>
-            ${d.projects.length ? `<div class="list">${d.projects.map((x: Any) => { const [c, l] = statusOf(x); return `<button class="item ${x.archived ? 'arch' : ''}" data-sel="${x.id}" aria-current="${x.id === S.sel}"><span class="t">${esc(x.title)}</span><span class="chip ${c}">${esc(l)}</span><span class="c">${esc(x.client)} · ${TYPE_L[x.type] || ''}</span></button>`; }).join('')}</div>`
+            ${d.projects.length ? `${filterBar('proj', 'Laufend', 'Fertig')}<div class="list">${d.projects.map((x: Any) => { const [c, l] = statusOf(x); return `<button class="item ${x.archived ? 'arch' : ''}" data-sel="${x.id}" data-g="${x.archived || x.step >= x.steps.length - 1 ? 'erledigt' : 'offen'}" data-q="${esc((x.title + ' ' + x.client + ' ' + (x.email || '')).toLowerCase())}" aria-current="${x.id === S.sel}"><span class="t">${esc(x.title)}</span><span class="chip ${c}">${esc(l)}</span><span class="c">${esc(x.client)} · ${TYPE_L[x.type] || ''}</span></button>`; }).join('')}</div>`
               : `<div class="empty"><p>Noch keine Projekte. Leg dein erstes an und schick dem Kunden den Link.</p><button class="btn acc" data-new>+ Neues Projekt</button></div>`}
-            <p class="note">Speicher belegt: ${mb(d.used)} von etwa 5 GB</p>
-            <div class="row"><button class="btn ghost" id="pwBtn">Passwort ändern</button><button class="btn ghost" id="outBtn">Abmelden</button></div>
           </aside>
           <section class="main"><button class="btn ghost back" data-back>← Alle Projekte</button>${p ? projView(p) : '<div class="empty"><p class="note">Wähle links ein Projekt oder leg ein neues an.</p></div>'}</section>
         </div>`;
         bind();
+      }
+
+      /* ---------- Heute ---------- */
+      function renderHeute() {
+        const d = S.data, todo: Any[] = d.todo ?? [];
+        const act = d.projects.filter((x: Any) => !x.archived && x.step < x.steps.length - 1);
+        const now = todo.filter((t) => t.prio <= 2), later = todo.filter((t) => t.prio > 2);
+        const row = (t: Any) => `<button class="todo ${t.tone}" data-go="${t.mode}:${t.id}"><span class="k mono">${esc(t.kind)}</span><span class="t">${esc(t.title)}</span><span class="c">${esc(t.sub)}${t.at ? ' · ' + new Date(t.at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : ''}</span><span class="go" aria-hidden="true">→</span></button>`;
+        const h = new Date().getHours();
+        app.innerHTML = `<div class="wrap heute">
+          <div class="head"><div><p class="mono soft">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo Damian' : 'Guten Abend'}</h1></div></div>
+          <div class="stats four">
+            <button class="stat ${d.newInquiries ? 'hot' : ''}" data-mgo="inq"><b>${d.newInquiries}</b>neue Anfragen</button>
+            <button class="stat" data-mgo="off"><b>${d.openOffers}</b>offene Angebote</button>
+            <button class="stat" data-mgo="proj"><b>${act.length}</b>laufende Projekte</button>
+            <button class="stat ${act.filter((x: Any) => x.waiting).length ? '' : ''}" data-mgo="proj"><b>${act.filter((x: Any) => x.waiting).length}</b>warten auf Kunden</button>
+          </div>
+          <section class="panel"><div class="head"><h2>Jetzt dran</h2><span class="note">${now.length ? now.length + (now.length === 1 ? ' Sache' : ' Sachen') : ''}</span></div>
+            ${now.length ? `<div class="todos">${now.map(row).join('')}</div>` : '<p class="note">Nichts Dringendes. Alles erledigt 🎉</p>'}</section>
+          ${later.length ? `<section class="panel"><div class="head"><h2>Demnächst</h2></div><div class="todos">${later.map(row).join('')}</div></section>` : ''}
+          ${act.length ? `<section class="panel"><div class="head"><h2>Laufende Projekte</h2><button class="btn ghost" data-mgo="proj">Alle Projekte</button></div><div class="todos">${act.slice(0, 6).map((x: Any) => { const [c, l] = statusOf(x); return `<button class="todo" data-go="proj:${x.id}"><span class="k mono">${esc(TYPE_L[x.type] || '')}</span><span class="t">${esc(x.title)}</span><span class="c">${esc(x.client)} · <span class="chip ${c}">${esc(l)}</span></span><span class="go" aria-hidden="true">→</span></button>`; }).join('')}</div></section>` : ''}
+        </div>`;
+        $$('[data-mgo]').forEach((b) => (b.onclick = () => switchMode(b.dataset.mgo!)));
+        $$('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go!)));
+      }
+      async function go(target: string) {
+        const [m, id] = target.split(':');
+        if (m === 'proj') { S.mode = 'proj'; S.sel = id; S.tab = 'proj'; S.editSteps = false; await load(); }
+        else if (m === 'inq') { S.mode = 'inq'; S.selInq = id; S.tab = 'proj'; await loadInq(); const x = S.inq?.find((i: Any) => i.id === id); if (x?.status === 'neu') { x.status = 'gelesen'; send('inquiries/' + id, 'PATCH', { status: 'gelesen' }).catch(() => {}); } }
+        else if (m === 'off') { S.mode = 'off'; S.selOff = id; S.tab = 'proj'; await loadOff(); }
+        else if (m === 'buch') { S.mode = 'buch'; S.btab = 'rechnungen'; S.selInv = id; S.tab = 'proj'; await buch().load(); }
+        scrollTo(0, 0);
+      }
+
+      /* ---------- Listen: Filter und Suche ---------- */
+      function filterBar(k: string, open: string, done: string) {
+        const f = S.f[k] || 'offen';
+        return `<div class="fbar"><div class="seg" role="group" aria-label="Filter">${[['offen', open], ['erledigt', done], ['alle', 'Alle']].map(([v, l]) => `<button type="button" data-f="${v}" aria-pressed="${f === v}">${l}</button>`).join('')}</div>
+          <input type="search" class="fq" placeholder="Suchen …" value="${esc(S.q[k] || '')}" aria-label="Suchen" autocomplete="off"></div><p class="note fempty" hidden>Nichts gefunden.</p>`;
+      }
+      function bindFilter(k: string) {
+        const run = () => {
+          const f = S.f[k] || 'offen', q = (S.q[k] || '').toLowerCase().trim();
+          let n = 0;
+          $$<HTMLElement>('.side .list [data-g]').forEach((el) => { const ok = (f === 'alle' || el.dataset.g === f || el.getAttribute('aria-current') === 'true' && !q) && (!q || el.dataset.q!.includes(q)); el.hidden = !ok; if (ok) n++; });
+          const e = $('.side .fempty'); if (e) e.hidden = !!n;
+        };
+        $$('.side .fbar [data-f]').forEach((b) => (b.onclick = () => { S.f[k] = b.dataset.f; $$('.side .fbar [data-f]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); run(); }));
+        const i = $<HTMLInputElement>('.side .fbar .fq'); if (i) i.oninput = () => { S.q[k] = i.value; run(); };
+        run();
       }
 
       function track(p: Any) {
@@ -313,8 +389,7 @@ import '@/styles/portal.css';
         $$('[data-sel]').forEach((b) => (b.onclick = async () => { S.sel = b.dataset.sel; S.tab = 'proj'; S.editSteps = false; S.proj = await api('projects/' + S.sel).catch(fail); render(); scrollTo(0, 0); }));
         $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); scrollTo(0, 0); }));
         $$('[data-new]').forEach((b) => (b.onclick = newProject));
-        $('#outBtn').onclick = async () => { await send('auth/logout', 'POST').catch(() => {}); boot(); };
-        $('#pwBtn').onclick = changePw;
+        bindFilter('proj');
         if (!p) return;
         $$('[data-step]').forEach((b) => (b.onclick = () => setStep(+b.dataset.step!)));
         const se = $('#se');
@@ -456,6 +531,12 @@ import '@/styles/portal.css';
           <div class="row"><button class="btn" value="ok">Ändern</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
           async (f) => { await send('auth/password', 'POST', { password: new FormData(f).get('password') }); toast('Passwort geändert'); });
       }
+      $('#moreBtn').onclick = () => {
+        sheet(`<h2>Mehr</h2><p class="note">Speicher belegt: ${mb(S.data?.used ?? 0)} von etwa 5 GB</p>
+          <div class="menu"><button type="button" class="btn ghost" data-m="pw">Passwort ändern</button><button type="button" class="btn ghost" data-m="out">Abmelden</button><button class="btn ghost" value="x">Schließen</button></div>`);
+        $('[data-m=pw]', dlg).onclick = () => { dlg.close(); setTimeout(changePw, 0); };
+        $('[data-m=out]', dlg).onclick = async () => { dlg.close(); await send('auth/logout', 'POST').catch(() => {}); boot(); };
+      };
       $('#newBtn').onclick = () => (S.mode === 'off' ? newOffer() : S.mode === 'buch' ? buch().newClick() : newProject());
       let buchI: ReturnType<typeof createBuch> | undefined;
       const buch = () => (buchI ??= createBuch({ S, app, dlg, api, send, $, $$, esc, toast, fail, sheet, confirmBox, chrome, openOffer: (id: string) => { S.selOff = id; S.mode = 'off'; S.tab = 'proj'; loadOff(); } }));
@@ -481,7 +562,7 @@ import '@/styles/portal.css';
         app.innerHTML = `<div class="dash wrap" data-tab="${S.tab}">
           <aside class="side"><h1>Anfragen</h1>
             <p class="note">Alles, was über das Kontaktformular reinkommt. Die Mail bekommst du weiterhin zusätzlich.</p>
-            ${list.length ? `<div class="list">${list.map((x: Any) => `<button class="item" data-inq="${x.id}" aria-current="${x.id === S.selInq}"><span class="t">${esc(x.company || x.name)}</span><span class="chip ${INQ_ST[x.status]?.[0] ?? ''}">${INQ_ST[x.status]?.[1] ?? esc(x.status)}</span><span class="c">${esc(x.paket ? x.paket.replace(/\s*\(.*\)$/, '') : x.areas || x.topic || 'Allgemein')} · ${new Date(x.created).toLocaleDateString('de-DE')}</span></button>`).join('')}</div>`
+            ${list.length ? `${filterBar('inq', 'Offen', 'Erledigt')}<div class="list">${list.map((x: Any) => `<button class="item" data-inq="${x.id}" data-g="${x.status === 'erledigt' ? 'erledigt' : 'offen'}" data-q="${esc([x.name, x.company, x.email, x.paket, x.areas, x.topic, x.message].join(' ').toLowerCase())}" aria-current="${x.id === S.selInq}"><span class="t">${esc(x.company || x.name)}</span><span class="chip ${INQ_ST[x.status]?.[0] ?? ''}">${INQ_ST[x.status]?.[1] ?? esc(x.status)}</span><span class="c">${esc(x.paket ? x.paket.replace(/\s*\(.*\)$/, '') : x.areas || x.topic || 'Allgemein')} · ${new Date(x.created).toLocaleDateString('de-DE')}</span></button>`).join('')}</div>`
               : '<div class="empty"><p class="note">Noch keine Anfragen. Sobald jemand das Kontaktformular abschickt, steht die Anfrage hier.</p></div>'}
           </aside>
           <section class="main"><button class="btn ghost back" data-back>← Alle Anfragen</button>${q ? inqView(q) : ''}</section></div>`;
@@ -492,8 +573,9 @@ import '@/styles/portal.css';
           render(); scrollTo(0, 0);
         }));
         $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); }));
+        bindFilter('inq');
         if (!q) return;
-        $('#mkOffer').onclick = async () => { try { const r = await send('offers', 'POST', q.ref && q.topic === 'Änderungswunsch' ? { from: q.ref.id } : { inquiry: q.id });
+        const mk = $('#mkOffer'); if (mk) mk.onclick = async () => { try { const r = await send('offers', 'POST', q.ref && q.topic === 'Änderungswunsch' ? { from: q.ref.id } : { inquiry: q.id });
           if (q.status === 'neu') await send('inquiries/' + q.id, 'PATCH', { status: 'gelesen' }).catch(() => {}); S.selOff = r.id; S.mode = 'off'; S.tab = 'proj'; await loadOff(); toast('Angebot angelegt'); } catch (e) { fail(e); } };
         $('#inqDone').onclick = async () => { await send('inquiries/' + q.id, 'PATCH', { status: q.status === 'erledigt' ? 'gelesen' : 'erledigt' }).catch(fail); loadInq(); };
         $('#inqDel').onclick = () => confirmBox('Anfrage löschen?', 'Die Anfrage wird endgültig gelöscht. Angebote dazu bleiben erhalten.', async () => { await send('inquiries/' + q.id, 'DELETE'); S.selInq = null; S.tab = 'list'; loadInq(); });
@@ -530,12 +612,13 @@ import '@/styles/portal.css';
         app.innerHTML = `<div class="dash wrap" data-tab="${S.tab}">
           <aside class="side"><h1>Angebote</h1>
             ${S.off && !S.off.mail ? '<p class="note">Der Mailversand ist noch nicht eingerichtet. Du kannst Angebote trotzdem fertig machen und den Link selbst schicken.</p>' : ''}
-            ${list.length ? `<div class="list">${list.map((x: Any) => `<button class="item" data-off="${x.id}" aria-current="${x.id === S.selOff}"><span class="t">${esc(x.title || 'Ohne Titel')}</span><span class="chip ${OFF_ST[x.status]?.[0]}">${OFF_ST[x.status]?.[1]}</span><span class="c">${esc(x.number || 'Entwurf')} · ${esc(x.company || x.client || 'ohne Kunde')} · ${offTotal(x)}</span></button>`).join('')}</div>`
+            ${list.length ? `${filterBar('off', 'Offen', 'Erledigt')}<div class="list">${list.map((x: Any) => `<button class="item" data-off="${x.id}" data-g="${['entwurf', 'gesendet', 'aenderung'].includes(x.status) ? 'offen' : 'erledigt'}" data-q="${esc([x.number, x.title, x.client, x.company, x.email].join(' ').toLowerCase())}" aria-current="${x.id === S.selOff}"><span class="t">${esc(x.title || 'Ohne Titel')}</span><span class="chip ${OFF_ST[x.status]?.[0]}">${OFF_ST[x.status]?.[1]}</span><span class="c">${esc(x.number || 'Entwurf')} · ${esc(x.company || x.client || 'ohne Kunde')} · ${offTotal(x)}</span></button>`).join('')}</div>`
               : '<div class="empty"><p class="note">Noch keine Angebote. Erstell eins aus einer Anfrage oder über „+ Neues Angebot“.</p></div>'}
           </aside>
           <section class="main"><button class="btn ghost back" data-back>← Alle Angebote</button>${o ? (o.status === 'entwurf' ? offEditor(o) : offView(o)) : ''}</section></div>`;
         $$('[data-off]').forEach((b) => (b.onclick = () => { S.selOff = b.dataset.off; S.tab = 'proj'; render(); scrollTo(0, 0); }));
         $$('[data-back]').forEach((b) => (b.onclick = () => { S.tab = 'list'; render(); }));
+        bindFilter('off');
         if (o) (o.status === 'entwurf' ? bindEditor : bindView)(o);
       }
       document.addEventListener('click', async (e) => {
@@ -699,7 +782,7 @@ import '@/styles/portal.css';
         if (r) { S.selOff = r.id; S.mode = 'off'; S.tab = 'proj'; await loadOff(); }
       }
 
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data && S.mode === 'proj' && !S.editSteps && !dlg.open) load(); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.data && (S.mode === 'proj' || S.mode === 'heute') && !S.editSteps && !dlg.open) load(); });
       boot();
     </script>
   </body>
