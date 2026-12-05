@@ -5,7 +5,7 @@
 import packages from '../src/data/packages.json';
 import site from '../src/data/site.json';
 import { Pdf, wrap, textWidth } from './pdf';
-import { BELEHRUNG, FORMULAR, FRUEHSTART } from '../src/config/widerruf';
+import { BELEHRUNG, FORMULAR } from '../src/config/widerruf';
 
 export type Item = { title: string; desc: string; qty: number; unit: string; price: number };
 export type Offer = Record<string, any> & { items: Item[] };
@@ -216,11 +216,8 @@ export function acceptMail(o: Offer, link: string) {
     hello, '',
     `danke! Du hast mein Angebot ${o.number} („${o.title}“) am ${fmtDate(o.accepted)} angenommen. Im Anhang findest du es noch einmal als PDF.`,
     '',
-    o.b2b ? '' : o.early_start
-      ? `Du hast verlangt, dass ich schon vor Ablauf der Widerrufsfrist anfange:\n„${FRUEHSTART}“\n`
-      : 'Ich fange nach Ablauf der 14-tägigen Widerrufsfrist an. Wenn es schneller gehen soll, sag mir kurz Bescheid.\n',
     o.b2b ? '' : `Deine Widerrufsbelehrung und das Muster-Widerrufsformular stehen im PDF. Widerrufen kannst du auch direkt auf deiner Angebotsseite:\n${link}\n`,
-    'Ich melde mich mit den nächsten Schritten.', '',
+    'Als Nächstes klären wir gemeinsam die Details. Ich melde mich bei dir.', '',
     'Viele Grüße', person.name, `${contact.email} · damian-demsky.de`,
   ].filter((l, i, a) => !(l === '' && a[i - 1] === ''));
   return { subject: `Bestätigung: Angebot ${o.number} angenommen`.slice(0, 200), text: lines.join('\n') };

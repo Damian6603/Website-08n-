@@ -9,7 +9,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '@/styles/portal.css';
 import { contact, person } from '@/config/site';
-import { BELEHRUNG, FORMULAR, FRUEHSTART } from '@/config/widerruf';
+import { BELEHRUNG, FORMULAR } from '@/config/widerruf';
 ---
 
 <!doctype html>
@@ -80,8 +80,8 @@ import { BELEHRUNG, FORMULAR, FRUEHSTART } from '@/config/widerruf';
     <main class="wrap"><div class="doc" id="app"><p class="soft">Lädt …</p></div></main>
     <dialog id="dlg"></dialog>
 
-    <script define:vars={{ mail: contact.email, name: person.name, addr: person.address, wr: BELEHRUNG, wf: FORMULAR, early: FRUEHSTART }}>
-      window.__P = { mail, name, addr, wr, wf, early };
+    <script define:vars={{ mail: contact.email, name: person.name, addr: person.address, wr: BELEHRUNG, wf: FORMULAR }}>
+      window.__P = { mail, name, addr, wr, wf };
     </script>
     <script>
       type Any = Record<string, any>;
@@ -158,7 +158,7 @@ import { BELEHRUNG, FORMULAR, FRUEHSTART } from '@/config/widerruf';
           <p class="note">Angebot ${esc(O.number)}: ${esc(O.title)}</p>
           <label>Dein Name<input name="name" required maxlength="120" autocomplete="name" value="${esc(O.client || '')}"></label>
           <label class="check"><input type="checkbox" name="confirm" required> Ich nehme dieses Angebot verbindlich an.</label>
-          ${O.b2b ? '' : `<label class="check"><input type="checkbox" name="early"> <span>${esc(P.early)} <span class="soft">(freiwillig; ohne Häkchen fange ich nach 14 Tagen an)</span></span></label>${belehrung()}`}
+          ${O.b2b ? '' : belehrung()}
           <p class="error" hidden></p>
           <div class="row"><button class="btn acc" value="ok">Verbindlich annehmen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div></form>`;
         dlg.showModal();
@@ -167,7 +167,7 @@ import { BELEHRUNG, FORMULAR, FRUEHSTART } from '@/config/widerruf';
           if ((e as SubmitEvent).submitter?.getAttribute('value') === 'x') return;
           e.preventDefault();
           const fd = new FormData(f);
-          const r = await fetch(base + '/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fd.get('name'), confirm: fd.get('confirm') === 'on', early: fd.get('early') === 'on' }) });
+          const r = await fetch(base + '/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fd.get('name'), confirm: fd.get('confirm') === 'on' }) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) { const er = $('.error', f); er.textContent = j.error || 'Das hat nicht geklappt.'; er.hidden = false; return; }
           dlg.close();

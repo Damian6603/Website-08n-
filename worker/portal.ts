@@ -714,7 +714,7 @@ export class Portal extends DurableObject<PortalEnv> {
         await sendMail(this.env, {
           to: this.env.CONTACT_TO.split(',').map((x) => x.trim()),
           subject: `Angebot ${r.number} angenommen: ${r.title}`,
-          text: `${name} hat das Angebot ${r.number} („${r.title}“) für ${r.company || r.client} angenommen.${r.b2b ? '' : early ? '\n\nDer Kunde möchte, dass du vor Ablauf der 14-tägigen Widerrufsfrist anfängst.' : '\n\nPrivatkunde ohne Wunsch auf frühen Start: Bitte erst nach Ablauf der 14-tägigen Widerrufsfrist mit der Arbeit beginnen.'}\n\nIm Studio: ${origin}/studio`,
+          text: `${name} hat das Angebot ${r.number} („${r.title}“) für ${r.company || r.client} angenommen.${r.b2b ? '' : '\n\nPrivatkunde: 14 Tage Widerrufsrecht ab heute.'}\n\nIm Studio: ${origin}/studio`,
         });
       }
       // Vertragsbestätigung an den Kunden, mit PDF (darin bei Privatkunden auch die Widerrufsbelehrung)
