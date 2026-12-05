@@ -265,7 +265,7 @@ import '@/styles/portal.css';
         return `<div class="track" style="--n:${p.steps.length}">${p.steps.map((s: string, i: number) => `<button type="button" class="step ${i <= p.step ? 'on' : ''} ${i === p.step && i < p.steps.length - 1 ? 'now' : ''}" data-step="${i}"><b>${esc(s)}</b><small>${i < p.step ? 'erledigt' : i === p.step ? 'gerade' : ''}</small></button>`).join('')}</div>`;
       }
       function stepsPanel(p: Any) {
-        if (!S.editSteps) return `<div class="panel"><div class="head"><h2>Status</h2><button class="btn ghost" id="se">Schritte bearbeiten</button></div>${track(p)}<p class="note">Tippen setzt den aktuellen Schritt. Der Kunde sieht es sofort.</p></div>`;
+        if (!S.editSteps) return `<div class="panel"><div class="head"><h2>Status</h2><div class="row"><label class="stsel"><span class="soft">Gerade:</span><select id="stSel" aria-label="Status ändern">${p.steps.map((s: string, i: number) => `<option value="${i}" ${i === p.step ? 'selected' : ''}>${i + 1}. ${esc(s)}</option>`).join('')}</select></label>${p.step < p.steps.length - 1 ? `<button class="btn acc" id="stNext">Weiter: ${esc(p.steps[p.step + 1])} →</button>` : ''}<button class="btn ghost" id="se">Schritte bearbeiten</button></div></div>${track(p)}<p class="note">Status über die Auswahl, den Weiter-Knopf oder per Tippen auf einen Schritt ändern. Der Kunde sieht es sofort.</p></div>`;
         const st = S.steps;
         return `<div class="panel" style="border-color:var(--ink)"><div class="head"><h2>Schritte bearbeiten</h2><div class="row"><button class="btn ghost" id="sx">Abbrechen</button><button class="btn" id="ss">Speichern</button></div></div>
           <ol class="sted">${st.map((x: string, i: number) => `<li><span class="mono soft">${i + 1}</span><input data-ren="${i}" value="${esc(x)}" maxlength="60" aria-label="Schritt ${i + 1}"><button type="button" class="ib" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Nach oben">↑</button><button type="button" class="ib" data-down="${i}" ${i < st.length - 1 ? '' : 'disabled'} aria-label="Nach unten">↓</button><button type="button" class="ib" data-del="${i}" ${st.length > 2 ? '' : 'disabled'} aria-label="Löschen">×</button></li>`).join('')}</ol>
@@ -279,7 +279,7 @@ import '@/styles/portal.css';
         const showGal = p.type === 'foto' || gal.length;
         const favs = new Set(p.favs);
         return `
-          <div class="head"><div><p class="mono soft">${esc(p.client)} · ${TYPE_L[p.type]}${p.email ? ' · ' + esc(p.email) : ''}</p><h1>${esc(p.title)}</h1></div><div class="row"><span class="chip ${c}">${esc(l)}</span><button class="btn ghost" id="editP">Bearbeiten</button></div></div>
+          <div class="head"><div><p class="mono soft">${esc(p.client)} · ${TYPE_L[p.type]}${p.email ? ' · ' + esc(p.email) : ''}</p><h1>${esc(p.title)}</h1></div><div class="row"><span class="chip ${c}">${esc(l)}</span><button class="btn" id="projInv">Rechnung erstellen</button><button class="btn ghost" id="editP">Bearbeiten</button></div></div>
           ${stepsPanel(p)}
           <div class="panel"><div class="head"><h2>Kundenlink</h2><span class="note">gültig bis ${new Date(p.expires).toLocaleDateString('de-DE')}</span></div>
             <p class="link" id="lnk">${esc(linkOf(p))}</p>
@@ -316,7 +316,7 @@ import '@/styles/portal.css';
         $('#outBtn').onclick = async () => { await send('auth/logout', 'POST').catch(() => {}); boot(); };
         $('#pwBtn').onclick = changePw;
         if (!p) return;
-        $$('[data-step]').forEach((b) => (b.onclick = async () => { await send('projects/' + p.id, 'PATCH', { step: +b.dataset.step! }).catch(fail); await reloadProj(); toast('Status gespeichert'); }));
+        $$('[data-step]').forEach((b) => (b.onclick = () => setStep(+b.dataset.step!)));
         const se = $('#se');
         if (se) se.onclick = () => { S.editSteps = true; S.steps = [...p.steps]; render(); };
         if (S.editSteps) {
@@ -335,6 +335,10 @@ import '@/styles/portal.css';
         const sh = $('#share');
         if (sh) sh.onclick = () => navigator.share({ title: p.title, text: `Hier siehst du den Stand von „${p.title}“:`, url: linkOf(p) }).catch(() => {});
         $('#editP').onclick = editProject;
+        $('#projInv').onclick = () => buch().fromProject(p);
+        const setStep = async (n: number) => { await send('projects/' + p.id, 'PATCH', { step: n }).catch(fail); await reloadProj(); toast('Status: ' + p.steps[n]); };
+        const ss = $<HTMLSelectElement>('#stSel'); if (ss) ss.onchange = () => setStep(+ss.value);
+        const sn = $('#stNext'); if (sn) sn.onclick = () => setStep(p.step + 1);
         $('#ask').onclick = askApproval;
         $('#addLink').onclick = addLink;
         $$('[data-dela]').forEach((b) => (b.onclick = () => confirmBox('Freigabe entfernen?', 'Die Freigabe und ihr Entwurf werden gelöscht.', async () => { await send(`projects/${p.id}/approvals/${b.dataset.dela}`, 'DELETE').catch(fail); reloadProj(); })));

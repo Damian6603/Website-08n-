@@ -51,8 +51,8 @@ export async function booksApi(p: any, req: Request, res: string, id?: string, s
       const st = settings();
       const invoices = p.all('SELECT * FROM invoices ORDER BY COALESCE(issued, created) DESC LIMIT 1000').map(out);
       const expenses = p.all('SELECT * FROM expenses ORDER BY date DESC, created DESC LIMIT 2000');
-      const offers = p.all("SELECT id, number, title, client, company, status, items FROM offers WHERE status IN ('angenommen','gesendet','aenderung') ORDER BY updated DESC LIMIT 100")
-        .map((o: Row) => ({ id: o.id, number: o.number, title: o.title, client: o.company || o.client, status: o.status, monthly: JSON.parse(o.items || '[]').some((i: Row) => i.unit === 'Monat') }));
+      const offers = p.all("SELECT id, number, title, client, company, status, items, project FROM offers WHERE status IN ('angenommen','gesendet','aenderung') ORDER BY updated DESC LIMIT 100")
+        .map((o: Row) => ({ id: o.id, number: o.number, title: o.title, client: o.company || o.client, status: o.status, project: o.project, monthly: JSON.parse(o.items || '[]').some((i: Row) => i.unit === 'Monat') }));
       return json({ settings: st, missing: settingsMissing(st), mail: mailReady(p.env), units: INV_UNITS, categories: CATEGORIES, invoices, expenses, offers });
     }
     if (id === 'settings' && m === 'PATCH') {
@@ -122,6 +122,13 @@ export async function booksApi(p: any, req: Request, res: string, id?: string, s
           const prior = p.all("SELECT number, items, discount, vat_rate FROM invoices WHERE offer=? AND kind='abschlag' AND status IN ('offen','bezahlt')", o.id);
           for (const a of prior) base.items.push({ title: `abzüglich Anzahlung ${a.number}`, desc: 'netto', qty: 1, unit: 'pauschal', price: -invTotals(a).net });
         }
+      } else if (b.project) {
+        // Rechnung direkt aus einem Projekt (ohne Angebot): Kunde und Titel übernehmen
+        const pr = p.one('SELECT * FROM projects WHERE id=?', b.project);
+        if (!pr) return err(404, 'Projekt nicht gefunden');
+        Object.assign(base, { client: pr.client, email: pr.email, title: pr.title, project: pr.id });
+        const from = p.one("SELECT company, address FROM inquiries WHERE email=? AND email<>'' ORDER BY created DESC LIMIT 1", pr.email);
+        if (from) Object.assign(base, { company: from.company || '', address: from.address || '' });
       }
       p.sql.exec(
         `INSERT INTO invoices (id, kind, status, offer, project, client, company, email, address, title, intro, note, items, discount, vat_rate, service_from, service_to, due_days, created, updated)

@@ -279,11 +279,12 @@ export function createBuch(c: Ctx) {
   }
 
   /** Neue Rechnung: frei oder aus einem Angebot */
-  function newInvoice(offerId?: string) {
-    const offers: Any[] = S.b?.offers ?? [];
+  function newInvoice(offerId?: string, project?: Any) {
+    const offers: Any[] = (S.b?.offers ?? []).filter((o: Any) => !project || o.project === project.id || o.id === offerId);
     const pick = offerId ? offers.find((o) => o.id === offerId) : null;
     sheet(`<h2>Neue Rechnung</h2>
-      <label>Grundlage<select name="offer"><option value="">Leer anfangen</option>${offers.filter((o) => o.status === 'angenommen').map((o) => `<option value="${o.id}" ${o.id === pick?.id ? 'selected' : ''}>${esc(o.number)} · ${esc(o.client)} · ${esc(o.title)}</option>`).join('')}</select></label>
+      ${project ? `<p class="note">Für das Projekt <b>${esc(project.title)}</b> (${esc(project.client)})</p>` : ''}
+      <label>Grundlage<select name="offer"><option value="">${project ? 'Ohne Angebot, mit Kundendaten aus dem Projekt' : 'Leer anfangen'}</option>${offers.filter((o) => o.status === 'angenommen').map((o) => `<option value="${o.id}" ${o.id === pick?.id ? 'selected' : ''}>${esc(o.number)} · ${esc(o.client)} · ${esc(o.title)}</option>`).join('')}</select></label>
       <fieldset class="modesel" id="msel"><legend class="note">Was berechnest du?</legend>
         <label class="check"><input type="radio" name="mode" value="voll" checked> <span>Einmalige Leistungen aus dem Angebot <span class="soft">(bereits gestellte Anzahlungen werden abgezogen)</span></span></label>
         <label class="check"><input type="radio" name="mode" value="abschlag"> <span>Anzahlung <input name="pct" inputmode="numeric" value="50" style="width:70px;display:inline-block"> %</span></label>
@@ -291,7 +292,7 @@ export function createBuch(c: Ctx) {
       <p class="error" hidden></p>
       <div class="row"><button class="btn acc" value="ok">Entwurf anlegen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`, async (f) => {
       const fd = Object.fromEntries(new FormData(f)) as Any;
-      const r = await send('invoices', 'POST', fd.offer ? { offer: fd.offer, mode: fd.mode, pct: fd.pct } : {});
+      const r = await send('invoices', 'POST', fd.offer ? { offer: fd.offer, mode: fd.mode, pct: fd.pct } : project ? { project: project.id } : {});
       S.mode = 'buch'; S.btab = 'rechnungen'; S.selInv = r.id; S.tab = 'proj';
       await load();
     });
@@ -303,6 +304,13 @@ export function createBuch(c: Ctx) {
   async function fromOffer(offerId: string) {
     if (!S.b) S.b = await api('books').catch(() => null);
     if (S.b) newInvoice(offerId);
+  }
+  /** Rechnung aus einem Projekt: das angenommene Angebot des Projekts ist vorausgewählt. */
+  async function fromProject(p: Any) {
+    S.b = await api('books').catch(() => S.b);
+    if (!S.b) return;
+    const o = (S.b.offers ?? []).find((x: Any) => x.project === p.id && x.status === 'angenommen');
+    newInvoice(o?.id, p);
   }
 
   /* ---------- Ausgaben ---------- */
@@ -356,7 +364,7 @@ export function createBuch(c: Ctx) {
   }
 
   return {
-    load, render, fromOffer,
+    load, render, fromOffer, fromProject,
     newClick: () => (S.btab === 'ausgaben' ? (S.selExp = 'neu', S.tab = 'proj', render()) : newInvoice()),
     newLabel: () => (S.btab === 'ausgaben' ? '+ Neue Ausgabe' : '+ Neue Rechnung'),
   };
