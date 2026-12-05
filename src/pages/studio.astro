@@ -75,11 +75,43 @@ import '@/styles/portal.css';
       .cat h3 { margin-top: 8px; font-size: 14px; color: var(--soft); }
       .saved { font-size: 13px; color: var(--soft); }
       .link { font-family: 'IBM Plex Mono', monospace; font-size: 14px; overflow-wrap: anywhere; background: var(--stone); padding: 10px 12px; border-radius: 4px; }
+      .btabs { display: flex; flex-wrap: wrap; gap: 6px; }
+      .btabs button { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+      .btabs button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 10px; }
+      .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; display: grid; gap: 2px; }
+      .kpi span { font-size: 13px; color: var(--soft); font-weight: 600; }
+      .kpi b { font-size: clamp(22px, 3vw, 28px); font-stretch: 88%; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .kpi small { font-size: 13px; color: var(--soft); }
+      .kpi.hot { border-color: var(--acc); }
+      .kpi.hot b { color: #c2390f; }
+      .bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; height: 190px; align-items: end; }
+      .bm { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; gap: 4px; justify-items: center; }
+      .bp { display: flex; gap: 2px; align-items: flex-end; width: 100%; justify-content: center; height: 100%; }
+      .bp i { display: block; width: min(14px, 45%); min-height: 1px; border-radius: 2px 2px 0 0; }
+      .bp .in, .lg.in { background: var(--ink); }
+      .bp .out, .lg.out { background: var(--acc); }
+      .bm small { font-size: 12px; color: var(--soft); }
+      .lg { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
+      .ust { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+      .ust th, .ust td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+      .ust th:first-child { text-align: left; }
+      .ust thead th { font-size: 13px; color: var(--soft); font-weight: 600; }
+      .ust tr.cur { background: var(--stone); }
+      .ust tr.sum th, .ust tr.sum td { border-top: 1.5px solid var(--ink); border-bottom: 0; }
+      .scroll { overflow-x: auto; }
+      .cats { display: grid; gap: 8px; }
+      .cr { display: grid; grid-template-columns: minmax(8em, 13em) minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 14.5px; }
+      .cb { height: 10px; background: var(--stone); border-radius: 2px; overflow: hidden; }
+      .cb i { display: block; height: 100%; background: var(--acc); }
+      .cr b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .modesel { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+      .upl { border: 1.5px dashed var(--line); border-radius: 4px; padding: 14px; }
       @media (max-width: 820px) {
         .dash { grid-template-columns: minmax(0, 1fr); }
         .side { position: static; }
         .dash[data-tab='list'] .main, .dash[data-tab='proj'] .side { display: none; }
-        .tabs:not([hidden]) { display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 8; }
+        .tabs:not([hidden]) { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 8; }
         .tabs button { border: 0; background: none; padding: 9px 4px 11px; font-size: 13px; font-weight: 600; display: grid; justify-items: center; gap: 1px; cursor: pointer; }
         .tabs button[aria-pressed='true'] { color: #c2390f; }
         .tabs i { font-style: normal; font-size: 20px; line-height: 1; }
@@ -88,6 +120,8 @@ import '@/styles/portal.css';
         .back { display: inline-flex; justify-self: start; }
         .pos { grid-template-columns: 70px minmax(0, 1fr) 44px; }
         .pos .tt { grid-column: 1 / -1; }
+        .cr { grid-template-columns: minmax(0, 1fr) auto; }
+        .cr .cb { grid-column: 1 / -1; grid-row: 2; }
         .pos .tot { grid-column: 1 / 3; text-align: left; padding-top: 0; }
         .pos .pr { grid-column: 2; }
         .poshead { display: none; }
@@ -101,6 +135,7 @@ import '@/styles/portal.css';
         <button type="button" data-mode="proj">Projekte</button>
         <button type="button" data-mode="inq">Anfragen <span class="badge" id="inqBadge" hidden></span></button>
         <button type="button" data-mode="off">Angebote</button>
+        <button type="button" data-mode="buch">Buchhaltung</button>
       </nav>
       <div class="row" id="topActions" hidden>
         <button class="btn acc" id="newBtn" type="button">+ Neues Projekt</button>
@@ -111,6 +146,7 @@ import '@/styles/portal.css';
     <dialog id="dlg"></dialog>
 
     <script>
+      import { createBuch } from '../studio/buch';
       type Any = Record<string, any>;
       const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
       const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
@@ -190,21 +226,22 @@ import '@/styles/portal.css';
         const n = S.data?.newInquiries ?? 0;
         const bd = $('#inqBadge'); bd.hidden = !n; bd.textContent = String(n);
         const nb = $('#newBtn');
-        nb.hidden = S.mode === 'inq';
-        nb.textContent = S.mode === 'off' ? '+ Neues Angebot' : '+ Neues Projekt';
+        nb.hidden = S.mode === 'inq' || (S.mode === 'buch' && (S.btab === 'uebersicht' || S.btab === 'einstellungen'));
+        nb.textContent = S.mode === 'off' ? '+ Neues Angebot' : S.mode === 'buch' ? buch().newLabel() : '+ Neues Projekt';
         tabs.hidden = false;
-        tabs.innerHTML = [['proj', '▤', 'Projekte'], ['inq', '✉', 'Anfragen' + (n ? ` (${n})` : '')], ['off', '€', 'Angebote']].map(([k, i, l]) => `<button type="button" data-mtab="${k}" aria-pressed="${S.mode === k}"><i>${i}</i>${l}</button>`).join('');
+        tabs.innerHTML = [['proj', '▤', 'Projekte'], ['inq', '✉', 'Anfragen' + (n ? ` (${n})` : '')], ['off', '€', 'Angebote'], ['buch', '∑', 'Buchhaltung']].map(([k, i, l]) => `<button type="button" data-mtab="${k}" aria-pressed="${S.mode === k}"><i>${i}</i>${l}</button>`).join('');
         $$('[data-mtab]', tabs).forEach((b) => (b.onclick = () => switchMode(b.dataset.mtab!)));
       }
       async function switchMode(m: string) {
         S.mode = m; S.tab = 'list'; S.editSteps = false;
-        if (m === 'inq') await loadInq(); else if (m === 'off') await loadOff(); else render();
+        if (m === 'inq') await loadInq(); else if (m === 'off') await loadOff(); else if (m === 'buch') { S.tab = S.btab === 'uebersicht' || S.btab === 'einstellungen' || !S.btab ? 'proj' : 'list'; await buch().load(); } else render();
         scrollTo(0, 0);
       }
       function render() {
         chrome();
         if (S.mode === 'inq') return renderInq();
         if (S.mode === 'off') return renderOff();
+        if (S.mode === 'buch') return buch().render();
         const d = S.data, p = S.proj;
         const act = d.projects.filter((x: Any) => !x.archived);
         const wait = act.filter((x: Any) => x.waiting && x.step < x.steps.length - 1).length;
@@ -414,7 +451,9 @@ import '@/styles/portal.css';
           <div class="row"><button class="btn" value="ok">Ändern</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`,
           async (f) => { await send('auth/password', 'POST', { password: new FormData(f).get('password') }); toast('Passwort geändert'); });
       }
-      $('#newBtn').onclick = () => (S.mode === 'off' ? newOffer() : newProject());
+      $('#newBtn').onclick = () => (S.mode === 'off' ? newOffer() : S.mode === 'buch' ? buch().newClick() : newProject());
+      let buchI: ReturnType<typeof createBuch> | undefined;
+      const buch = () => (buchI ??= createBuch({ S, app, dlg, api, send, $, $$, esc, toast, fail, sheet, confirmBox, chrome, openOffer: (id: string) => { S.selOff = id; S.mode = 'off'; S.tab = 'proj'; loadOff(); } }));
       $$('[data-mode]').forEach((b) => (b.onclick = () => switchMode(b.dataset.mode!)));
       /* ---------- Anfragen ---------- */
       const eur = (c: number) => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
@@ -619,7 +658,7 @@ import '@/styles/portal.css';
       function offView(o: Any) {
         const link = location.origin + o.link;
         return `<div class="head"><div><p class="mono soft">${esc(o.number)} · verschickt ${new Date(o.sent).toLocaleDateString('de-DE')}${o.emailed ? ' per Mail' : ''}${o.viewed ? ' · vom Kunden geöffnet' : ''}</p><h1>${esc(o.title)}</h1></div><span class="chip ${OFF_ST[o.status]?.[0]}">${OFF_ST[o.status]?.[1]}</span></div>
-          ${o.accepted ? `<p class="panel" style="border-color:var(--ok)"><b>Angenommen am ${new Date(o.accepted).toLocaleDateString('de-DE')} von ${esc(o.accepted_name)}.</b>${o.b2b ? '' : ` Privatkunde: Widerrufsfrist bis ${new Date(o.accepted + 14 * 864e5).toLocaleDateString('de-DE')}.`}${o.status === 'angenommen' ? `<span class="row" style="margin-top:12px"><button class="btn acc" id="toProj2">${o.project ? 'Projekt öffnen' : 'In Projekt umwandeln'}</button></span>` : ''}</p>` : ''}
+          ${o.accepted ? `<p class="panel" style="border-color:var(--ok)"><b>Angenommen am ${new Date(o.accepted).toLocaleDateString('de-DE')} von ${esc(o.accepted_name)}.</b>${o.b2b ? '' : ` Privatkunde: Widerrufsfrist bis ${new Date(o.accepted + 14 * 864e5).toLocaleDateString('de-DE')}.`}${o.status === 'angenommen' ? `<span class="row" style="margin-top:12px"><button class="btn acc" id="toProj2">${o.project ? 'Projekt öffnen' : 'In Projekt umwandeln'}</button><button class="btn ghost" id="toInv">Rechnung erstellen</button></span>` : ''}</p>` : ''}
           ${o.prev ? `<details class="panel"><summary><b>Vorherige Version ${esc(o.prev.number || '')}</b>${o.prev.change_note ? ' und Änderungswunsch' : ''}</summary>${o.prev.change_note ? `<p class="msgbox" style="margin-top:10px">${esc(o.prev.change_note)}</p>` : ''}${prevHtml(o.prev, 'Vorherige Version')}</details>` : ''}
           ${o.status === 'aenderung' ? `<div class="panel" style="border-color:var(--acc)"><p><b>Änderungswunsch vom ${new Date(o.change_at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}</b></p><p style="white-space:pre-line">${esc(o.change_note)}</p><div class="row"><button class="btn acc" id="newVer2">Überarbeitete Version erstellen</button></div><p class="note">Die neue Version übernimmt alles als Entwurf. Sobald du sie abschickst, sieht der Kunde unter dem alten Link einen Hinweis auf die neue Version.</p></div>` : ''}
           ${o.status === 'ersetzt' ? `<p class="panel">Durch eine neuere Version ersetzt.</p>` : ''}
@@ -643,6 +682,7 @@ import '@/styles/portal.css';
         const rs = $('#resend');
         if (rs) rs.onclick = async () => { try { const r = await send(`offers/${o.id}/send`, 'POST', { email: true }); toast(r.emailed ? 'Mail ist raus' : r.mailError); loadOff(); } catch (e) { fail(e); } };
         const tp2 = $('#toProj2'); if (tp2) tp2.onclick = () => $('#toProj').click();
+        const ti = $('#toInv'); if (ti) ti.onclick = () => buch().fromOffer(o.id);
         const nv2 = $('#newVer2'); if (nv2) nv2.onclick = () => $('#newVer').click();
         $('#newVer').onclick = async () => { const r = await send('offers', 'POST', { from: o.id }).catch(fail); if (r) { S.selOff = r.id; await loadOff(); toast('Neue Version als Entwurf angelegt'); } };
         $('#delSent').onclick = () => confirmBox('Angebot löschen?', 'Das Angebot und sein Link werden endgültig gelöscht. Das ist meist nicht nötig, weil es zur Dokumentation stehen bleiben kann.', async () => { await send('offers/' + o.id, 'DELETE'); S.selOff = null; S.tab = 'list'; loadOff(); });

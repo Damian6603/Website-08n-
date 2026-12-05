@@ -10,6 +10,7 @@
  * in wrangler.toml ist nur dessen Hash). Danach gilt nur noch das Passwort.
  */
 import { DurableObject } from 'cloudflare:workers';
+import { booksSchema, booksApi } from './books-api';
 import { catalog, totals, offerPdf, offerMail, acceptMail, withdrawalMail, fmtDateTime, sendMail, mailReady, base64, validUntil, UNITS, VAT_RATE, SMALL_BUSINESS, type Offer, type MailEnv } from './offers';
 
 export interface PortalEnv extends MailEnv {
@@ -109,6 +110,8 @@ export class Portal extends DurableObject<PortalEnv> {
     const ic = this.all('PRAGMA table_info(inquiries)').map((c) => c.name);
     if (!ic.includes('address')) this.sql.exec('ALTER TABLE inquiries ADD COLUMN address TEXT');
     if (!ic.includes('offer')) this.sql.exec('ALTER TABLE inquiries ADD COLUMN offer TEXT');
+    // v5: Buchhaltung (Rechnungen, Ausgaben)
+    booksSchema(this.sql);
     // v4: Privat- oder Geschäftskunde, früher Leistungsbeginn, Widerruf (§ 356a BGB)
     const oc = this.all('PRAGMA table_info(offers)').map((c) => c.name);
     for (const [c, t] of [['b2b', 'INTEGER DEFAULT 0'], ['early_start', 'INTEGER DEFAULT 0'], ['withdrawn', 'INTEGER'], ['withdrawn_name', 'TEXT'], ['withdrawn_email', 'TEXT'], ['change_note', 'TEXT'], ['change_at', 'INTEGER'], ['change_count', 'INTEGER DEFAULT 0'], ['replaces', 'TEXT'], ['replaced_by', 'TEXT']])
@@ -148,7 +151,7 @@ export class Portal extends DurableObject<PortalEnv> {
     const n = Math.max(1, Math.ceil(buf.length / CHUNK));
     for (let i = 0; i < n; i++) this.sql.exec('INSERT INTO chunks VALUES (?,?,?)', id, i, buf.subarray(i * CHUNK, (i + 1) * CHUNK));
     this.sql.exec(
-      'INSERT INTO files VALUES (?,?,?,?,?,?,?,?,?)',
+      'INSERT INTO files (id, project, kind, name, mime, size, chunks, pos, created) VALUES (?,?,?,?,?,?,?,?,?)',
       id, project, kind, clean(file.name, 160) || 'datei', clean(file.type, 100) || 'application/octet-stream', buf.length, n, pos, Date.now(),
     );
     return id;
@@ -262,6 +265,7 @@ export class Portal extends DurableObject<PortalEnv> {
       });
     }
     if (res === 'inquiries' || res === 'offers') return this.sales(req, res, id, sub);
+    if (res === 'books' || res === 'invoices' || res === 'expenses') return booksApi(this, req, res, id, sub);
     if (res === 'files' && id && m === 'GET') {
       const f = this.one('SELECT * FROM files WHERE id=?', id);
       if (f?.kind === 'link') return Response.redirect(f.url, 302);
