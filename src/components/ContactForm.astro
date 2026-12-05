@@ -92,6 +92,17 @@ const groups = formData.groups;
     </div>
   </div>
 
+  <div class="row">
+    <div class="field">
+      <label for="cf-firma">Firma <span class="opt">optional</span></label>
+      <input id="cf-firma" name="firma" type="text" autocomplete="organization" maxlength="160" />
+    </div>
+    <div class="field">
+      <label for="cf-anschrift">Anschrift <span class="opt">optional, für dein Angebot</span></label>
+      <input id="cf-anschrift" name="anschrift" type="text" autocomplete="street-address" maxlength="300" placeholder="Musterstraße 1, 77815 Bühl" />
+    </div>
+  </div>
+
   <!-- Falle für Spam-Bots. Für Menschen unsichtbar. -->
   <div class="hp" aria-hidden="true">
     <label for="cf-fax">Fax</label>

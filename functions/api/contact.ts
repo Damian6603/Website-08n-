@@ -116,6 +116,8 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const budget = line('budget').slice(0, 80);
   const start = line('start').slice(0, 120);
   const company = line('firma').slice(0, 160);
+  // „Straße 1, 77815 Ort“ → zweizeilig fürs Angebot
+  const address = line('anschrift').slice(0, 300).replace(/,\s*(?=\d{4,5}\s)/, '\n');
   const site = line('webseite').slice(0, 200);
 
   // Honeypot: Bots füllen das versteckte Feld aus. Still verwerfen,
@@ -153,7 +155,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
       const r = await env.PORTAL.fetch('https://portal/api/internal/inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, company, site, topic, areas: areas.join(', '), paket, paketSlug: PACKAGES.has(paketRaw) ? paketRaw : '', budget, start, message, mailed: mailReady }),
+        body: JSON.stringify({ name, email, company, address, site, topic, areas: areas.join(', '), paket, paketSlug: PACKAGES.has(paketRaw) ? paketRaw : '', budget, start, message, mailed: mailReady }),
       });
       stored = r.ok;
     } catch (e) {
@@ -173,6 +175,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     ...row('Name', name),
     ...row('E-Mail', email),
     ...row('Unternehmen', company),
+    ...row('Anschrift', address.replace(/\s*\n\s*/g, ', ')),
     ...row('Website', site),
     ``,
     ...row('Art', topic),

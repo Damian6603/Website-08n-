@@ -55,6 +55,9 @@ import { BELEHRUNG, FORMULAR } from '@/config/widerruf';
       .wdone { white-space: pre-line; }
       dialog .sheet { max-height: 88vh; overflow-y: auto; }
       @media (max-width: 640px) {
+        .act { position: static; }
+        .act .row { width: 100%; }
+        .act .row .btn { flex: 1 1 100%; justify-content: center; }
         .meta { grid-template-columns: minmax(0, 1fr); }
         .meta dd { text-align: left; }
         .items thead { display: none; }
@@ -120,6 +123,11 @@ import { BELEHRUNG, FORMULAR } from '@/config/widerruf';
         const t = O.totals;
         const to = [O.company, O.client, O.address].filter(Boolean).join('\n');
         const accepted = O.status === 'angenommen';
+        const open = (O.status === 'gesendet' || O.status === 'aenderung') && !O.expired;
+        if (O.status === 'ersetzt' && O.replaced_by) {
+          app.innerHTML = `<div class="sheet" style="margin:8vh auto"><h1>Es gibt eine neue Version</h1><p class="note">Ich habe das Angebot ${esc(O.number)} nach deinen Wünschen überarbeitet.</p><a class="btn acc" href="/angebot/${esc(O.replaced_by)}">Zur neuen Version</a></div>`;
+          return;
+        }
         app.innerHTML = `
           <article class="paper">
             <div class="meta">
@@ -139,17 +147,20 @@ import { BELEHRUNG, FORMULAR } from '@/config/widerruf';
             </div>
           </article>
           ${accepted ? `<p class="ok">Angenommen am ${date(O.accepted)} von ${esc(O.accepted_name)}. Danke! Ich melde mich mit den nächsten Schritten.</p>` : ''}
+          ${O.status === 'aenderung' ? `<div class="ok noprint" style="font-weight:500"><b>Dein Änderungswunsch ist angekommen</b> (${date(O.change_at)}). Ich schicke dir eine überarbeitete Version.<p style="white-space:pre-line;margin:8px 0 0;color:var(--soft)">„${esc(O.change_note)}“</p></div>` : ''}
           ${O.status === 'widerrufen' ? `<p class="lock">Dieser Vertrag wurde am ${date(O.withdrawn)} widerrufen.</p>` : ''}
           ${O.withdrawable ? `<div class="wdbox noprint"><p>Du hast als Privatperson 14 Tage Widerrufsrecht.</p><button class="btn ghost" id="wdOpen" style="border-color:var(--acc)">Vertrag widerrufen</button></div>` : ''}
           ${!O.b2b ? `<div class="paper" style="border-top:0;gap:0;padding-block:14px">${belehrung()}</div>` : ''}
           ${O.expired ? `<p class="lock">Dieses Angebot ist abgelaufen. Schreib mir kurz, dann schicke ich dir ein aktuelles.</p>` : ''}
           <div class="act noprint">
             <span>${accepted ? 'Angenommen' : O.status === 'abgelehnt' ? 'Nicht mehr gültig' : `Gültig bis ${date(O.validUntil)}`}</span>
-            <span class="row"><a class="btn ghost" href="${base}/pdf" download="Angebot-${esc(O.number)}.pdf">Als PDF herunterladen</a>${O.status === 'gesendet' && !O.expired ? '<button class="btn acc" id="accept">Angebot annehmen</button>' : ''}</span>
+            <span class="row"><a class="btn ghost" href="${base}/pdf" download="Angebot-${esc(O.number)}.pdf">Als PDF herunterladen</a>${open ? '<button class="btn ghost" id="change">Änderung anfragen</button><button class="btn acc" id="accept">Angebot annehmen</button>' : ''}</span>
           </div>
           <p class="small noprint"><span>Diese Seite ist nur über deinen persönlichen Link erreichbar. <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></span></p>`;
         const a = $('#accept');
         if (a) a.onclick = accept;
+        const ch = $('#change');
+        if (ch) ch.onclick = change;
         const w = $('#wdOpen');
         if (w) w.onclick = withdraw;
       }
@@ -168,6 +179,26 @@ import { BELEHRUNG, FORMULAR } from '@/config/widerruf';
           e.preventDefault();
           const fd = new FormData(f);
           const r = await fetch(base + '/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: fd.get('name'), confirm: fd.get('confirm') === 'on' }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) { const er = $('.error', f); er.textContent = j.error || 'Das hat nicht geklappt.'; er.hidden = false; return; }
+          dlg.close();
+          load();
+        };
+      }
+      function change() {
+        dlg.innerHTML = `<form class="sheet" method="dialog"><h2>Änderung anfragen</h2>
+          <p class="note">Was soll ich am Angebot ${esc(O.number)} anpassen? Zum Beispiel Umfang, Termin oder Budget. Du bekommst dann eine überarbeitete Version.</p>
+          <label>Dein Name<input name="name" maxlength="120" autocomplete="name" value="${esc(O.client || '')}"></label>
+          <label>Deine Wünsche<textarea name="message" rows="5" required maxlength="3000"></textarea></label>
+          <label style="position:absolute;left:-9999px" aria-hidden="true">Fax<input name="fax" tabindex="-1" autocomplete="off"></label>
+          <p class="error" hidden></p>
+          <div class="row"><button class="btn acc" value="ok">Wunsch senden</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div></form>`;
+        dlg.showModal();
+        const f = $<HTMLFormElement>('form', dlg);
+        f.onsubmit = async (e) => {
+          if ((e as SubmitEvent).submitter?.getAttribute('value') === 'x') return;
+          e.preventDefault();
+          const r = await fetch(base + '/aenderung', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) { const er = $('.error', f); er.textContent = j.error || 'Das hat nicht geklappt.'; er.hidden = false; return; }
           dlg.close();

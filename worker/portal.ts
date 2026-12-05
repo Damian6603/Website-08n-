@@ -22,6 +22,8 @@ const MAX_FILE = 30 * 1024 * 1024;
 const SESSION_DAYS = 180;
 const LINK_DAYS = 120;
 const DAY = 86_400_000;
+/** Angebote, die der Kunde noch annehmen oder ändern lassen kann */
+const OPEN = ['gesendet', 'aenderung'];
 
 const TEMPLATES: Record<string, string[]> = {
   foto: ['Briefing', 'Shooting', 'Auswahl', 'Bearbeitung', 'Fertig'],
@@ -104,9 +106,10 @@ export class Portal extends DurableObject<PortalEnv> {
         valid_days INTEGER DEFAULT 30, status TEXT DEFAULT 'entwurf', created INTEGER, updated INTEGER, sent INTEGER,
         emailed INTEGER DEFAULT 0, accepted INTEGER, accepted_name TEXT, viewed INTEGER);
     `);
+    if (!this.all('PRAGMA table_info(inquiries)').some((c) => c.name === 'address')) this.sql.exec('ALTER TABLE inquiries ADD COLUMN address TEXT');
     // v4: Privat- oder Geschäftskunde, früher Leistungsbeginn, Widerruf (§ 356a BGB)
     const oc = this.all('PRAGMA table_info(offers)').map((c) => c.name);
-    for (const [c, t] of [['b2b', 'INTEGER DEFAULT 0'], ['early_start', 'INTEGER DEFAULT 0'], ['withdrawn', 'INTEGER'], ['withdrawn_name', 'TEXT'], ['withdrawn_email', 'TEXT']])
+    for (const [c, t] of [['b2b', 'INTEGER DEFAULT 0'], ['early_start', 'INTEGER DEFAULT 0'], ['withdrawn', 'INTEGER'], ['withdrawn_name', 'TEXT'], ['withdrawn_email', 'TEXT'], ['change_note', 'TEXT'], ['change_at', 'INTEGER'], ['change_count', 'INTEGER DEFAULT 0'], ['replaces', 'TEXT'], ['replaced_by', 'TEXT']])
       if (!oc.includes(c)) this.sql.exec(`ALTER TABLE offers ADD COLUMN ${c} ${t}`);
   }
 
@@ -488,6 +491,7 @@ export class Portal extends DurableObject<PortalEnv> {
       id, Date.now(), clean(b.name, 120), clean(b.email, 200), clean(b.company, 160), clean(b.site, 200), clean(b.topic, 80),
       clean(b.areas, 300), clean(b.paket, 200), clean(b.paketSlug, 120), clean(b.budget, 80), clean(b.start, 120), clean(b.message, 5000), b.mailed ? 1 : 0,
     );
+    if (clean(b.address)) this.sql.exec('UPDATE inquiries SET address=? WHERE id=?', clean(b.address, 300), id);
     return json({ id });
   }
   offerRow(r: Row): Offer {
@@ -564,10 +568,11 @@ export class Portal extends DurableObject<PortalEnv> {
       this.sql.exec(
         'INSERT INTO offers (id, code, inquiry, client, company, email, address, title, intro, terms, items, discount, valid_days, created, updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         oid, linkCode(), src?.inquiry ?? inq?.id ?? null, src?.client ?? inq?.name ?? '', src?.company ?? inq?.company ?? '', src?.email ?? inq?.email ?? '',
-        src?.address ?? '', title, src?.intro ?? (inq ? 'danke für deine Anfrage. Wie besprochen, hier mein Angebot:' : ''), src?.terms ?? '',
+        src?.address ?? inq?.address ?? '', title, src?.intro ?? (inq ? 'danke für deine Anfrage. Wie besprochen, hier mein Angebot:' : ''), src?.terms ?? '',
         JSON.stringify(items), src?.discount ?? 0, src?.valid_days ?? 30, now, now,
       );
-      if (src?.b2b) this.sql.exec('UPDATE offers SET b2b=1 WHERE id=?', oid);
+      if (src?.b2b || (!src && inq?.company)) this.sql.exec('UPDATE offers SET b2b=1 WHERE id=?', oid);
+      if (src && src.status !== 'entwurf') this.sql.exec('UPDATE offers SET replaces=? WHERE id=?', src.id, oid);
       if (inq && inq.status === 'neu') this.sql.exec("UPDATE inquiries SET status='gelesen' WHERE id=?", inq.id);
       return json({ id: oid });
     }
@@ -583,7 +588,7 @@ export class Portal extends DurableObject<PortalEnv> {
       if (m === 'PATCH') {
         const b = (await req.json().catch(() => ({}))) as Row;
         if (r.status !== 'entwurf') {
-          if (['gesendet', 'angenommen', 'abgelehnt', 'widerrufen'].includes(b.status)) {
+          if (['gesendet', 'aenderung', 'angenommen', 'abgelehnt', 'widerrufen'].includes(b.status)) {
             this.sql.exec('UPDATE offers SET status=?, updated=? WHERE id=?', b.status, Date.now(), id);
             return json({ ok: true });
           }
@@ -609,6 +614,8 @@ export class Portal extends DurableObject<PortalEnv> {
         if (!o.client && !o.company) return err(400, 'Bitte trag den Namen des Kunden ein.');
         const number = r.number || this.nextNumber();
         this.sql.exec("UPDATE offers SET status='gesendet', number=?, sent=?, updated=? WHERE id=?", number, Date.now(), Date.now(), id);
+        // Neue Version nach Änderungswunsch: alte Version zeigt dann auf die neue
+        if (r.replaces) this.sql.exec("UPDATE offers SET status='ersetzt', replaced_by=?, updated=? WHERE id=? AND status IN ('gesendet','aenderung')", r.code, Date.now(), r.replaces);
       }
       const fresh = this.offerRow(this.one('SELECT * FROM offers WHERE id=?', id)!);
       let mail = { ok: false, error: '' as string | undefined };
@@ -630,10 +637,13 @@ export class Portal extends DurableObject<PortalEnv> {
       if (r.project && this.one('SELECT id FROM projects WHERE id=?', r.project)) return json({ id: r.project });
       const pid = rand(8);
       const now = Date.now();
-      const steps = TEMPLATES.anderes;
+      // Projekttyp aus dem Angebot erraten, Schritte kann Damian danach anpassen
+      const txt = `${r.title} ${JSON.parse(r.items || '[]').map((i: Row) => i.title).join(' ')}`;
+      const type = /foto|shooting|bilder/i.test(txt) ? 'foto' : /brand|logo|corporate/i.test(txt) ? 'branding' : /video|reel|film|dreh/i.test(txt) ? 'video' : /design|plakat|flyer|grafik|layout|verpackung/i.test(txt) ? 'design' : 'anderes';
+      const steps = TEMPLATES[type];
       this.sql.exec(
         'INSERT INTO projects (id, code, client, email, title, type, steps, created, updated, expires) VALUES (?,?,?,?,?,?,?,?,?,?)',
-        pid, linkCode(), clean(r.company || r.client, 120), clean(r.email, 160), clean(r.title, 160), 'anderes', JSON.stringify(steps), now, now, now + LINK_DAYS * DAY,
+        pid, linkCode(), clean(r.company || r.client, 120), clean(r.email, 160), clean(r.title, 160), type, JSON.stringify(steps), now, now, now + LINK_DAYS * DAY,
       );
       this.log(pid, 'studio', `Projekt aus Angebot ${r.number} angelegt`);
       this.sql.exec('UPDATE offers SET project=? WHERE id=?', pid, id);
@@ -694,13 +704,13 @@ export class Portal extends DurableObject<PortalEnv> {
     if (!sub && req.method === 'GET') {
       if (!r.viewed) this.sql.exec('UPDATE offers SET viewed=? WHERE id=?', Date.now(), r.id);
       const o = this.offerOut(r);
-      const { id, inquiry, project, emailed, viewed, withdrawn_email, ...pub } = o as Row;
-      void id; void inquiry; void project; void emailed; void viewed; void withdrawn_email;
-      return json({ ...pub, vatRate: VAT_RATE, smallBusiness: SMALL_BUSINESS, expired: validUntil(o) < Date.now() && r.status === 'gesendet', withdrawable: this.withdrawable(r) });
+      const { id, inquiry, project, emailed, viewed, withdrawn_email, replaces, ...pub } = o as Row;
+      void id; void inquiry; void project; void emailed; void viewed; void withdrawn_email; void replaces;
+      return json({ ...pub, vatRate: VAT_RATE, smallBusiness: SMALL_BUSINESS, expired: validUntil(o) < Date.now() && OPEN.includes(r.status), withdrawable: this.withdrawable(r) });
     }
     if (sub === 'pdf' && req.method === 'GET') return this.pdfResponse(r);
     if (sub === 'accept' && req.method === 'POST') {
-      if (r.status !== 'gesendet') return err(400, r.status === 'angenommen' ? 'Das Angebot ist schon angenommen.' : 'Das Angebot kann nicht mehr angenommen werden.');
+      if (!OPEN.includes(r.status)) return err(400, r.status === 'angenommen' ? 'Das Angebot ist schon angenommen.' : 'Das Angebot kann nicht mehr angenommen werden.');
       if (validUntil(this.offerRow(r)) < Date.now()) return err(400, 'Das Angebot ist abgelaufen. Schreib mir kurz, dann schicke ich dir ein neues.');
       const b = (await req.json().catch(() => ({}))) as Row;
       const name = clean(b.name, 120);
@@ -727,6 +737,30 @@ export class Portal extends DurableObject<PortalEnv> {
         });
       }
       return json({ ok: true });
+    }
+    if (sub === 'aenderung' && req.method === 'POST') {
+      if (!OPEN.includes(r.status)) return err(400, 'Zu diesem Angebot kannst du keine Änderung mehr anfragen. Schreib mir einfach eine Mail.');
+      if ((r.change_count || 0) >= 10) return err(429, 'Du hast schon einige Wünsche geschickt. Schreib mir bitte direkt per Mail.');
+      const b = (await req.json().catch(() => ({}))) as Row;
+      if (clean(b.fax)) return json({ ok: true });
+      const name = clean(b.name, 120);
+      const msg = clean(b.message, 3000);
+      if (msg.length < 3) return err(400, 'Schreib kurz, was ich ändern soll.');
+      const at = Date.now();
+      this.sql.exec("UPDATE offers SET status='aenderung', change_note=?, change_at=?, change_count=COALESCE(change_count,0)+1, updated=? WHERE id=?", msg, at, at, r.id);
+      this.sql.exec(
+        'INSERT INTO inquiries (id, created, status, name, email, topic, message) VALUES (?,?,?,?,?,?,?)',
+        rand(8), at, 'neu', name || r.client || r.company || '', r.email || '', 'Änderungswunsch', `Änderungswunsch zu Angebot ${r.number} („${r.title}“):\n\n${msg}`,
+      );
+      if (this.env.CONTACT_TO) {
+        await sendMail(this.env, {
+          to: this.env.CONTACT_TO.split(',').map((x) => x.trim()),
+          reply_to: r.email || undefined,
+          subject: `Änderungswunsch zu Angebot ${r.number}: ${r.title}`.slice(0, 200),
+          text: `${name || r.client || r.company} wünscht sich Änderungen am Angebot ${r.number} („${r.title}“):\n\n${msg}\n\nIm Studio kannst du mit „Neue Version erstellen“ eine überarbeitete Fassung schicken:\n${new URL(req.url).origin}/studio`,
+        });
+      }
+      return json({ ok: true, at });
     }
     if (sub === 'widerruf' && req.method === 'POST') {
       const b = (await req.json().catch(() => ({}))) as Row;

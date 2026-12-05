@@ -414,7 +414,7 @@ import '@/styles/portal.css';
       const toCents = (v: string) => Math.round(Number(String(v).replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) * 100) || 0;
       const money = (c: number) => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const INQ_ST: Any = { neu: ['wait', 'neu'], gelesen: ['', 'gelesen'], erledigt: ['done', 'erledigt'] };
-      const OFF_ST: Any = { entwurf: ['', 'Entwurf'], gesendet: ['wait', 'verschickt'], angenommen: ['done', 'angenommen'], abgelehnt: ['', 'abgelehnt'], widerrufen: ['', 'widerrufen'] };
+      const OFF_ST: Any = { entwurf: ['', 'Entwurf'], gesendet: ['wait', 'verschickt'], angenommen: ['done', 'angenommen'], abgelehnt: ['', 'abgelehnt'], widerrufen: ['', 'widerrufen'], aenderung: ['wait', 'Änderung gewünscht'], ersetzt: ['', 'ersetzt'] };
 
       async function loadInq() {
         try {
@@ -451,7 +451,7 @@ import '@/styles/portal.css';
         const row = (k: string, v: string) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : '');
         return `<div class="head"><div><p class="mono soft">${new Date(q.created).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}${q.mailed ? '' : ' · ohne Mail eingegangen'}</p><h1>${esc(q.company || q.name)}</h1></div><span class="chip ${INQ_ST[q.status]?.[0] ?? ''}">${INQ_ST[q.status]?.[1] ?? ''}</span></div>
           <div class="panel"><dl class="kv">
-            ${row('Name', esc(q.name))}${row('E-Mail', `<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>`)}${row('Unternehmen', esc(q.company))}${row('Website', esc(q.site))}
+            ${row('Name', esc(q.name))}${row('E-Mail', `<a href="mailto:${esc(q.email)}">${esc(q.email)}</a>`)}${row('Unternehmen', esc(q.company))}${row('Anschrift', esc(q.address || '').replace(/\n/g, '<br>'))}${row('Website', esc(q.site))}
             ${row('Art', esc(q.topic))}${row('Leistungen', esc(q.areas))}${row('Paket', esc(q.paket))}${row('Budget', esc(q.budget))}${row('Start', esc(q.start))}
           </dl><p class="msgbox">${esc(q.message)}</p>
           <div class="row"><button class="btn acc" id="mkOffer">Angebot erstellen</button><a class="btn ghost" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Deine Anfrage')}">Per Mail antworten</a><button class="btn ghost" id="inqDone">${q.status === 'erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren'}</button><button class="btn danger" id="inqDel">Löschen</button></div></div>
@@ -598,15 +598,17 @@ import '@/styles/portal.css';
       function offView(o: Any) {
         const link = location.origin + o.link;
         return `<div class="head"><div><p class="mono soft">${esc(o.number)} · verschickt ${new Date(o.sent).toLocaleDateString('de-DE')}${o.emailed ? ' per Mail' : ''}${o.viewed ? ' · vom Kunden geöffnet' : ''}</p><h1>${esc(o.title)}</h1></div><span class="chip ${OFF_ST[o.status]?.[0]}">${OFF_ST[o.status]?.[1]}</span></div>
-          ${o.accepted ? `<p class="panel" style="border-color:var(--ok)"><b>Angenommen am ${new Date(o.accepted).toLocaleDateString('de-DE')} von ${esc(o.accepted_name)}.</b>${o.b2b ? '' : ` Privatkunde: Widerrufsfrist bis ${new Date(o.accepted + 14 * 864e5).toLocaleDateString('de-DE')}.`}</p>` : ''}
+          ${o.accepted ? `<p class="panel" style="border-color:var(--ok)"><b>Angenommen am ${new Date(o.accepted).toLocaleDateString('de-DE')} von ${esc(o.accepted_name)}.</b>${o.b2b ? '' : ` Privatkunde: Widerrufsfrist bis ${new Date(o.accepted + 14 * 864e5).toLocaleDateString('de-DE')}.`}${o.status === 'angenommen' ? `<span class="row" style="margin-top:12px"><button class="btn acc" id="toProj2">${o.project ? 'Projekt öffnen' : 'In Projekt umwandeln'}</button></span>` : ''}</p>` : ''}
+          ${o.status === 'aenderung' ? `<div class="panel" style="border-color:var(--acc)"><p><b>Änderungswunsch vom ${new Date(o.change_at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })}</b></p><p style="white-space:pre-line">${esc(o.change_note)}</p><div class="row"><button class="btn acc" id="newVer2">Überarbeitete Version erstellen</button></div><p class="note">Die neue Version übernimmt alles als Entwurf. Sobald du sie abschickst, sieht der Kunde unter dem alten Link einen Hinweis auf die neue Version.</p></div>` : ''}
+          ${o.status === 'ersetzt' ? `<p class="panel">Durch eine neuere Version ersetzt.</p>` : ''}
           ${o.status === 'widerrufen' ? `<p class="panel" style="border-color:var(--danger, #b42318)"><b>Widerrufen am ${new Date(o.withdrawn).toLocaleString('de-DE')} von ${esc(o.withdrawn_name)} (${esc(o.withdrawn_email)}).</b> Bitte prüfen und dem Kunden antworten.</p>` : ''}
           <div class="panel"><dl class="kv"><dt>Kunde</dt><dd>${esc([o.company, o.client].filter(Boolean).join(', '))}</dd><dt>E-Mail</dt><dd>${esc(o.email || '–')}</dd><dt>Gültig bis</dt><dd>${new Date(o.validUntil).toLocaleDateString('de-DE')}</dd><dt>Summe</dt><dd>${offTotal(o)}</dd></dl>
             <div>${o.items.map((i: Any) => `<p>${esc(i.title)} <span class="soft">· ${String(i.qty).replace('.', ',')} ${esc(i.unit)} · ${eur(i.unit === 'Monat' ? i.price : Math.round(i.qty * i.price))}</span></p>`).join('')}</div>
             <p class="link" id="offLnk">${esc(link)}</p>
             <div class="row"><button class="btn" id="cpOff">Link kopieren</button>${'share' in navigator ? '<button class="btn ghost" id="shOff">Teilen …</button>' : ''}<a class="btn ghost" href="${esc(o.link)}" target="_blank" rel="noopener">Ansehen</a><a class="btn ghost" href="/api/studio/offers/${o.id}/pdf" target="_blank">PDF</a></div></div>
           <div class="panel"><h2>Weiter</h2><div class="row">
-            ${o.status === 'angenommen' ? `<button class="btn acc" id="toProj">${o.project ? 'Projekt öffnen' : 'Projekt im Portal anlegen'}</button>` : ''}
-            ${o.status === 'gesendet' ? `${S.off.mail && o.email ? '<button class="btn ghost" id="resend">Mail erneut senden</button>' : ''}<button class="btn ghost" data-st="angenommen">Als angenommen markieren</button><button class="btn ghost" data-st="abgelehnt">Als abgelehnt markieren</button>` : ''}
+            ${o.status === 'angenommen' ? `<button class="btn acc" id="toProj" hidden>${o.project ? 'Projekt öffnen' : 'Projekt im Portal anlegen'}</button>` : ''}
+            ${o.status === 'gesendet' || o.status === 'aenderung' ? `${S.off.mail && o.email ? '<button class="btn ghost" id="resend">Mail erneut senden</button>' : ''}<button class="btn ghost" data-st="angenommen">Als angenommen markieren</button><button class="btn ghost" data-st="abgelehnt">Als abgelehnt markieren</button>` : ''}
             <button class="btn ghost" id="newVer">Neue Version erstellen</button><button class="btn danger" id="delSent">Löschen</button></div>
             <p class="note">Eine neue Version übernimmt alle Positionen als Entwurf. Das alte Angebot bleibt zur Dokumentation stehen.</p></div>`;
       }
@@ -618,6 +620,8 @@ import '@/styles/portal.css';
         $$('[data-st]').forEach((b) => (b.onclick = async () => { await send('offers/' + o.id, 'PATCH', { status: b.dataset.st }).catch(fail); loadOff(); }));
         const rs = $('#resend');
         if (rs) rs.onclick = async () => { try { const r = await send(`offers/${o.id}/send`, 'POST', { email: true }); toast(r.emailed ? 'Mail ist raus' : r.mailError); loadOff(); } catch (e) { fail(e); } };
+        const tp2 = $('#toProj2'); if (tp2) tp2.onclick = () => $('#toProj').click();
+        const nv2 = $('#newVer2'); if (nv2) nv2.onclick = () => $('#newVer').click();
         $('#newVer').onclick = async () => { const r = await send('offers', 'POST', { from: o.id }).catch(fail); if (r) { S.selOff = r.id; await loadOff(); toast('Neue Version als Entwurf angelegt'); } };
         $('#delSent').onclick = () => confirmBox('Angebot löschen?', 'Das Angebot und sein Link werden endgültig gelöscht. Das ist meist nicht nötig, weil es zur Dokumentation stehen bleiben kann.', async () => { await send('offers/' + o.id, 'DELETE'); S.selOff = null; S.tab = 'list'; loadOff(); });
         const tp = $('#toProj');
