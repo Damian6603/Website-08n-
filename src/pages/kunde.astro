@@ -96,10 +96,15 @@ import { contact } from '@/config/site';
           <div class="panel"><h2>Deine Dateien</h2>
             ${D.files.length ? `<div class="files">${D.files.map((f: Any) => f.link ? `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${esc(host(f.link))}</span></span><a class="btn ghost" href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">Öffnen ↗</a></div>` : `<div class="file"><span><b>${esc(f.name)}</b> <span class="mono soft">${mb(f.size)}</span></span><a class="btn ghost" href="${base}/files/${f.id}?dl" download>Laden ↓</a></div>`).join('')}</div>`
               : `<div class="lock">${D.filesLocked ? 'Deine fertigen Dateien liegen schon bereit. Sobald alles abgeschlossen ist, kannst du sie hier herunterladen.' : 'Hier findest du später deine fertigen Dateien.'}</div>`}</div>
+          ${D.invoices?.length ? `<div class="panel"><h2>Deine Rechnungen</h2><div class="files">${D.invoices.map((i: Any) => {
+            const st = i.status === 'storniert' ? ['', 'storniert'] : i.kind === 'storno' ? ['', 'Storno'] : i.paid ? ['done', 'bezahlt'] : i.overdue ? ['wait', 'fällig seit ' + dt(i.due)] : ['', 'offen bis ' + dt(i.due)];
+            return `<div class="file"><span><b>${esc(i.number)}</b> <span class="mono soft">${dt(i.issued)} · ${euro(i.gross)}</span> <span class="chip ${st[0]}">${esc(st[1])}</span></span><span class="row"><a class="btn ghost" href="${base}/rechnung/${i.id}" target="_blank" rel="noopener">Ansehen</a><a class="btn ghost" href="${base}/rechnung/${i.id}?dl" download>PDF ↓</a></span></div>`; }).join('')}</div></div>` : ''}
           ${old.length ? `<div class="panel"><h2>Bisherige Freigaben</h2>${old.map(appr).join('')}</div>` : ''}
           <div class="foot"><p>Fragen? Schreib mir${mail ? ` an <a href="mailto:${esc(mail)}">${esc(mail)}</a>` : ''}.</p><p>Diese Seite ist nur über deinen persönlichen Link erreichbar. Bitte gib ihn nicht weiter. <a href="/datenschutz">Datenschutz</a> · <a href="/impressum">Impressum</a></p></div>`;
         bind();
       }
+      const dt = (t: number) => new Date(t).toLocaleDateString('de-DE');
+      const euro = (c: number) => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
       function gallery() {
         const sent = D.sent;
         return `<div class="panel"><div class="head"><h2>Deine Galerie</h2><span class="mono">${favs.size} ausgewählt</span></div>

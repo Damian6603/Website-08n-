@@ -257,7 +257,7 @@ export function createBuch(c: Ctx) {
         <div class="row"><a class="btn" href="/api/studio/invoices/${i.id}/pdf" target="_blank">PDF</a><a class="btn ghost" href="/api/studio/invoices/${i.id}/pdf" download="${esc(i.number)}.pdf">Herunterladen</a>${S.b.mail && i.email ? `<button class="btn ghost" id="iMail">${i.emailed ? 'Erneut per Mail senden' : 'Per Mail senden'}</button>` : ''}</div></div>
       <div class="panel"><h2>Weiter</h2><div class="row">
         ${i.kind !== 'storno' ? '<button class="btn ghost" id="iNext">Folgerechnung (Kopie)</button>' : ''}
-        ${i.kind !== 'storno' && i.status !== 'storniert' ? '<button class="btn danger" id="iStorno">Stornieren</button>' : ''}</div>
+        ${i.kind !== 'storno' && i.status !== 'storniert' ? '<button class="btn danger" id="iStorno">Stornieren</button>' : ''}<button class="btn ghost" id="iKill">Endgültig löschen</button></div>
         <p class="note">Folgerechnung: kopiert alles als neuen Entwurf, bei Monatsrechnungen gleich mit dem nächsten Monat. Stornieren erstellt eine Stornorechnung mit eigener Nummer; die Rechnung bleibt zur Dokumentation erhalten.</p></div>`;
   }
   function bindView(i: Any) {
@@ -274,6 +274,17 @@ export function createBuch(c: Ctx) {
     if (sto) sto.onclick = () => sheet(`<h2>Rechnung ${esc(i.number)} stornieren?</h2><p class="note">Es wird eine Stornorechnung mit eigener Nummer und negativem Betrag erstellt. Beides bleibt gespeichert. Danach kannst du eine korrigierte Rechnung schreiben.</p><div class="row"><button class="btn danger" value="ok">Stornieren</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`, async () => {
       const r = await send(`invoices/${i.id}/storno`, 'POST');
       S.selInv = r.id; await load(); toast(`Storno ${r.number} erstellt`);
+    });
+    const kill = $('#iKill');
+    if (kill) kill.onclick = () => sheet(`<h2>Rechnung ${esc(i.number)} endgültig löschen?</h2>
+      <p class="note">Gedacht für Test- oder Fehlrechnungen, die nie beim Kunden waren. Eine verschickte Rechnung musst du aufbewahren und mit <b>Stornieren</b> korrigieren, sonst gibt es Ärger mit dem Finanzamt. Das Löschen lässt sich nicht rückgängig machen.${i.kind === 'storno' ? ' Die stornierte Rechnung wird wieder offen.' : ''}</p>
+      <label>Zum Bestätigen die Nummer eintippen: <b>${esc(i.number)}</b><input name="n" autocomplete="off" autocapitalize="characters" required></label>
+      <p class="error" hidden></p>
+      <div class="row"><button class="btn danger" value="ok">Endgültig löschen</button><button class="btn ghost" value="x" formnovalidate>Abbrechen</button></div>`, async (f) => {
+      const n = (f.elements.namedItem('n') as HTMLInputElement).value.trim().toUpperCase();
+      if (n !== i.number) throw new Error('Die Nummer stimmt nicht.');
+      await send(`invoices/${i.id}?confirm=${encodeURIComponent(n)}`, 'DELETE');
+      S.selInv = null; S.tab = 'list'; await load(); toast(`${i.number} gelöscht`);
     });
     $$('[data-openoff]', c.app).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); c.openOffer(b.dataset.openoff!); }));
   }

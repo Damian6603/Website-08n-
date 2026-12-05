@@ -11,7 +11,7 @@
  */
 import { DurableObject } from 'cloudflare:workers';
 import { booksSchema, booksApi } from './books-api';
-import { isOverdue, invTotals } from './books';
+import { isOverdue, invTotals, invoicePdf, dueDate } from './books';
 import { catalog, totals, offerPdf, offerMail, acceptMail, withdrawalMail, fmtDateTime, sendMail, mailReady, base64, validUntil, UNITS, VAT_RATE, SMALL_BUSINESS, type Offer, type MailEnv } from './offers';
 
 export interface PortalEnv extends MailEnv {
@@ -165,6 +165,13 @@ export class Portal extends DurableObject<PortalEnv> {
       else if (isOverdue(i)) add({ kind: 'Rechnung', tone: 'danger', title: `${i.number} ist überfällig`, sub: `${who} · ${(invTotals(i).gross / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 })} €`, at: i.issued, mode: 'buch', id: i.id, prio: 1 });
     } });
     return out.sort((a, b) => a.prio - b.prio || (b.at || 0) - (a.at || 0)).slice(0, 60);
+  }
+
+  /** Festgeschriebene Rechnungen eines Projekts (direkt oder über das Angebot des Projekts). */
+  clientInvoices(pid: string): Row[] {
+    try {
+      return this.all("SELECT * FROM invoices WHERE status <> 'entwurf' AND number IS NOT NULL AND (project=? OR offer IN (SELECT id FROM offers WHERE project=?)) ORDER BY issued DESC", pid, pid);
+    } catch { return []; }
   }
 
   waiting(p: Row) {
@@ -495,7 +502,13 @@ export class Portal extends DurableObject<PortalEnv> {
         gallery: files.filter((f) => f.kind === 'gallery').map((f) => ({ id: f.id, name: f.name })),
         files: finalsOpen ? files.filter((f) => f.kind === 'file' || f.kind === 'link').sort((a, b) => a.created - b.created).map(({ id, name, size, mime, kind, url }) => ({ id, name, size, mime, link: kind === 'link' ? url : null })) : [],
         filesLocked: !finalsOpen && files.some((f) => f.kind === 'file' || f.kind === 'link'),
+        invoices: this.clientInvoices(p.id).map((i) => ({ id: i.id, number: i.number, kind: i.kind, status: i.status, issued: i.issued, due: dueDate(i), paid: i.paid, gross: invTotals(i).gross, overdue: isOverdue(i) })),
       });
+    }
+    if (sub === 'rechnung' && sid && m === 'GET') {
+      const i = this.clientInvoices(p.id).find((x) => x.id === sid);
+      if (!i) return err(404, 'Nicht gefunden');
+      return new Response(invoicePdf(i), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `${new URL(req.url).searchParams.has('dl') ? 'attachment' : 'inline'}; filename="Rechnung-${i.number}.pdf"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     }
     if (sub === 'files' && sid && m === 'GET') {
       const f = files.find((x) => x.id === sid);

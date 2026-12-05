@@ -145,7 +145,19 @@ export async function booksApi(p: any, req: Request, res: string, id?: string, s
     if (!sub) {
       if (m === 'GET') return json(out(r));
       if (m === 'DELETE') {
-        if (r.status !== 'entwurf') return err(400, 'Eine festgeschriebene Rechnung kann nicht gelöscht werden. Erstelle eine Stornorechnung.');
+        if (r.status !== 'entwurf') {
+          // Festgeschriebene Rechnung nur mit ausdrücklicher Bestätigung (Rechnungsnummer eintippen)
+          const conf = new URL(req.url).searchParams.get('confirm');
+          if (conf !== r.number) return err(400, 'Zum Löschen bitte die Rechnungsnummer genau eintippen.');
+          // Storno gelöscht: die stornierte Rechnung wieder auf ihren Zahlstatus setzen
+          if (r.kind === 'storno' && r.ref) p.sql.exec("UPDATE invoices SET status=CASE WHEN paid THEN 'bezahlt' ELSE 'offen' END WHERE id=? AND status='storniert'", r.ref);
+          // war es die zuletzt vergebene Nummer, wird sie wieder frei (keine Lücke)
+          const mm = /^RE-(\d{4})-(\d+)$/.exec(r.number || '');
+          if (mm) {
+            const key = `inv-seq-${mm[1]}`;
+            if (Number(p.one('SELECT v FROM meta WHERE k=?', key)?.v ?? 0) === Number(mm[2])) p.sql.exec('INSERT OR REPLACE INTO meta VALUES (?, ?)', key, String(Number(mm[2]) - 1));
+          }
+        }
         p.sql.exec('DELETE FROM invoices WHERE id=?', id);
         return json({ ok: true });
       }
