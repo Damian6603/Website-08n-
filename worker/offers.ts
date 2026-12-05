@@ -163,20 +163,6 @@ export function offerPdf(o: Offer): Uint8Array {
     pdf.text(L, y, `Angenommen am ${fmtDate(o.accepted)} von ${o.accepted_name}.`, 10, { bold: true, color: [31, 122, 77] });
     if (o.early_start) { y += 14; for (const l of wrap('Der Kunde hat verlangt, dass vor Ablauf der Widerrufsfrist mit der Leistung begonnen wird.', 8.5, R - L)) { need(12); pdf.text(L, y, l, 8.5, { color: SOFT }); y += 12; } }
   }
-  // Privatkunden: Widerrufsbelehrung und Muster-Widerrufsformular auf eigener Seite
-  if (!o.b2b) {
-    pdf.addPage(); header(false);
-    pdf.text(L, y, 'Widerrufsbelehrung', 15, { bold: true }); y += 12;
-    pdf.text(L, y + 4, 'Gilt für Verbraucher. Für Unternehmer besteht kein gesetzliches Widerrufsrecht.', 8.5, { color: SOFT }); y += 22;
-    for (const sec of BELEHRUNG) {
-      need(30); pdf.text(L, y, sec.h, 10.5, { bold: true }); y += 15;
-      for (const para of sec.p) { for (const l of wrap(para, 9, R - L)) { need(12); pdf.text(L, y, l, 9); y += 12; } y += 6; }
-      y += 6;
-    }
-    need(160); y += 8;
-    pdf.text(L, y, 'Muster-Widerrufsformular', 10.5, { bold: true }); y += 15;
-    for (const para of FORMULAR) { for (const l of wrap(para, 9, R - L)) { need(12); pdf.text(L, y, l, 9); y += 12; } y += 4; }
-  }
   pdf.pages.forEach((p, i) => { pdf.cur = p; footer(i + 1, pdf.pages.length); });
   return pdf.build(`Angebot ${o.number}`);
 }
@@ -216,9 +202,17 @@ export function acceptMail(o: Offer, link: string) {
     hello, '',
     `danke! Du hast mein Angebot ${o.number} („${o.title}“) am ${fmtDate(o.accepted)} angenommen. Im Anhang findest du es noch einmal als PDF.`,
     '',
-    o.b2b ? '' : `Deine Widerrufsbelehrung und das Muster-Widerrufsformular stehen im PDF. Widerrufen kannst du auch direkt auf deiner Angebotsseite:\n${link}\n`,
     'Als Nächstes klären wir gemeinsam die Details. Ich melde mich bei dir.', '',
     'Viele Grüße', person.name, `${contact.email} · damian-demsky.de`,
+    // Privatkunden: Widerrufsbelehrung auf dauerhaftem Datenträger (§ 312f BGB)
+    ...(o.b2b ? [] : [
+      '', '────────────────────────', '',
+      'WIDERRUFSBELEHRUNG', '',
+      ...BELEHRUNG.flatMap((sec) => [sec.h, '', ...sec.p.flatMap((p) => [p, '']), '']),
+      `Widerrufen kannst du auch direkt auf deiner Angebotsseite über „Vertrag widerrufen“:\n${link}`, '',
+      'MUSTER-WIDERRUFSFORMULAR', '',
+      ...FORMULAR.flatMap((p) => [p, '']),
+    ]),
   ].filter((l, i, a) => !(l === '' && a[i - 1] === ''));
   return { subject: `Bestätigung: Angebot ${o.number} angenommen`.slice(0, 200), text: lines.join('\n') };
 }
