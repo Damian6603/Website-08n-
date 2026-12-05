@@ -1,0 +1,159 @@
+---
+/**
+ * Zusammenarbeit & Preise (ersetzt /pakete, das per _redirects hierher führt).
+ *
+ * Bewusst schlicht, drei Teile:
+ *   1. Einstieg: eine Überschrift, ein Satz, ein Knopf
+ *   2. Preisliste: sechs Bereiche als aufklappbare Zeilen
+ *   3. Anfrage
+ *
+ * Alle Inhalte: src/data/packages.json. Nichts davon steht hier im Code.
+ * Umschalter: page.version = 'einfach' (diese Seite) oder 'vorher' (die
+ * vorherige Paketseite, src/components/zusammenarbeit/PaketeVorher.astro).
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Underline from '@/components/marker/Underline.astro';
+import AreaRow from '@/components/zusammenarbeit/AreaRow.astro';
+import ContactBlock from '@/components/ContactBlock.astro';
+import PaketeVorher from '@/components/zusammenarbeit/PaketeVorher.astro';
+import { packagesPage as page, packageGroups, vatNote, amount } from '@/config/packages';
+
+const [before, after] = page.mark && page.headline.includes(page.mark) ? page.headline.split(page.mark) : [page.headline, ''];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'OfferCatalog',
+  name: page.seoTitle ?? page.title,
+  itemListElement: packageGroups
+    .filter((g) => g.items.length)
+    .map((g) => ({
+      '@type': 'OfferCatalog',
+      name: g.title,
+      itemListElement: g.items.map((p) => ({
+        '@type': 'Offer',
+        name: `${g.title}: ${p.title}`,
+        price: amount(p.price),
+        priceCurrency: 'EUR',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: amount(p.price),
+          priceCurrency: 'EUR',
+          valueAddedTaxIncluded: false,
+        },
+      })),
+    })),
+};
+---
+
+{page.version === 'vorher' ? <PaketeVorher /> : (
+<BaseLayout title={page.seoTitle ?? page.title} description={page.description ?? page.intro} sheet={false} rail={false} schema={schema}>
+  <section class="sheet dotted intro-sheet" aria-labelledby="h-zusammenarbeit">
+    <div class="wrap intro">
+      <h1 class="headline rise" id="h-zusammenarbeit">
+        {before}{page.mark && after !== undefined && <Underline>{page.mark}</Underline>}{after}
+      </h1>
+      <p class="lead rise" style="--i:1">{page.intro}</p>
+      <p class="actions rise" style="--i:2">
+        <a class="btn" href="#anfrage">Anfrage schreiben <span class="arrow" aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="sheet sheet--white list-sheet" id="preise" aria-labelledby="h-preise">
+    <div class="wrap">
+      <h2 class="section-title" id="h-preise">Leistungen und Preise</h2>
+      <div class="areas">
+        {packageGroups.map((g) => <AreaRow group={g} />)}
+      </div>
+      <p class="fine">{vatNote} {page.note}</p>
+    </div>
+  </section>
+
+  <section class="sheet dotted form-sheet" id="anfrage" aria-label="Anfrage">
+    <div class="wrap">
+      <ContactBlock />
+    </div>
+  </section>
+</BaseLayout>
+)}
+
+<script>
+  // Kopfzeilenhöhe für Sprungziele
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const measure = () => header && document.documentElement.style.setProperty('--hdr', `${header.offsetHeight}px`);
+  measure();
+  addEventListener('resize', measure);
+
+  // Sprung auf #bereich oder #paket öffnet die passende Zeile
+  const openFromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const el = document.getElementById(id);
+    const area = el?.closest<HTMLDetailsElement>('details[data-area]');
+    if (!area) return;
+    area.open = true;
+    requestAnimationFrame(() => el!.scrollIntoView({ block: 'start' }));
+  };
+  openFromHash();
+  addEventListener('hashchange', openFromHash);
+</script>
+
+<style>
+  .sheet + .sheet {
+    margin-top: var(--sheet-inset);
+  }
+  main > .sheet:first-child {
+    margin-top: var(--sheet-inset);
+  }
+
+  .intro-sheet {
+    padding-block: clamp(2.5rem, 1rem + 5vw, 6rem) clamp(2.5rem, 1rem + 4vw, 4.5rem);
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .headline {
+    font-size: clamp(2.75rem, 1rem + 6.2vw, 7.25rem);
+    font-weight: 500;
+    font-stretch: 80%;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    margin-left: -0.04em;
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+  .lead {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.015em;
+    max-width: 30em;
+  }
+  .actions {
+    margin-top: var(--space-2);
+  }
+
+  .list-sheet {
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  }
+  .section-title {
+    font-size: var(--fs-small);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    color: var(--color-ink-soft);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--rule);
+  }
+  .fine {
+    margin-top: var(--space-5);
+    max-width: 52em;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+
+  .form-sheet {
+    padding-block: clamp(3rem, 1.5rem + 5vw, 7rem);
+    scroll-margin-top: var(--hdr, 4rem);
+  }
+</style>

@@ -81,10 +81,10 @@
     },
     {
       "topic": "projekt",
-      "label": "Pakete",
-      "text": "Fester Umfang, fester Preis, zum Beispiel drei Monate Social Media.",
-      "cta": "Pakete ansehen",
-      "href": "/pakete"
+      "label": "Preise & Pakete",
+      "text": "Feste Pakete als Orientierung, zum Beispiel für Social Media, Fotografie oder Branding. Kein Muss: Du kannst auch ohne Paket anfragen.",
+      "cta": "Preise ansehen",
+      "href": "/zusammenarbeit"
     }
   ]
 }

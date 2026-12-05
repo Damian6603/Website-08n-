@@ -7,6 +7,7 @@
  */
 import { services } from '@/config/services';
 import ContactSheet from '@/components/ContactSheet.astro';
+import { groupBySlug, startingPrice } from '@/config/packages';
 
 interface Props {
   detailed?: boolean;
@@ -23,6 +24,14 @@ const { detailed = false } = Astro.props;
           <div class="body">
             <p>{service.description}</p>
             <p class="items">{service.items.join(' · ')}</p>
+            {groupBySlug(service.slug) && (
+              <p class="to-prices">
+                <a href={`/zusammenarbeit#${service.slug}`}>
+                  {startingPrice(groupBySlug(service.slug)!) ? `Pakete ab ${startingPrice(groupBySlug(service.slug)!)!.price} netto` : 'Preise & Zusammenarbeit'}
+                  <span aria-hidden="true"> →</span>
+                </a>
+              </p>
+            )}
             {service.slug === 'fotografie' && (
               <div class="film">
                 <ContactSheet strip />
@@ -47,6 +56,19 @@ const { detailed = false } = Astro.props;
 }
 
 <style>
+  .to-prices a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 650;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .to-prices span {
+    color: var(--color-accent);
+  }
   /* ---- Startseite ------------------------------------------------------------ */
   .toc {
     display: grid;

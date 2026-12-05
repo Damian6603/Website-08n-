@@ -1,6 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { brand, contact, navigation, legalNavigation, social, person } from '@/config/site';
+import { brand, contact, navigation, legalNavigation, social, person, footerLinks } from '@/config/site';
 
 const year = new Date().getFullYear();
 const socialLinks = social.filter((s) => s.url);
@@ -33,6 +33,23 @@ const socialLinks = social.filter((s) => s.url);
           }
         </ul>
       </nav>
+
+      {
+        footerLinks.items.length > 0 && (
+          <div class="extra">
+            {footerLinks.title && <p class="extra-title">{footerLinks.title}</p>}
+            <ul role="list">
+              {footerLinks.items.map((item) => (
+                <li>
+                  <a href={item.href}>
+                    {item.label} <span aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
     </div>
 
     <div class="grid bottom">
@@ -85,6 +102,37 @@ const socialLinks = social.filter((s) => s.url);
     padding-block: 0.15rem;
   }
 
+  .extra {
+    grid-column: 1 / span 7;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .extra-title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: #b5b4ae;
+  }
+  .extra a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    color: var(--color-invert-fg);
+    text-decoration: none;
+    border: 1px dashed var(--color-accent);
+  }
+  .extra a span {
+    color: var(--color-accent);
+  }
+  .extra a:hover {
+    background: var(--color-accent);
+    color: #171717;
+  }
+  .extra a:hover span {
+    color: inherit;
+  }
+
   .bottom {
     border-top: 1px solid #3a3a38;
     padding-top: var(--space-4);
@@ -112,7 +160,8 @@ const socialLinks = social.filter((s) => s.url);
 
   @media (max-width: 63.99em) {
     .mail,
-    .nav {
+    .nav,
+    .extra {
       grid-column: 1 / -1;
     }
     .home {

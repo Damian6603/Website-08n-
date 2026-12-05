@@ -11,7 +11,6 @@
 import Wordmark from './Wordmark.astro';
 import { brand, navigation, contact } from '@/config/site';
 import { homeSheets } from '@/config/sheets';
-import { packages } from '@/config/packages';
 import { getProjects } from '@/lib/projects';
 
 interface Props {
@@ -25,7 +24,6 @@ const isCurrent = (href: string) => (href === '/' ? isHome : path === href || pa
 const links = navigation.filter((item) => item.href !== '/kontakt' && !(item.href === '/' && isHome));
 const counts: Record<string, number> = {
   '/arbeiten': (await getProjects()).length,
-  '/pakete': packages.length,
 };
 const pad = (n: number) => String(n).padStart(2, '0');
 const paperClass = { paper: '', dark: 'sheet--dark', white: 'sheet--white', stone: 'sheet--stone' } as const;

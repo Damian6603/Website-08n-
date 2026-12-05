@@ -29,11 +29,30 @@ interface Context {
   env: Env;
 }
 
+import packages from '../../src/data/packages.json';
+
 const TOPICS: Record<string, string> = {
   projekt: 'Einzelprojekt',
   zusammenarbeit: 'Laufende Zusammenarbeit',
-  anderes: 'Anderes',
+  unsicher: 'Noch unsicher',
+  anderes: 'Noch unsicher',
 };
+
+/** Bereiche und Pakete aus derselben Datei wie die Website (src/data/packages.json). */
+type Group = { slug: string; title: string; items: { slug: string; title: string; price: string; unit?: string }[]; extras?: { title: string; price?: string; unit?: string; standalone?: boolean }[] };
+const GROUPS = (packages as { groups: Group[] }).groups;
+const AREAS = new Map(GROUPS.map((g) => [g.slug, g.title]));
+const PACKAGES = new Map<string, string>();
+for (const g of GROUPS) {
+  for (const i of g.items) PACKAGES.set(i.slug, `${g.title} · ${i.title} (${i.price} ${i.unit ?? ''} netto)`.replace(/\s+\)/, ')'));
+  for (const x of g.extras ?? []) {
+    if (!x.standalone || !x.price) continue;
+    const slug = `${g.slug}-${x.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    PACKAGES.set(slug, `${g.title} · ${x.title} (${x.price} ${x.unit ?? ''} netto)`.replace(/\s+\)/, ')'));
+  }
+}
+/** Ausgefüllt in weniger als dieser Zeit = sehr wahrscheinlich ein Bot. */
+const MIN_FILL_MS = 2500;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -84,23 +103,35 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   const name = line('name').slice(0, 120);
   const email = line('email').slice(0, 200);
   const message = field('message').slice(0, 5000);
-  const topic = TOPICS[field('topic')] ?? TOPICS.anderes;
-  const paket = line('paket').slice(0, 120);
+  const topic = TOPICS[field('topic')] ?? '';
+  const paketRaw = line('paket').slice(0, 120);
+  // Neue Links schicken die Paket-ID, alte Links den Text „Bereich: Paket“
+  const paket = PACKAGES.get(paketRaw) ?? paketRaw;
+  const areas = form
+    .getAll('leistung')
+    .map((v) => AREAS.get(String(v)))
+    .filter(Boolean) as string[];
+  const budget = line('budget').slice(0, 80);
+  const start = line('start').slice(0, 120);
+  const company = line('firma').slice(0, 160);
+  const site = line('webseite').slice(0, 200);
 
   // Honeypot: Bots füllen das versteckte Feld aus. Still verwerfen,
   // aber nicht als Erfolg melden.
-  if (field('website')) {
+  if (field('fax')) {
     return respond(request, 400, false, 'Die Anfrage wurde abgelehnt.');
+  }
+  // Zeitfalle: Das Formular setzt beim Laden einen Zeitstempel (nur mit JavaScript)
+  const t = Number(field('t'));
+  if (t && Date.now() - t < MIN_FILL_MS) {
+    return respond(request, 429, false, 'Das ging sehr schnell. Bitte warte einen Moment und sende dann noch einmal.');
   }
 
   if (!name || !email || !message) {
-    return respond(request, 422, false, 'Bitte fülle Name, E-Mail und Nachricht aus.');
+    return respond(request, 422, false, 'Bitte fülle Name, E-Mail und die kurze Beschreibung aus.');
   }
   if (!EMAIL_RE.test(email)) {
     return respond(request, 422, false, 'Die E-Mail-Adresse scheint nicht zu stimmen.');
-  }
-  if (field('consent') !== 'ja') {
-    return respond(request, 422, false, 'Bitte bestätige den Hinweis zum Datenschutz.');
   }
 
   if (env.TURNSTILE_SECRET) {
@@ -115,16 +146,24 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     return respond(request, 503, false, 'Der Formularversand ist noch nicht eingerichtet.');
   }
 
+  const row = (label: string, value: string) => (value ? [`${(label + ':').padEnd(13)}${value}`] : []);
   const text = [
-    `Neue Anfrage über das Kontaktformular`,
+    `Neue Anfrage über die Website`,
     ``,
-    `Name:    ${name}`,
-    `E-Mail:  ${email}`,
-    `Anliegen: ${topic}`,
-    ...(paket ? [`Paket:   ${paket}`] : []),
+    ...row('Name', name),
+    ...row('E-Mail', email),
+    ...row('Unternehmen', company),
+    ...row('Website', site),
+    ``,
+    ...row('Art', topic),
+    ...row('Leistungen', areas.join(', ')),
+    ...row('Paket', paket),
+    ...row('Budget', budget),
+    ...row('Start', start),
     ``,
     message,
   ].join('\n');
+  const subjectTopic = paket || areas.join(', ') || topic || 'Allgemein';
 
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -137,7 +176,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
         from: env.CONTACT_FROM,
         to: env.CONTACT_TO.split(',').map((s) => s.trim()),
         reply_to: email,
-        subject: `Anfrage: ${paket || topic} – ${name}`,
+        subject: `Anfrage: ${subjectTopic} – ${name}${company ? ` (${company})` : ''}`.slice(0, 200),
         text,
       }),
     });
@@ -151,7 +190,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     return respond(request, 502, false, 'Der Versand ist fehlgeschlagen.');
   }
 
-  return respond(request, 200, true, 'Danke, deine Nachricht ist angekommen.');
+  return respond(request, 200, true, 'Danke, deine Anfrage ist angekommen.');
 }
 
 /** Andere Methoden ablehnen. */

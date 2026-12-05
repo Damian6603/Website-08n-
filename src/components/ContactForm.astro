@@ -1,13 +1,22 @@
 ---
 /**
- * Kontaktformular.
+ * Anfrageformular, bewusst kurz: Bereich und Paket (beides optional),
+ * eine Nachricht, Name und E-Mail.
  *
- * Funktioniert auch ohne JavaScript (normaler POST, danach Weiterleitung auf
- * /kontakt/danke bzw. /kontakt/fehler). Mit JavaScript wird asynchron gesendet
- * und das Ergebnis direkt angezeigt. Es wird nie ein Erfolg vorgetäuscht:
- * Eine Bestätigung erscheint nur, wenn der Server den Versand bestätigt.
+ *  - Das Paketfeld erscheint erst, wenn der gewählte Bereich Pakete hat.
+ *  - Vorauswahl per Link: ?leistung=<bereich>&paket=<paket-slug>, alte Links
+ *    (?paket=Bereich: Titel, ?von=foto|baukasten) gehen weiter.
+ *    Links mit data-prefill auf derselben Seite füllen ohne Neuladen vor.
+ *  - Eingaben bleiben bei Fehlern stehen und werden bis zum Versand im Tab
+ *    zwischengespeichert (sessionStorage, nur auf dem Gerät).
+ *
+ * Ohne JavaScript: normaler POST, danach /kontakt/danke bzw. /kontakt/fehler.
+ * Es wird nie ein Erfolg vorgetäuscht. Backend: functions/api/contact.ts.
  */
 import { contact, contactForm } from '@/config/site';
+import { formData } from '@/config/packages';
+
+const groups = formData.groups;
 ---
 
 <form
@@ -15,51 +24,80 @@ import { contact, contactForm } from '@/config/site';
   id="formular"
   method="post"
   action={contactForm.endpoint}
+  novalidate
   data-contact-form
   data-email={contact.email}
 >
-  <div class="field">
-    <label for="cf-name">Name</label>
-    <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" />
-  </div>
+  <script type="application/json" data-form-data set:html={JSON.stringify(formData).replace(/</g, '\\u003c')} />
 
-  <div class="field">
-    <label for="cf-email">E-Mail</label>
-    <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" />
-  </div>
-
-  <fieldset class="field topics">
-    <legend>Worum geht es?</legend>
-    <div class="options">
-      {
-        contactForm.topics.map((t, i) => (
-          <label class="option">
-            <input type="radio" name="topic" value={t.value} checked={i === 0} />
-            <span>{t.label}</span>
-          </label>
-        ))
-      }
+  <div class="row">
+    <div class="field">
+      <label for="cf-leistung">Worum geht es? <span class="opt">optional</span></label>
+      <div class="select">
+        <select id="cf-leistung" name="leistung" data-leistung>
+          <option value="">Weiß ich noch nicht</option>
+          {groups.map((g) => <option value={g.slug}>{g.title}</option>)}
+        </select>
+      </div>
     </div>
-  </fieldset>
 
-  <div class="picked" data-picked hidden>
-    <span class="meta">Gewähltes Paket</span>
-    <strong data-picked-name></strong>
-    <a href="/pakete" class="link-quiet meta">ändern</a>
+    <div class="field" data-paket-field>
+      <label for="cf-paket">Paket <span class="opt">optional</span></label>
+      <div class="select">
+        <select id="cf-paket" name="paket" data-paket>
+          <option value="">Noch offen</option>
+          {
+            groups
+              .filter((g) => g.items.length)
+              .map((g) => (
+                <optgroup label={g.title} data-group={g.slug}>
+                  {g.items.map((i) => (
+                    <option value={i.slug} data-group={g.slug}>
+                      {i.title} · {i.price} {i.unit}
+                    </option>
+                  ))}
+                </optgroup>
+              ))
+          }
+        </select>
+      </div>
+    </div>
   </div>
-  <input type="hidden" name="paket" value="" data-paket />
 
-  <div class="field">
-    <label for="cf-message">Nachricht</label>
-    <textarea id="cf-message" name="message" rows="6" required maxlength="5000"
-      placeholder="Ein paar Sätze zum Vorhaben, gern mit Zeitrahmen."></textarea>
+  <div class="field" data-field="message">
+    <label for="cf-message">Deine Nachricht</label>
+    <textarea
+      id="cf-message"
+      name="message"
+      rows="5"
+      required
+      minlength="10"
+      maxlength="5000"
+      aria-describedby="cf-message-err"
+      placeholder="Worum geht es und bis wann? Ein paar Sätze reichen."
+    ></textarea>
+    <p class="error" id="cf-message-err" data-error-for="message" hidden></p>
+  </div>
+
+  <div class="row">
+    <div class="field" data-field="name">
+      <label for="cf-name">Name</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-err" />
+      <p class="error" id="cf-name-err" data-error-for="name" hidden></p>
+    </div>
+    <div class="field" data-field="email">
+      <label for="cf-email">E-Mail</label>
+      <input id="cf-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" aria-describedby="cf-email-err" />
+      <p class="error" id="cf-email-err" data-error-for="email" hidden></p>
+    </div>
   </div>
 
   <!-- Falle für Spam-Bots. Für Menschen unsichtbar. -->
   <div class="hp" aria-hidden="true">
-    <label for="cf-website">Website</label>
-    <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    <label for="cf-fax">Fax</label>
+    <input id="cf-fax" name="fax" type="text" tabindex="-1" autocomplete="off" />
   </div>
+  <input type="hidden" name="t" value="" data-t />
 
   {
     contactForm.turnstileSiteKey && (
@@ -70,122 +108,200 @@ import { contact, contactForm } from '@/config/site';
     )
   }
 
-  <label class="consent">
-    <input type="checkbox" name="consent" value="ja" required />
-    <span>
-      Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden.
-      Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.
-    </span>
-  </label>
-
   <div class="actions">
     <button type="submit" class="submit">
-      <span class="submit-label">Nachricht senden</span><span aria-hidden="true">→</span>
+      <span class="submit-label">Anfrage senden</span><span class="arrow" aria-hidden="true">→</span>
     </button>
-    <p class="status meta" role="status" aria-live="polite" data-status></p>
+    <p class="meta reassure">Unverbindlich. {contact.responseNote}</p>
   </div>
+  <div class="status" role="status" aria-live="polite" data-status></div>
+
+  <p class="privacy">
+    Ich nutze deine Angaben nur für die Antwort auf deine Anfrage. Versand über Resend, mehr in der{' '}
+    <a href="/datenschutz#kontaktformular">Datenschutzerklärung</a>.
+  </p>
 </form>
 
+<div class="done" data-done hidden tabindex="-1">
+  <p class="done-title">Danke<span data-done-name></span>. Deine Anfrage ist angekommen.</p>
+  <p>
+    Ich melde mich bei <strong data-done-email></strong>. {contact.responseNote}
+  </p>
+  <button type="button" class="again" data-again>Noch eine Anfrage schreiben</button>
+</div>
+
 <script>
+  type Item = { slug: string; title: string; price: string; unit: string };
+  type Group = { slug: string; title: string; items: Item[] };
+
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 
   if (form) {
-    const status = form.querySelector<HTMLElement>('[data-status]')!;
-    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const label = button.querySelector<HTMLElement>('.submit-label')!;
+    const data = JSON.parse(form.querySelector('[data-form-data]')!.textContent || '{}') as { groups: Group[] };
+    const $ = <T extends Element>(s: string) => form.querySelector<T>(s)!;
+    const status = $<HTMLElement>('[data-status]');
+    const button = $<HTMLButtonElement>('button[type="submit"]');
+    const label = $<HTMLElement>('.submit-label');
+    const areaSel = $<HTMLSelectElement>('[data-leistung]');
+    const paketSel = $<HTMLSelectElement>('[data-paket]');
+    const paketField = $<HTMLElement>('[data-paket-field]');
+    const msg = $<HTMLTextAreaElement>('#cf-message');
+    const done = document.querySelector<HTMLElement>('[data-done]');
     const email = form.dataset.email ?? '';
+    const KEY = 'anfrage-entwurf';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const allItems = data.groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g.slug, groupTitle: g.title })));
 
-    // Vorauswahl über ?anliegen=projekt|zusammenarbeit und ?paket=Bereich: Paket
-    const params = new URLSearchParams(location.search);
-    const topic = params.get('anliegen');
-    if (topic) {
-      const radio = form.querySelector<HTMLInputElement>(`input[name="topic"][value="${CSS.escape(topic)}"]`);
-      if (radio) radio.checked = true;
-    }
-    const paket = (params.get('paket') ?? '').slice(0, 120);
-    // Vom Plakat-Baukasten: Nachricht vorbereiten
-    if (!paket && params.get('von') === 'foto') {
-      const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
-      if (!msg.value) {
-        msg.value = [
-          `Hallo Damian,`,
-          ``,
-          `ich hätte gern ein Shooting.`,
-          ``,
-          `Was soll fotografiert werden (Porträt, Produkt, Content …):`,
-          ``,
-          `Wofür werden die Bilder gebraucht:`,
-          ``,
-          `Wunschtermin / Ort:`,
-          ``,
-          `Viele Grüße`,
-        ].join('\n');
-      }
-    }
-    if (!paket && params.get('von') === 'baukasten') {
-      const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
-      if (!msg.value) {
-        msg.value = [
-          `Hallo Damian,`,
-          ``,
-          `ich habe mir im Plakat-Baukasten schon etwas zusammengebaut und hätte das gern in richtig gut.`,
-          ``,
-          `Es geht um:`,
-          ``,
-          `Wann brauche ich es:`,
-          ``,
-          `Viele Grüße`,
-        ].join('\n');
-      }
-    }
-    if (paket) {
-      const [area, tier] = paket.includes(': ') ? paket.split(': ') : ['', paket];
-      form.querySelector<HTMLInputElement>('[data-paket]')!.value = paket;
-      const picked = form.querySelector<HTMLElement>('[data-picked]')!;
-      picked.querySelector<HTMLElement>('[data-picked-name]')!.textContent = paket;
-      picked.hidden = false;
-      const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
-      if (!msg.value) {
-        msg.value = [
-          `Hallo Damian,`,
-          ``,
-          `ich interessiere mich für das Paket „${tier}“${area ? ` (${area})` : ''}.`,
-          ``,
-          `Kurz zu mir bzw. meinem Unternehmen:`,
-          ``,
-          `Darum geht es:`,
-          ``,
-          `Wunschstart / Zeitrahmen:`,
-          ``,
-          `Viele Grüße`,
-        ].join('\n');
-      }
-    }
+    // Paketfeld nur zeigen, wenn der Bereich Pakete hat; nur dessen Pakete anbieten
+    const sync = () => {
+      const area = areaSel.value;
+      const pkg = allItems.find((i) => i.slug === paketSel.value);
+      if (pkg && pkg.group !== area) paketSel.value = '';
+      paketSel.querySelectorAll('optgroup').forEach((og) => {
+        const show = og.dataset.group === area;
+        og.hidden = !show;
+        og.disabled = !show;
+      });
+      paketField.hidden = !data.groups.find((g) => g.slug === area)?.items.length;
+    };
+    areaSel.addEventListener('change', sync);
 
-    const setStatus = (text: string, state: 'idle' | 'sending' | 'ok' | 'error', html = false) => {
-      form.dataset.state = state;
-      if (html) status.innerHTML = text;
-      else status.textContent = text;
+    /* ---- Vorauswahl über Link --------------------------------------------- */
+    const prefill = (params: URLSearchParams) => {
+      let area = (params.get('leistung') ?? '').split(',')[0];
+      let p = (params.get('paket') ?? '').slice(0, 120);
+      const von = params.get('von');
+      if (von === 'foto' && !area) area = 'fotografie';
+      if (von === 'baukasten' && !area) area = 'grafikdesign';
+      // Alte Links: ?paket=Bereich: Titel
+      if (p && !allItems.some((i) => i.slug === p)) {
+        const [a, tier] = p.includes(': ') ? p.split(': ') : ['', p];
+        p = allItems.find((i) => i.title === tier && (!a || i.groupTitle.startsWith(a.split(' ')[0])))?.slug ?? '';
+      }
+      const pkg = allItems.find((i) => i.slug === p);
+      if (pkg) area = pkg.group;
+      if (area && data.groups.some((g) => g.slug === area)) areaSel.value = area;
+      sync();
+      if (pkg) paketSel.value = pkg.slug;
+      if (von === 'baukasten' && !msg.value) {
+        msg.value = 'Ich habe mir im Plakat-Baukasten schon etwas zusammengebaut und hätte das gern in richtig gut.\n\nEs geht um: \nWann brauche ich es: ';
+      }
     };
 
-    // Falls der Versand scheitert: dieselbe Nachricht fertig im E-Mail-Programm öffnen
+    /* ---- Zwischenspeichern ------------------------------------------------- */
+    const FIELDS = ['leistung', 'paket', 'message', 'name', 'email'];
+    const save = () => {
+      try {
+        const fd = new FormData(form);
+        const out: Record<string, string> = {};
+        FIELDS.forEach((k) => (out[k] = String(fd.get(k) ?? '')));
+        sessionStorage.setItem(KEY, JSON.stringify(out));
+      } catch {}
+    };
+    const restore = () => {
+      try {
+        const v = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Record<string, string> | null;
+        if (!v) return;
+        areaSel.value = v.leistung ?? '';
+        sync();
+        ['paket', 'message', 'name', 'email'].forEach((k) => {
+          const el = form.elements.namedItem(k) as HTMLInputElement | null;
+          if (el && v[k]) el.value = v[k];
+        });
+      } catch {}
+    };
+    form.addEventListener('input', save);
+    form.addEventListener('change', save);
+
+    restore();
+    sync();
+    prefill(new URLSearchParams(location.search));
+    $<HTMLInputElement>('[data-t]').value = String(Date.now());
+
+    // Paket-Links auf derselben Seite: vorbefüllen, hinscrollen, kein Neuladen
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-prefill]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const url = new URL(a.href, location.href);
+      if (url.pathname.replace(/\.html$/, '') !== location.pathname.replace(/\.html$/, '')) return;
+      e.preventDefault();
+      paketSel.value = '';
+      prefill(url.searchParams);
+      save();
+      form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(() => msg.focus({ preventScroll: true }), still ? 0 : 600);
+    });
+
+    /* ---- Prüfen ------------------------------------------------------------ */
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const checks: Record<string, (v: string) => string> = {
+      message: (v) => (v.trim().length < 10 ? 'Schreib bitte ein, zwei Sätze zu deinem Vorhaben.' : ''),
+      name: (v) => (!v.trim() ? 'Wie heißt du?' : ''),
+      email: (v) => (!v.trim() ? 'An welche E-Mail-Adresse soll ich antworten?' : !EMAIL_RE.test(v.trim()) ? 'Die E-Mail-Adresse scheint nicht zu stimmen.' : ''),
+    };
+    let tried = false;
+    const validate = (only?: string) => {
+      let first: HTMLElement | null = null;
+      Object.entries(checks).forEach(([k, fn]) => {
+        if (only && only !== k) return;
+        const el = form.elements.namedItem(k) as HTMLInputElement;
+        const err = form.querySelector<HTMLElement>(`[data-error-for="${k}"]`)!;
+        const text = fn(el.value);
+        err.textContent = text;
+        err.hidden = !text;
+        if (text) el.setAttribute('aria-invalid', 'true');
+        else el.removeAttribute('aria-invalid');
+        if (text && !first) first = el;
+      });
+      return first as HTMLElement | null;
+    };
+    Object.keys(checks).forEach((k) => {
+      const el = form.elements.namedItem(k) as HTMLInputElement;
+      el.addEventListener('input', () => tried && validate(k));
+      el.addEventListener('blur', () => el.value && validate(k));
+    });
+
+    /* ---- Senden ------------------------------------------------------------ */
+    const setStatus = (html: string, state: 'idle' | 'sending' | 'ok' | 'error') => {
+      form.dataset.state = state;
+      status.innerHTML = html;
+    };
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     const mailto = () => {
-      const data = new FormData(form);
-      const get = (k: string) => String(data.get(k) ?? '').trim();
-      const subject = `Anfrage${get('paket') ? `: ${get('paket')}` : ''} – ${get('name')}`;
-      const body = `${get('message')}\n\n${get('name')}\n${get('email')}`;
-      return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const fd = new FormData(form);
+      const get = (k: string) => String(fd.get(k) ?? '').trim();
+      const pkg = allItems.find((i) => i.slug === get('paket'));
+      const area = data.groups.find((g) => g.slug === get('leistung'));
+      const lines = [
+        get('message'),
+        '',
+        ...(area ? [`Bereich: ${area.title}`] : []),
+        ...(pkg ? [`Paket: ${pkg.title}`] : []),
+        '',
+        get('name'),
+        get('email'),
+      ];
+      const subject = `Anfrage${pkg ? `: ${pkg.title}` : area ? `: ${area.title}` : ''} – ${get('name')}`;
+      return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
     };
     const fallback = () =>
-      `Deine Nachricht geht nicht verloren: <a href="${mailto()}">Im E-Mail-Programm öffnen</a> oder direkt an <a href="mailto:${email}">${email}</a> schreiben.`;
+      `Deine Eingaben bleiben hier stehen. Versuch es gleich noch einmal, <a href="${mailto()}">öffne die Anfrage im E-Mail-Programm</a> oder schreib an <a href="mailto:${email}">${email}</a>.`;
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (form.dataset.state === 'sending') return;
+      tried = true;
+      const bad = validate();
+      if (bad) {
+        setStatus('Bitte prüf die markierten Felder.', 'error');
+        bad.focus();
+        return;
+      }
 
       setStatus('Wird gesendet …', 'sending');
       button.disabled = true;
-      label.textContent = 'Wird gesendet';
+      form.setAttribute('aria-busy', 'true');
+      label.textContent = 'Wird gesendet …';
 
       try {
         const response = await fetch(form.action, {
@@ -196,21 +312,39 @@ import { contact, contactForm } from '@/config/site';
         const result = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
 
         if (response.ok && result?.ok) {
+          const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(' ')[0];
+          const mail = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+          try {
+            sessionStorage.removeItem(KEY);
+          } catch {}
+          if (done) {
+            done.querySelector('[data-done-name]')!.textContent = name ? `, ${name}` : '';
+            done.querySelector('[data-done-email]')!.textContent = mail;
+            form.hidden = true;
+            done.hidden = false;
+            done.focus();
+          }
           form.reset();
-          form.querySelector<HTMLElement>('[data-picked]')!.hidden = true;
-          setStatus('Danke, deine Nachricht ist angekommen. Ich melde mich bald.', 'ok');
-          label.textContent = 'Gesendet';
+          sync();
+          setStatus('', 'ok');
           return;
         }
-
-        const message = result?.message ?? 'Die Nachricht konnte nicht gesendet werden.';
-        setStatus(`${message} ${fallback()}`, 'error', true);
+        setStatus(`<strong>${esc(result?.message ?? 'Die Anfrage konnte nicht gesendet werden.')}</strong> ${fallback()}`, 'error');
       } catch {
-        setStatus(`Die Verbindung ist fehlgeschlagen. ${fallback()}`, 'error', true);
+        setStatus(`<strong>Die Verbindung ist fehlgeschlagen.</strong> ${fallback()}`, 'error');
+      } finally {
+        button.disabled = false;
+        form.removeAttribute('aria-busy');
+        label.textContent = form.dataset.state === 'error' ? 'Erneut senden' : 'Anfrage senden';
       }
+    });
 
-      button.disabled = false;
-      label.textContent = 'Erneut senden';
+    done?.querySelector('[data-again]')?.addEventListener('click', () => {
+      done.hidden = true;
+      form.hidden = false;
+      form.dataset.state = 'idle';
+      $<HTMLInputElement>('[data-t]').value = String(Date.now());
+      msg.focus();
     });
   }
 </script>
@@ -219,14 +353,24 @@ import { contact, contactForm } from '@/config/site';
   .form {
     display: grid;
     gap: var(--space-6);
+    scroll-margin-top: calc(var(--hdr, 4.5rem) + 1.5rem);
   }
-
   .field {
     display: grid;
     gap: var(--space-2);
     border: 0;
     padding: 0;
+    margin: 0;
     min-width: 0;
+    align-content: start;
+  }
+  .field[hidden] {
+    display: none;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-5);
   }
 
   label,
@@ -237,139 +381,98 @@ import { contact, contactForm } from '@/config/site';
     color: var(--color-ink-soft);
     padding: 0;
   }
+  .opt {
+    color: var(--color-grey);
+  }
+  .error {
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: #b3300a;
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-accent);
+  }
+  .error[hidden] {
+    display: none;
+  }
 
   input[type='text'],
   input[type='email'],
-  textarea {
+  textarea,
+  select {
     width: 100%;
     border: 0;
     border-bottom: var(--rule);
     border-radius: 0;
     background: transparent;
     padding: var(--space-2) 0 var(--space-3);
+    font: inherit;
     font-size: var(--fs-lead);
     line-height: var(--lh-snug);
     letter-spacing: -0.015em;
+    color: var(--color-ink);
     appearance: none;
   }
-
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-grey);
+  }
   textarea {
     resize: vertical;
-    min-height: 9rem;
+    min-height: 8.5rem;
     font-size: var(--fs-body);
     line-height: var(--lh-text);
     border: var(--rule);
     padding: var(--space-3) var(--space-4);
     margin-top: var(--space-1);
+    background: color-mix(in srgb, #fff 45%, transparent);
   }
-
-  textarea::placeholder {
-    color: var(--color-grey);
+  .select {
+    position: relative;
   }
-
+  .select::after {
+    content: '';
+    position: absolute;
+    right: 0.25rem;
+    top: 45%;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid var(--color-ink);
+    border-bottom: 2px solid var(--color-ink);
+    transform: translateY(-50%) rotate(45deg);
+    pointer-events: none;
+  }
+  select {
+    font-size: var(--fs-body);
+    padding-right: 1.75rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
   input:focus,
-  textarea:focus {
+  textarea:focus,
+  select:focus {
     outline: none;
     border-color: var(--color-accent);
     box-shadow: 0 1px 0 0 var(--color-accent);
   }
-
   textarea:focus {
     box-shadow: inset 0 0 0 1px var(--color-accent);
   }
-
-  /* Auswahl als Textliste mit quadratischer Markierung, nicht als Pillen */
-  .options {
-    display: grid;
-    margin-top: var(--space-1);
-    border-top: var(--rule-soft);
+  [aria-invalid='true'] {
+    border-color: var(--color-accent) !important;
   }
 
-  .option {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding-block: var(--space-3);
-    border-bottom: var(--rule-soft);
-    font-family: var(--font-sans);
-    font-size: var(--fs-body);
-    letter-spacing: var(--track-text);
-    color: var(--color-ink);
-    cursor: pointer;
-  }
 
-  .option input,
-  .consent input {
-    appearance: none;
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    margin: 0;
-    border: var(--rule);
-    border-radius: 0;
-    background: transparent;
-    display: grid;
-    place-content: center;
-    cursor: pointer;
-  }
 
-  .option input::before,
-  .consent input::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    background: var(--color-ink);
-    transform: scale(0);
-    transition: transform var(--duration-fast) var(--ease);
-  }
-
-  .option input:checked::before,
-  .consent input:checked::before {
-    transform: scale(1);
-  }
-
-  .option input:focus-visible,
-  .consent input:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  .consent {
-    display: flex;
-    gap: var(--space-3);
-    align-items: flex-start;
-    font-family: var(--font-sans);
+  .privacy {
     font-size: var(--fs-small);
-    letter-spacing: 0;
     line-height: 1.5;
     color: var(--color-ink-soft);
-    cursor: pointer;
+    max-width: 44em;
+    margin-top: calc(var(--space-4) * -1);
   }
-
-  .consent input {
-    margin-top: 0.15rem;
-  }
-
-  .picked {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-stone);
-    border-left: 3px solid var(--color-accent);
-  }
-  .picked[hidden] {
-    display: none;
-  }
-  .picked .meta {
-    color: var(--color-ink-soft);
-  }
-  .picked strong {
-    font-weight: 600;
-  }
-  .picked a {
-    margin-left: auto;
+  .privacy a {
+    color: var(--color-ink);
   }
 
   .hp {
@@ -381,14 +484,18 @@ import { contact, contactForm } from '@/config/site';
   }
 
   .actions {
-    display: grid;
-    gap: var(--space-4);
-    justify-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    margin-top: calc(var(--space-4) * -1);
   }
-
+  .reassure {
+    color: var(--color-ink-soft);
+  }
   .submit {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-6);
     padding: var(--space-4) var(--space-5);
     min-height: 3.25rem;
@@ -396,16 +503,28 @@ import { contact, contactForm } from '@/config/site';
     border-radius: 0;
     background: var(--color-ink);
     color: var(--color-paper);
+    font: inherit;
     font-size: var(--fs-body);
-    font-weight: 500;
-    transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      color var(--duration-fast) var(--ease);
   }
-
+  .submit .arrow {
+    color: var(--color-accent);
+  }
   .submit:hover:not(:disabled) {
     background: var(--color-accent);
     color: var(--color-ink);
   }
-
+  .submit:hover:not(:disabled) .arrow {
+    color: inherit;
+  }
+  .submit:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
   .submit:disabled {
     cursor: progress;
     opacity: 0.6;
@@ -414,14 +533,71 @@ import { contact, contactForm } from '@/config/site';
   .status:empty {
     display: none;
   }
-
+  .status {
+    margin-top: calc(var(--space-5) * -1);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    max-width: 44em;
+  }
   .form[data-state='error'] .status {
-    padding-left: var(--space-3);
-    border-left: 2px solid var(--color-accent);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  }
+  .form[data-state='sending'] .status {
+    color: var(--color-ink-soft);
+  }
+  .status :global(a) {
+    color: var(--color-ink);
+    font-weight: 600;
   }
 
-  .form[data-state='ok'] .status {
-    padding-left: var(--space-3);
-    border-left: 2px solid var(--color-ink);
+  .done {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border: var(--rule);
+    background: color-mix(in srgb, #fff 55%, transparent);
+  }
+  .done[hidden] {
+    display: none;
+  }
+  .done:focus {
+    outline: none;
+  }
+  .done-title {
+    font-size: var(--fs-h3);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .again {
+    justify-self: start;
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  @media (max-width: 47.99em) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    input[type='text'],
+    input[type='email'] {
+      font-size: 1.25rem;
+    }
+    select,
+    textarea {
+      font-size: 1rem; /* kein Zoom auf iOS */
+    }
   }
 </style>

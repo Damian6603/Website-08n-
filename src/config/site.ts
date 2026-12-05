@@ -90,6 +90,12 @@ export const social: { label: string; url: string }[] = data.social;
 /** `small`: kleiner, ruhiger Menüpunkt (z. B. „Kein Budget?“). */
 export const navigation: { label: string; href: string; small?: boolean }[] = data.navigation;
 
+/** Fußzeile: eigene Projekte und freie Tools (z. B. „Kein Budget?“), nicht im Hauptmenü. */
+export const footerLinks: { title: string; items: { label: string; href: string }[] } = data.footerLinks ?? {
+  title: '',
+  items: [],
+};
+
 export const legalNavigation: { label: string; href: string }[] = [
   { label: 'Impressum', href: '/impressum' },
   { label: 'Datenschutz', href: '/datenschutz' },
@@ -123,10 +129,5 @@ export const contactForm = {
    * solange Turnstile nicht eingerichtet ist. Siehe README → Kontaktformular.
    */
   turnstileSiteKey: '',
-  /** Auswahl „Worum geht es?“ im Formular. */
-  topics: [
-    { value: 'projekt', label: 'Ein einzelnes Projekt' },
-    { value: 'zusammenarbeit', label: 'Eine laufende Zusammenarbeit' },
-    { value: 'anderes', label: 'Etwas anderes' },
-  ],
+  // Auswahlfelder (Art, Leistungen, Pakete, Budget) kommen aus src/data/packages.json
 };

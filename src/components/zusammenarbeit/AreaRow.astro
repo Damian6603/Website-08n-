@@ -1,0 +1,372 @@
+---
+/**
+ * Ein Leistungsbereich auf /zusammenarbeit als aufklappbare Zeile.
+ * Zu: Name, ein Satz, „ab“-Preis. Auf: die Pakete nebeneinander (je vier
+ * Leistungen sichtbar, der Rest auf Klick), darunter Zusatzkosten in einer
+ * Zeile und die Hinweise. Alle Inhalte aus src/data/packages.json.
+ */
+import { type PackageGroup, startingPrice, gross, withGross, isSmallBusiness } from '@/config/packages';
+import { serviceBySlug } from '@/config/services';
+
+interface Props {
+  group: PackageGroup;
+}
+const { group: g } = Astro.props;
+
+const SHOWN = 4;
+const from = startingPrice(g);
+const service = g.service ? serviceBySlug(g.service) : undefined;
+const priced = (g.extras ?? []).filter((x) => x.price);
+const notes = (g.extras ?? []).filter((x) => !x.price);
+const [lead, ...restSummary] = (g.summary ?? '').split(/(?<=\.)\s+/);
+const ask = (params: Record<string, string>) => `/zusammenarbeit?${new URLSearchParams(params).toString()}#formular`;
+const slugOf = (title: string) => `${g.slug}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+const fmt = (s: string) => s.replace(/(\d)–(\d)/g, '$1⁠–⁠$2');
+---
+
+<details class="area" id={g.slug} data-area>
+  <summary class="row">
+    <h3 class="title">{g.title}</h3>
+    <p class="lead">{lead}</p>
+    <p class="from">
+      {from ? <>ab <b>{from.price}</b>{from.unit && ` ${from.unit}`}</> : 'nach Umfang'}
+    </p>
+    <span class="toggle" aria-hidden="true"></span>
+  </summary>
+
+  <div class="body">
+    {restSummary.length > 0 && <p class="intro">{restSummary.join(' ')}</p>}
+
+    {
+      g.items.length > 0 ? (
+        <ol role="list" class="tiers">
+          {g.items.map((p) => {
+            const head = p.includes.slice(0, SHOWN);
+            const rest = p.includes.slice(SHOWN);
+            return (
+              <li class="tier" id={p.slug}>
+                <h4 class="tier-title">{p.title}</h4>
+                <p class="price">
+                  <b>{p.price}</b> {p.unit}
+                  <span class="gross">
+                    {isSmallBusiness ? 'ohne USt (§ 19 UStG)' : `netto · ${gross(p.price)} inkl. USt`}
+                  </span>
+                </p>
+                {p.footnote && <p class="small">{fmt(p.footnote)}</p>}
+                {p.for && <p class="for">{p.for}</p>}
+                <ul role="list" class="list">
+                  {p.base && <li>{p.base}</li>}
+                  {head.map((i) => (
+                    <li>{withGross(i)}</li>
+                  ))}
+                </ul>
+                {(rest.length > 0 || (p.excludes?.length ?? 0) > 0) && (
+                  <details class="more">
+                    <summary>{rest.length > 0 ? `+ ${rest.length} weitere ${rest.length === 1 ? 'Leistung' : 'Leistungen'}` : 'Was nicht drin ist'}</summary>
+                    {rest.length > 0 && (
+                      <ul role="list" class="list">
+                        {rest.map((i) => (
+                          <li>{withGross(i)}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {p.excludes && p.excludes.length > 0 && (
+                      <p class="small">Nicht enthalten: {p.excludes.join(', ')}.</p>
+                    )}
+                  </details>
+                )}
+                <a class="tier-cta" href={ask({ leistung: g.slug, paket: p.slug })} data-prefill>
+                  {p.title} anfragen <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <div class="custom">
+          {g.priceNote && <p class="for">{g.priceNote}</p>}
+          {service && <p class="small">Zum Beispiel: {service.items.join(', ')}.</p>}
+          <a class="tier-cta" href={ask({ leistung: g.slug })} data-prefill>
+            Angebot anfragen <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      )
+    }
+
+    {
+      (priced.length > 0 || notes.length > 0) && (
+        <div class="extras">
+          {priced.map((x) => (
+            <p class="extra">
+              <b>{x.title}</b> {x.price} {x.unit}
+              {!isSmallBusiness && <span class="gross"> ({gross(x.price)} inkl. USt)</span>}
+              {x.text && <span class="extra-text"> · {x.text}</span>}
+              {x.standalone && (
+                <>
+                  {' '}
+                  <a href={ask({ leistung: g.slug, paket: slugOf(x.title) })} data-prefill>
+                    anfragen
+                  </a>
+                </>
+              )}
+            </p>
+          ))}
+          {notes.length > 0 && (
+            <details class="more">
+              <summary>Ablauf, Extras und Hinweise</summary>
+              <div class="notes">
+                {notes.map((x) => (
+                  <div>
+                    <p class="note-title">{x.title}</p>
+                    <ul role="list" class="list list--plain">
+                      {x.items.map((i) => (
+                        <li>{withGross(i)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
+      )
+    }
+  </div>
+</details>
+
+<style>
+  .area {
+    border-bottom: var(--rule);
+    scroll-margin-top: calc(var(--hdr, 4rem) + 1rem);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr) 2rem;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    padding-block: var(--space-5);
+    cursor: pointer;
+    list-style: none;
+  }
+  .row::-webkit-details-marker {
+    display: none;
+  }
+  .row:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+  .title {
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .lead {
+    color: var(--color-ink-soft);
+    line-height: 1.45;
+    font-size: var(--fs-small);
+  }
+  .from {
+    font-size: var(--fs-small);
+    white-space: nowrap;
+  }
+  .from b {
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
+  }
+  .toggle {
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+    justify-self: end;
+    align-self: center;
+  }
+  .toggle::before,
+  .toggle::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    background: var(--color-ink);
+    transition: transform var(--duration-fast, 0.2s) var(--ease, ease);
+  }
+  .toggle::after {
+    transform: rotate(90deg);
+  }
+  .area[open] .toggle::after {
+    transform: rotate(0deg);
+  }
+  .row:hover .title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+
+  .body {
+    padding-bottom: var(--space-7);
+  }
+  .intro {
+    max-width: 40em;
+    margin-bottom: var(--space-5);
+    color: var(--color-ink-soft);
+  }
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    border-top: var(--rule-soft);
+  }
+  .tier,
+  .custom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-5) var(--space-4) 0;
+  }
+  .tier + .tier {
+    padding-left: var(--space-5);
+    border-left: var(--rule-soft);
+  }
+  .custom {
+    max-width: 40em;
+  }
+  .tier-title {
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .price b {
+    font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .gross {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-soft);
+  }
+  .extra .gross {
+    display: inline;
+  }
+  .for {
+    line-height: 1.45;
+  }
+  .small {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+  .list li {
+    position: relative;
+    padding: 0.3rem 0 0.3rem 1rem;
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+  .list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 0.4rem;
+    height: 2px;
+    background: var(--color-accent);
+  }
+  .more summary {
+    cursor: pointer;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--color-rule, currentColor);
+    list-style: none;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more[open] > summary {
+    color: var(--color-ink-soft);
+  }
+  .tier-cta {
+    margin-top: auto;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    font-weight: 650;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.3em;
+  }
+  .extras {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: var(--rule-soft);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  .extra-text {
+    color: var(--color-ink-soft);
+  }
+  .extra a {
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-5);
+    padding-block: var(--space-2) var(--space-4);
+  }
+  .note-title {
+    font-weight: 650;
+    margin-bottom: var(--space-1);
+  }
+
+  @media (max-width: 63.99em) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto 2rem;
+    }
+    .lead {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+  @media (max-width: 47.99em) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) 1.5rem;
+      gap: var(--space-1) var(--space-3);
+    }
+    .title {
+      grid-column: 1;
+    }
+    .toggle {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .from {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .lead {
+      grid-row: 3;
+    }
+    .tier,
+    .tier + .tier {
+      padding-inline: 0;
+      border-left: 0;
+    }
+    .tier + .tier {
+      border-top: var(--rule-soft);
+    }
+  }
+</style>

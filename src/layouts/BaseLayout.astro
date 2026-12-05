@@ -27,6 +27,8 @@ interface Props {
   schema?: Record<string, unknown>;
   /** Inhalt auf ein gepunktetes Blatt legen. Die Startseite baut ihre Blätter selbst. */
   sheet?: boolean;
+  /** Reiterleiste der Startseite unter dem Kopf. Standard: nur ohne Seitenblatt (Startseite). */
+  rail?: boolean;
 }
 
 const {
@@ -37,6 +39,7 @@ const {
   noindex = false,
   schema,
   sheet = true,
+  rail = !sheet,
 } = Astro.props;
 
 const fullTitle = title ? seo.titleTemplate.replace('%s', title) : `${brand.name} · ${brand.descriptor}`;
@@ -89,7 +92,7 @@ const baseSchema = {
   </head>
   <body class="desk">
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
-    <Header rail={!sheet} />
+    <Header rail={rail} />
     <main id="inhalt" tabindex="-1">
       {
         sheet ? (

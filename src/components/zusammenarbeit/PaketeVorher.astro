@@ -1,5 +1,10 @@
 ---
 /**
+ * VORHERIGE Paketseite (Stand vor der Vereinfachung Dezember 2026), als
+ * Ausweichversion. Aktiv, wenn im Admin-Panel unter „Zusammenarbeit & Preise“
+ * → „Seitenversion“ „Vorherige Version“ gewählt ist (packages.json page.version).
+ * Bereiche ohne Pakete (Grafikdesign, Web) erscheinen hier nicht.
+ *
  * Pakete: ein Blatt pro Bereich (Social Media, Content, Branding …).
  * Auf jedem Blatt stehen die Stufen nebeneinander (Stufe 1 → 3, von hell
  * nach dunkel), darunter „Dazu“ mit Onboarding, Laufzeit, Ablauf, Hinweisen.
@@ -10,7 +15,8 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Underline from '@/components/marker/Underline.astro';
-import { packageGroups, packagesPage, gross, withGross } from '@/config/packages';
+import { packageGroups as allGroups, packagesPage, gross, withGross } from '@/config/packages';
+const packageGroups = allGroups.filter((g) => g.items.length > 0);
 import { pad } from '@/lib/projects';
 
 const total = packageGroups.length + 1;

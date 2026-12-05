@@ -61,13 +61,8 @@
       "href": "/leistungen"
     },
     {
-      "label": "Pakete",
-      "href": "/pakete"
-    },
-    {
-      "label": "Kein Budget?",
-      "href": "/selber-bauen",
-      "small": true
+      "label": "Zusammenarbeit",
+      "href": "/zusammenarbeit"
     },
     {
       "label": "Über",
@@ -77,5 +72,14 @@
       "label": "Kontakt",
       "href": "/kontakt"
     }
-  ]
+  ],
+  "footerLinks": {
+    "title": "Eigene Projekte & freie Tools",
+    "items": [
+      {
+        "label": "Kein Budget? Plakat selbst bauen",
+        "href": "/selber-bauen"
+      }
+    ]
+  }
 }

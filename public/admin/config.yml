@@ -380,7 +380,7 @@ collections:
           label: Button-Link
           widget: string
           required: false
-          hint: z. B. /pakete oder /kontakt
+          hint: z. B. /zusammenarbeit oder /kontakt
       - name: contact
         label: Kontakt
         summary: '{{fields.tab}}'
@@ -525,7 +525,26 @@ collections:
         widget: boolean
         required: false
         default: false
-        hint: Für Extras wie „Kein Budget?“. Erscheint als kleiner, gestrichelter Punkt.
+        hint: Erscheint als kleiner, gestrichelter Punkt. „Kein Budget?“ steht inzwischen in der Fußzeile.
+    - name: footerLinks
+      label: Fußzeile – eigene Projekte & Tools
+      widget: object
+      required: false
+      fields:
+      - name: title
+        label: Überschrift
+        widget: string
+        required: false
+      - name: items
+        label: Links
+        widget: list
+        fields:
+        - name: label
+          label: Beschriftung
+          widget: string
+        - name: href
+          label: Link
+          widget: string
   - name: noes
     label: „Was du nicht bekommst“
     file: src/data/noes.json
@@ -700,49 +719,98 @@ collections:
         label: Eigener Link (optional)
         widget: string
         required: false
-        hint: z. B. /pakete. Leer = Kontaktformular.
+        hint: z. B. /zusammenarbeit. Leer = Kontaktformular.
 - name: pakete
-  label: Pakete
+  label: Zusammenarbeit & Preise
   icon: inventory_2
   files:
   - name: packages
-    label: Pakete
+    label: Zusammenarbeit & Preise
     file: src/data/packages.json
     fields:
     - name: page
-      label: Seite
+      label: Seite /zusammenarbeit
       widget: object
       fields:
+      - name: version
+        label: Seitenversion
+        widget: select
+        default: einfach
+        hint: "Einfach = aktuelle Preisliste mit aufklappbaren Bereichen. Vorherige Version = die alte Paketseite mit Blättern zum Wischen. Nach dem Speichern ist die Seite nach etwa 2 Minuten umgestellt."
+        options:
+        - label: Einfach (aktuell)
+          value: einfach
+        - label: Vorherige Version
+          value: vorher
       - name: title
-        label: Titel
+        label: Name im Menü
         widget: string
-      - name: intro
-        label: Einleitung
-        widget: text
-      - name: note
-        label: Hinweis unter dem Stapel
+      - name: seoTitle
+        label: Titel für Suchmaschinen
+        widget: string
+        required: false
+      - name: description
+        label: Beschreibung für Suchmaschinen
         widget: text
         required: false
+      - name: headline
+        label: Überschrift
+        widget: string
+      - name: mark
+        label: Wort mit Markerstrich
+        widget: string
+        required: false
+        hint: Muss genau so in der Überschrift vorkommen.
+      - name: intro
+        label: Einleitung (2 bis 3 Sätze)
+        widget: text
+      - name: note
+        label: Hinweis zu den Preisen
+        widget: text
+        required: false
+    - name: vat
+      label: Umsatzsteuer
+      widget: object
+      hint: Steuert, wie alle Preise auf der Website angezeigt werden.
+      fields:
+      - name: mode
+        label: Status
+        widget: select
+        options:
+        - label: Regelbesteuert (netto + brutto anzeigen)
+          value: regelbesteuert
+        - label: Kleinunternehmer nach § 19 UStG (ein Preis, Hinweis)
+          value: kleinunternehmer
+      - name: rate
+        label: Steuersatz in %
+        widget: number
+        value_type: int
     - name: groups
       label: Bereiche
       label_singular: Bereich
       widget: list
       allow_duplicate: true
       summary: '{{fields.title}}'
-      hint: Ein Bereich ist z. B. Social Media. Reihenfolge per Ziehen = Reihenfolge im Stapel.
+      hint: Ein Bereich ist z. B. Social Media. Reihenfolge per Ziehen = Reihenfolge auf der Seite und im Formular.
       fields:
       - name: slug
         label: Kurz-ID
         widget: string
-        hint: Nur Kleinbuchstaben, Zahlen und Bindestriche, z. B. social-media
+        hint: Nur Kleinbuchstaben, Zahlen und Bindestriche, z. B. social-media. Nicht ändern, Links hängen daran.
       - name: title
         label: Name des Bereichs
         widget: string
-      - name: kicker
-        label: Zusatz-Etikett
+      - name: service
+        label: Verknüpfte Leistung (Kurz-ID aus Leistungen)
         widget: string
         required: false
-        hint: Kleines Etikett neben dem Namen, z. B. Fotografie & Video
+      - name: summary
+        label: Kurzbeschreibung (erster Satz steht in der Übersicht)
+        widget: text
+      - name: priceNote
+        label: Text statt Preis (wenn es keine Pakete gibt)
+        widget: text
+        required: false
       - name: items
         label: Pakete
         label_singular: Paket
@@ -758,6 +826,10 @@ collections:
         - name: title
           label: Titel
           widget: string
+        - name: for
+          label: Für wen? (ein Satz)
+          widget: string
+          required: false
         - name: price
           label: Preis
           widget: string
@@ -775,13 +847,14 @@ collections:
           hint: z. B. „Alles aus Growth, plus:“
         - name: includes
           label: Das ist drin
+          hint: Die ersten fünf Punkte stehen in der Übersicht, der Rest unter „Alle Leistungen“.
           widget: list
           field:
             name: item
             label: Punkt
             widget: string
         - name: excludes
-          label: Nicht enthalten (optional)
+          label: Nicht enthalten (optional, nur in den Details)
           widget: list
           required: false
           field:
@@ -798,7 +871,7 @@ collections:
           default: false
           required: false
       - name: extras
-        label: Gut zu wissen (eigenes Blatt nach den Paketen)
+        label: Zusatzleistungen und „Gut zu wissen“ (unter den Paketen)
         label_singular: Abschnitt
         widget: list
         required: false
@@ -820,6 +893,12 @@ collections:
           label: Text (optional)
           widget: text
           required: false
+        - name: standalone
+          label: Einzeln buchbar (z. B. Mini-Shooting)
+          widget: boolean
+          default: false
+          required: false
+          hint: Erscheint dann auch im Anfrageformular und zählt für „ab …“.
         - name: style
           label: Darstellung
           widget: select
