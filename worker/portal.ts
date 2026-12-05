@@ -642,8 +642,15 @@ export class Portal extends DurableObject<PortalEnv> {
       if (fresh.inquiry) this.sql.exec("UPDATE inquiries SET status='erledigt' WHERE id=?", fresh.inquiry);
       return json({ ok: true, emailed: mail.ok, mailError: mail.ok ? null : mail.error, offer: this.offerOut(this.one('SELECT * FROM offers WHERE id=?', id)!) });
     }
-    if (sub === 'project' && m === 'POST') {
-      if (r.project && this.one('SELECT id FROM projects WHERE id=?', r.project)) return json({ id: r.project });
+    if (sub === 'project' && m === 'POST') return json({ id: this.projectFromOffer(r).id });
+    return err(404, 'Unbekannt');
+  }
+
+  /** Projekt im Kundenportal aus einem Angebot anlegen (oder das vorhandene zurückgeben). */
+  projectFromOffer(r: Row): Row {
+    const ex = r.project ? this.one('SELECT id, code FROM projects WHERE id=?', r.project) : undefined;
+    if (ex) return ex;
+    {
       const pid = rand(8);
       const now = Date.now();
       // Projekttyp aus dem Angebot erraten, Schritte kann Damian danach anpassen
@@ -655,10 +662,9 @@ export class Portal extends DurableObject<PortalEnv> {
         pid, linkCode(), clean(r.company || r.client, 120), clean(r.email, 160), clean(r.title, 160), type, JSON.stringify(steps), now, now, now + LINK_DAYS * DAY,
       );
       this.log(pid, 'studio', `Projekt aus Angebot ${r.number} angelegt`);
-      this.sql.exec('UPDATE offers SET project=? WHERE id=?', pid, id);
-      return json({ id: pid });
+      this.sql.exec('UPDATE offers SET project=? WHERE id=?', pid, r.id);
+      return this.one('SELECT id, code FROM projects WHERE id=?', pid)!;
     }
-    return err(404, 'Unbekannt');
   }
 
   pdfResponse(r: Row) {
@@ -715,7 +721,7 @@ export class Portal extends DurableObject<PortalEnv> {
       const o = this.offerOut(r);
       const { id, inquiry, project, emailed, viewed, withdrawn_email, replaces, ...pub } = o as Row;
       void id; void inquiry; void project; void emailed; void viewed; void withdrawn_email; void replaces;
-      return json({ ...pub, vatRate: VAT_RATE, smallBusiness: SMALL_BUSINESS, expired: validUntil(o) < Date.now() && OPEN.includes(r.status), withdrawable: this.withdrawable(r) });
+      return json({ ...pub, vatRate: VAT_RATE, smallBusiness: SMALL_BUSINESS, expired: validUntil(o) < Date.now() && OPEN.includes(r.status), withdrawable: this.withdrawable(r), portal: r.status === 'angenommen' && r.project ? '/k/' + (this.one('SELECT code FROM projects WHERE id=?', r.project)?.code ?? '') : null });
     }
     if (sub === 'pdf' && req.method === 'GET') return this.pdfResponse(r);
     if (sub === 'accept' && req.method === 'POST') {
@@ -728,6 +734,9 @@ export class Portal extends DurableObject<PortalEnv> {
       const early = !r.b2b && b.early === true ? 1 : 0;
       this.sql.exec("UPDATE offers SET status='angenommen', accepted=?, accepted_name=?, early_start=?, updated=? WHERE id=?", Date.now(), name, early, Date.now(), r.id);
       const origin = new URL(req.url).origin;
+      // Projekt im Kundenportal gleich anlegen, damit der Kunde den Link in der Bestätigung hat
+      let portal: Row | undefined;
+      try { portal = this.projectFromOffer(this.one('SELECT * FROM offers WHERE id=?', r.id)!); } catch (e) { console.error(e); }
       const fresh = this.offerRow(this.one('SELECT * FROM offers WHERE id=?', r.id)!);
       if (this.env.CONTACT_TO) {
         await sendMail(this.env, {
@@ -741,7 +750,7 @@ export class Portal extends DurableObject<PortalEnv> {
         await sendMail(this.env, {
           to: [fresh.email],
           reply_to: this.env.CONTACT_TO?.split(',')[0]?.trim(),
-          ...acceptMail(fresh, `${origin}/angebot/${fresh.code}`),
+          ...acceptMail(fresh, `${origin}/angebot/${fresh.code}`, portal ? `${origin}/k/${portal.code}` : ''),
           attachments: [{ filename: `Angebot-${fresh.number}.pdf`, content: base64(offerPdf(fresh)) }],
         });
       }

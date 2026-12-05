@@ -146,7 +146,7 @@ import { BELEHRUNG, FORMULAR } from '@/config/widerruf';
               <p>Fragen? Schreib mir an <a href="mailto:${esc(P.mail)}">${esc(P.mail)}</a>.</p>
             </div>
           </article>
-          ${accepted ? `<p class="ok">Angenommen am ${date(O.accepted)} von ${esc(O.accepted_name)}. Danke! Ich melde mich mit den nächsten Schritten.</p>` : ''}
+          ${accepted ? `<p class="ok">Angenommen am ${date(O.accepted)} von ${esc(O.accepted_name)}. Danke! Ich melde mich mit den nächsten Schritten.${O.portal && !O.portal.endsWith('/') ? `<br><a class="btn" style="margin-top:10px" href="${esc(O.portal)}">Zu deinem Kundenportal →</a>` : ''}</p>` : ''}
           ${O.status === 'aenderung' ? `<div class="ok noprint" style="font-weight:500"><b>Dein Änderungswunsch ist angekommen</b> (${date(O.change_at)}). Ich schicke dir eine überarbeitete Version.<p style="white-space:pre-line;margin:8px 0 0;color:var(--soft)">„${esc(O.change_note)}“</p></div>` : ''}
           ${O.status === 'widerrufen' ? `<p class="lock">Dieser Vertrag wurde am ${date(O.withdrawn)} widerrufen.</p>` : ''}
           ${O.withdrawable ? `<div class="wdbox noprint"><p>Du hast als Privatperson 14 Tage Widerrufsrecht.</p><button class="btn ghost" id="wdOpen" style="border-color:var(--acc)">Vertrag widerrufen</button></div>` : ''}

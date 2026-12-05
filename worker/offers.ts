@@ -196,13 +196,14 @@ export function offerMail(o: Offer, link: string, message: string) {
   return { subject: `Dein Angebot ${o.number}: ${o.title}`.slice(0, 200), text, html };
 }
 
-export function acceptMail(o: Offer, link: string) {
+export function acceptMail(o: Offer, link: string, portal = '') {
   const hello = `Hallo ${o.accepted_name || o.client || ''}`.trim() + ',';
   const lines = [
     hello, '',
     `danke! Du hast mein Angebot ${o.number} („${o.title}“) am ${fmtDate(o.accepted)} angenommen. Im Anhang findest du es noch einmal als PDF.`,
     '',
     'Als Nächstes klären wir gemeinsam die Details. Ich melde mich bei dir.', '',
+    ...(portal ? ['Hier ist dein persönliches Kundenportal. Dort siehst du jederzeit, wo dein Projekt gerade steht, gibst Entwürfe frei und bekommst am Ende alle Dateien:', portal, ''] : []),
     'Viele Grüße', person.name, `${contact.email} · damian-demsky.de`,
     // Privatkunden: Widerrufsbelehrung auf dauerhaftem Datenträger (§ 312f BGB)
     ...(o.b2b ? [] : [
